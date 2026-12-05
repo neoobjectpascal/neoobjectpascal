@@ -79,6 +79,8 @@ recebido: 3
 
 Qui `metade(3)` riceve `3.0`, perché `n` è dichiarato `Real`.
 
+Una String che non è un numero non diventa `0`: passare `'abc'` a un parametro `Integer` o `Real`, oppure assegnarla a una variabile di questi tipi, solleva l'errore `Cannot convert 'abc' to Integer`, che puoi gestire con `try/catch`. Gli spazi iniziali e finali vengono ignorati, quindi `' 42 '` arriva come `42`.
+
 ::: tip Tipizza i tuoi parametri
 Dichiarare il tipo dei parametri rende chiara l'intenzione e aiuta l'interprete a validare i valori. Preferisci i parametri tipizzati ogni volta che è possibile.
 :::

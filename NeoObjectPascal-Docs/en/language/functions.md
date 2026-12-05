@@ -83,6 +83,8 @@ n = 3.0
 x = 3
 </Output>
 
+A String that is not a number does not become `0`: passing `'abc'` to an `Integer` or `Real` parameter, or assigning it to a variable of those types, raises the error `Cannot convert 'abc' to Integer`, which you can handle with `try/catch`. Leading and trailing spaces are ignored, so `' 42 '` arrives as `42`.
+
 ## Calling functions
 
 Call a function by its name, passing the arguments in parentheses. If the function **takes no arguments** and the call is a statement of its own, the parentheses are optional:

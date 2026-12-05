@@ -252,8 +252,8 @@ class StatementExecutor {
             Object value = mapper.readValue(jsonString, Object.class);
             Symbol symbol = state.symbolTable.get(varName);
             if (symbol != null) symbol.setValue(value);
-        } catch (Exception e) {
-            System.err.println("Erro ao processar JSON: " + e.getMessage());
+        } catch (com.fasterxml.jackson.core.JsonProcessingException e) {
+            throw new NeoException("Erro ao processar JSON: " + e.getOriginalMessage());
         }
         return null;
     }
@@ -263,11 +263,15 @@ class StatementExecutor {
         String varName = ctx.identifier().getText();
         try {
             CSVReader reader = new CSVReader(new StringReader(csvString));
-            List<String[]> allRows = reader.readAll();
+            // Rows become List<Object> of List<Object>, like array literals, so rows[i][j] and for..in work.
+            List<Object> rows = new ArrayList<>();
+            for (String[] row : reader.readAll()) {
+                rows.add(new ArrayList<Object>(java.util.Arrays.asList(row)));
+            }
             Symbol symbol = state.symbolTable.get(varName);
-            if (symbol != null) symbol.setValue(allRows);
-        } catch (Exception e) {
-            System.err.println("Erro ao processar CSV: " + e.getMessage());
+            if (symbol != null) symbol.setValue(rows);
+        } catch (java.io.IOException | com.opencsv.exceptions.CsvException e) {
+            throw new NeoException("Erro ao processar CSV: " + e.getMessage());
         }
         return null;
     }

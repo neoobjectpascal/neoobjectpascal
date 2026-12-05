@@ -12,6 +12,8 @@ This release bundles an interpreter with stricter, Pascal-like semantics. Some p
 - **Calling an unknown function, or assigning to an undeclared variable, is a runtime error** that `try`/`catch` can handle. Before, both were silently ignored (so `writeln` in lowercase did nothing).
 - **Lexical scope:** a function no longer sees the local variables of its caller.
 - **`private` and `protected` methods are enforced.** Fields stay accessible.
+- **A non-numeric String stored in an `Integer` or `Real` is a runtime error** (`Cannot convert 'abc' to Integer`) that `try`/`catch` can handle, as `Currency` and `Date` already did. Before, it silently became `0`. Surrounding spaces are ignored (`' 42 '` is `42`). `ReadLn` keeps its fallback: bad input still gives the type's default value.
+- **Malformed input in `JSON.parse` or `CSV.parse` is a runtime error** that `try`/`catch` can handle. Before, the error went to stderr, the program carried on and the variable was left unchanged.
 
 ### Added
 - `mock funcao thenReturn valor` and `verify funcao` for standalone functions.
@@ -22,6 +24,7 @@ This release bundles an interpreter with stricter, Pascal-like semantics. Some p
 - Debugging: hovering a variable shows its value and **Set Value** works (the adapter had both turned off).
 
 ### Fixed
+- `CSV.parse(...) into rows` stores each row as a list, so `rows[0][1]` works (it failed with "Cannot index a non-array value").
 - UI Builder: picking a language in the toolbar threw an error and was not saved.
 - `java:` blocks with braces nested more than one level deep, or with braces inside Java strings and comments, failed to parse. Several `internal.file` functions were affected.
 - DesktopInk: checkbox changes, table cell edits and closing a modal now refresh the window. `theme: "auto"` follows the system and is the default.

@@ -63,9 +63,9 @@ Carina,30
 Bruno,25";
     CSV.parse(csvString) into dados;
 
-    // dados[0] é a primeira linha; dados[0][0] é a primeira coluna
-    WriteLn("Primeira pessoa: ", dados[0][0]);
-    WriteLn("Idade dela: ", dados[0][1]);
+    // dados[0] é o cabeçalho; dados[1][0] é a primeira coluna da primeira pessoa
+    WriteLn("Primeira pessoa: ", dados[1][0]);
+    WriteLn("Idade dela: ", dados[1][1]);
 end.
 ```
 
@@ -131,7 +131,7 @@ ANA SILVA
 
 ## Bewährte Praktiken
 
-- Prüfen Sie die Herkunft der Daten: Zeichenketten aus Dateien oder aus dem Netzwerk können fehlerhaft sein. Umschließen Sie das Parsen mit `try/catch`, wenn die Eingabe nicht vertrauenswürdig ist — siehe [Fehlerbehandlung](../language/error-handling).
+- Prüfen Sie die Herkunft der Daten: Zeichenketten aus Dateien oder aus dem Netzwerk können fehlerhaft sein. Umschließen Sie das Parsen mit `try/catch`, wenn die Eingabe nicht vertrauenswürdig ist (siehe [Fehlerbehandlung](../language/error-handling)).
 - Deklarieren Sie die Zielvariable als `Object`, da JSON und CSV dynamische Strukturen erzeugen.
 - Behandeln Sie bei CSV-Dateien mit Kopfzeile die Zeile `0` getrennt von den übrigen.
 

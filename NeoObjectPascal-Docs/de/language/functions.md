@@ -81,6 +81,8 @@ recebido: 3.0
 sem tipo: 3
 </Output>
 
+Ein String, der keine Zahl ist, wird nicht zu `0`: Wer `'abc'` an einen Parameter vom Typ `Integer` oder `Real` übergibt oder einer Variablen dieser Typen zuweist, erhält den Fehler `Cannot convert 'abc' to Integer`, den `try/catch` abfangen kann. Leerzeichen am Anfang und Ende werden ignoriert, `' 42 '` kommt also als `42` an.
+
 ## Funktionen aufrufen
 
 Rufen Sie eine Funktion über ihren Namen auf und übergeben Sie die Argumente in Klammern. Wenn die Funktion **keine Argumente** hat und der Aufruf als eigenständige Anweisung steht, sind die Klammern optional. Innerhalb eines Ausdrucks brauchen Sie die Klammern: Dort steht der bloße Name für eine Referenz auf die Funktion (siehe [Funktionsreferenzen](#funktionsreferenzen)).

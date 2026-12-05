@@ -79,6 +79,8 @@ recebi 3.0
 recebi 3
 </Output>
 
+Uma String que não representa um número não vira `0`: passar `'abc'` para um parâmetro `Integer` ou `Real`, ou atribuir esse valor a uma variável desses tipos, gera o erro `Cannot convert 'abc' to Integer`, que você captura com `try/catch`. Espaços nas pontas são ignorados, então `' 42 '` chega como `42`.
+
 ::: tip Tipe seus parâmetros
 Declarar o tipo dos parâmetros deixa a intenção clara e garante que a função trabalhe com o tipo que espera. Prefira parâmetros tipados sempre que possível.
 :::

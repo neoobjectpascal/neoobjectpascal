@@ -57,8 +57,10 @@ end.
 
 <Output>
 2026-01-15
-10:30:00
+10:30
 </Output>
+
+`WriteLn` n'affiche les secondes que si elles ne valent pas zéro : `time(10, 30, 15)` s'affiche `10:30:15`. Pour un format fixe, utilisez `format(t, "HH:mm:ss")`, qui affiche `10:30:00`.
 
 ::: tip Coercition automatique à partir d'une String
 Lorsque vous affectez une **String** au format ISO à une variable `Date`, `Time` ou `DateTime`, la valeur est convertie automatiquement — nul besoin d'appeler `parse` :
