@@ -74,6 +74,28 @@ function initValue(s) {
   return String(v); // Integer / Real — numeric literal as authored
 }
 
+// UI libraries: exactly one of them is the target of a .xnpas, never an extra `uses`.
+const UI_LIBS = new Set(['webink', 'terminalink', 'desktopink',
+  'internal.webink', 'internal.terminalink', 'internal.desktopink']);
+const MODULE_PATH = /^[A-Za-z_][A-Za-z0-9_]*(\.[A-Za-z_][A-Za-z0-9_]*)*$/;
+
+// Extra libraries the handlers need (model.uses), e.g. "internal.collections".
+// Invalid names, repeats and UI libraries are dropped so the source always parses.
+function extraUses(model) {
+  const seen = new Set();
+  return (Array.isArray(model.uses) ? model.uses : [])
+    .map((u) => String(u || '').trim())
+    .filter((u) => MODULE_PATH.test(u) && !UI_LIBS.has(u) && !seen.has(u) && seen.add(u));
+}
+
+// `uses <ui>;` followed by the extra libraries, then a blank line.
+function usesBlock(lines, model, uiLib) {
+  lines.push('');
+  lines.push('uses ' + uiLib + ';');
+  for (const u of extraUses(model)) lines.push('uses ' + u + ';');
+  lines.push('');
+}
+
 function header(name) {
   return [
     '// ============================================================================',
@@ -97,9 +119,7 @@ function handlerSrc(lines, handler) {
 
 function generateWeb(model, fileBase) {
   const L = header(fileBase);
-  L.push('');
-  L.push('uses webink;');
-  L.push('');
+  usesBlock(L, model, 'webink');
 
   const state = model.state || [];
   for (const s of state) L.push('var ' + s.name + ': ' + s.type + ';   // estado compartilhado');
@@ -162,9 +182,7 @@ function nodeSrcT(node, indent) {
 
 function generateTerminal(model, fileBase) {
   const L = header(fileBase);
-  L.push('');
-  L.push('uses terminalink;');
-  L.push('');
+  usesBlock(L, model, 'terminalink');
   const state = model.state || [];
   for (const s of state) L.push('var ' + s.name + ': ' + s.type + ';   // estado compartilhado');
   if (state.length) L.push('');
@@ -191,9 +209,7 @@ function generateTerminal(model, fileBase) {
 
 function generateDesktop(model, fileBase) {
   const L = header(fileBase);
-  L.push('');
-  L.push('uses desktopink;');
-  L.push('');
+  usesBlock(L, model, 'desktopink');
   const state = model.state || [];
   for (const s of state) L.push('var ' + s.name + ': ' + s.type + ';   // estado compartilhado');
   if (state.length) L.push('');
@@ -228,4 +244,4 @@ function generate(model, fileBase) {
   return generateWeb(model, fileBase);
 }
 
-module.exports = { generate, nodeSrc, record, val };
+module.exports = { generate, nodeSrc, record, val, UI_LIBS, MODULE_PATH };

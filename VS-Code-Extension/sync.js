@@ -1,6 +1,7 @@
 // sync.js — keeps a .xnpas design model and its sibling .npas source in step.
 //
-// The pair syncs by modification time: whichever file is newer updates the other.
+// The pair syncs by modification time: whichever file is newer updates the other,
+// whether the change was saved in VS Code or made outside it (see the watcher).
 // Two guards keep it from looping. First, nothing is written when the content
 // would not change (and codegen/npasParser round-trip byte-for-byte, so a sync
 // settles after one pass). Second, a .npas that was not produced by the UI
@@ -88,6 +89,18 @@ async function writeNpas(source, opts) {
     return null;
   }
   const target = npasOf(uri);
+  // The .npas open with unsaved edits holds work newer than both files on disk:
+  // overwriting it would throw that work away. Keep it and tell the user.
+  const openNpas = (vscode.workspace.textDocuments || []).find((d) => d.uri.fsPath === target.fsPath);
+  if (openNpas && openNpas.isDirty) {
+    if ((await readText(target)) !== src) {
+      const base = baseName(target, 'npas');
+      vscode.window.showWarningMessage(
+        t('NeoObjectPascal UI: {base}.npas tem alterações não salvas, então não foi atualizado a partir do {base}.xnpas. Salve o .npas (ele passa a valer) ou desfaça as alterações.')
+          .replace(/\{base\}/g, base));
+    }
+    return null;
+  }
   await writeIfChanged(target, src);
   return target;
 }
@@ -182,7 +195,79 @@ async function arbitrate(xnpasUri) {
   return 'toNpas';
 }
 
+// ── file watcher ────────────────────────────────────────────────────────────
+// Saves inside VS Code are handled by the save hook; this covers changes made
+// anywhere else (Git, another editor, a script or an agent): the newer file of
+// the pair updates the other. Events are debounced per pair, and a change that
+// arrives while a pair is syncing queues one more pass.
+const WATCH_DELAY_MS = 300;
+
+// The .xnpas of a pair, given either of its files; null for other files.
+function pairOf(uri) {
+  const p = uri.fsPath.toLowerCase();
+  if (p.endsWith('.xnpas')) return uri;
+  if (p.endsWith('.npas')) return xnpasOf(uri);
+  return null;
+}
+
+function createPairScheduler(delayMs) {
+  const timers = new Map();
+  const running = new Map();     // key -> true, or 'again' when a change arrived mid-run
+
+  async function run(key, xnpasUri) {
+    if (running.has(key)) { running.set(key, 'again'); return; }
+    running.set(key, true);
+    try {
+      await arbitrate(xnpasUri);
+    } catch (e) {
+      vscode.window.showWarningMessage(t('NeoObjectPascal UI: erro ao sincronizar .npas e .xnpas — ') + e.message);
+    } finally {
+      const again = running.get(key) === 'again';
+      running.delete(key);
+      if (again) schedule(xnpasUri);
+    }
+  }
+
+  function schedule(uri) {
+    const xnpasUri = pairOf(uri);
+    if (!xnpasUri) return;
+    // One-way mode: the .xnpas always wins, so a .npas edit made outside is not imported
+    // (and not overwritten right away either; the next .xnpas save regenerates it).
+    if (uri !== xnpasUri && syncMode() !== 'bidirectional') return;
+    const key = xnpasUri.fsPath;
+    clearTimeout(timers.get(key));
+    timers.set(key, setTimeout(() => { timers.delete(key); run(key, xnpasUri); }, delayMs));
+  }
+
+  function dispose() {
+    for (const timer of timers.values()) clearTimeout(timer);
+    timers.clear();
+  }
+
+  return { schedule, dispose };
+}
+
+// Watches every .npas/.xnpas in the workspace. Returns a Disposable that also
+// exposes `schedule(uri)`, used to sync a pair when one of its files is opened.
+function registerPairWatcher(opts) {
+  const delayMs = opts && opts.delayMs != null ? opts.delayMs : WATCH_DELAY_MS;
+  const scheduler = createPairScheduler(delayMs);
+  const watcher = vscode.workspace.createFileSystemWatcher('**/*.{npas,xnpas}');
+  const subs = [
+    watcher.onDidChange((uri) => scheduler.schedule(uri)),
+    watcher.onDidCreate((uri) => scheduler.schedule(uri)),
+  ];
+  return {
+    schedule: scheduler.schedule,
+    dispose() {
+      scheduler.dispose();
+      subs.forEach((s) => s.dispose());
+      watcher.dispose();
+    },
+  };
+}
+
 module.exports = {
-  arbitrate, writeNpas, writeXnpas, npasOf, xnpasOf, syncMode,
+  arbitrate, writeNpas, writeXnpas, npasOf, xnpasOf, syncMode, registerPairWatcher,
   resolveLang, saveLanguage, t, MTIME_TOLERANCE_MS,
 };

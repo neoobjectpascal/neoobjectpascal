@@ -76,6 +76,26 @@ end.
 Terceiro após modificação: 99
 </Output>
 
+## Juntando arrays com `+`
+
+O operador `+` entre dois arrays devolve um **array novo** com os elementos do primeiro seguidos pelos do segundo. Os dois originais não mudam. Para acrescentar um único item, coloque-o entre colchetes:
+
+```npas
+var nomes: Array;
+
+begin
+    nomes := ["Alice", "Bob"];
+    nomes := nomes + ["Carlos"];
+    WriteLn(nomes);
+end.
+```
+
+<Output>
+[Alice, Bob, Carlos]
+</Output>
+
+Usar `+` entre um array e um valor que não é array (`[1] + 5`) é erro, assim como usar `-`, `*` ou `/` com arrays.
+
 ## Iterando com `for..in`
 
 A forma mais direta de percorrer um array é o `for..in`, que entrega cada elemento diretamente:
