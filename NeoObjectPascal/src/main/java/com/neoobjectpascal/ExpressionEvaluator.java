@@ -89,6 +89,16 @@ class ExpressionEvaluator {
             if (left instanceof String || right instanceof String) {
                 return String.valueOf(left) + String.valueOf(right);
             }
+            // An unassigned variable next to a list is an empty list, as it is 0 next to a number:
+            // `acc := acc + [item]` works without initializing acc first.
+            if (left == null && right instanceof List) left = new ArrayList<>();
+            if (right == null && left instanceof List) right = new ArrayList<>();
+            if (left instanceof List && right instanceof List) {
+                // [1, 2] + [3] = [1, 2, 3]: a new list, the operands stay as they were.
+                List<Object> joined = new ArrayList<>((List<?>) left);
+                joined.addAll((List<?>) right);
+                return joined;
+            }
             return numericOp(left, right, '+');
         }
 
@@ -162,6 +172,7 @@ class ExpressionEvaluator {
     // ---- Numeric helpers ----
 
     private Object numericOp(Object left, Object right, char op) {
+        rejectCollections(left, right, op);
         // Currency (BigDecimal) arithmetic — precise, no floating-point error.
         if (left instanceof java.math.BigDecimal || right instanceof java.math.BigDecimal) {
             java.math.BigDecimal l = toBigDecimal(left);
@@ -193,6 +204,20 @@ class ExpressionEvaluator {
         }
         if (useDouble) return result;
         return (int) result;
+    }
+
+    /** Lists and records are not numbers: say so instead of treating them as 0. */
+    private static void rejectCollections(Object left, Object right, char op) {
+        for (Object v : new Object[] {left, right}) {
+            if (v instanceof List) {
+                throw new NeoException(op == '+'
+                        ? "O operador + com uma lista exige outra lista dos dois lados (ex.: lista + [item])"
+                        : "O operador " + op + " não se aplica a uma lista");
+            }
+            if (v instanceof java.util.Map) {
+                throw new NeoException("O operador " + op + " não se aplica a um registro");
+            }
+        }
     }
 
     private static boolean isBareIdentifier(NeoObjectPascalParser.ExpressionContext e) {

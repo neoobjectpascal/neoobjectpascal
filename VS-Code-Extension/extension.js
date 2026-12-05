@@ -3,7 +3,7 @@ const path = require('path');
 const fs = require('fs');
 const { spawn } = require('child_process');
 const { UiBuilderProvider, writeSibling, t: uiT } = require('./uiBuilder');
-const { writeXnpas, syncMode } = require('./sync');
+const { writeXnpas, syncMode, registerPairWatcher } = require('./sync');
 const { DrawEditorProvider } = require('./drawEditor');
 const drawDocument = require('./drawDocument');
 
@@ -449,6 +449,15 @@ function activate(context) {
     // the other, and on open the newer of the two wins. A command scaffolds new
     // .xnpas files.
     context.subscriptions.push(UiBuilderProvider.register(context));
+    // Changes made outside VS Code (Git, another editor, an agent) and opening a
+    // generated .npas follow the same rule: the newer file of the pair wins.
+    const pairWatcher = registerPairWatcher();
+    context.subscriptions.push(pairWatcher);
+    context.subscriptions.push(
+        vscode.workspace.onDidOpenTextDocument((doc) => {
+            if (doc.uri.scheme === 'file' && doc.uri.fsPath.toLowerCase().endsWith('.npas')) pairWatcher.schedule(doc.uri);
+        })
+    );
     context.subscriptions.push(
         vscode.workspace.onDidSaveTextDocument(async (doc) => {
             const p = doc.uri.fsPath.toLowerCase();

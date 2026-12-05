@@ -2,7 +2,22 @@
 
 All notable changes to the "NeoObjectPascal" extension will be documented in this file.
 
-## [2.17.8] - Unreleased
+## [2.17.9] - Unreleased
+
+### Added
+- **Extra libraries in the UI Builder.** The State tab of a `.xnpas` has a new **Libraries** list. Each entry (for example `internal.collections`, for `arraySize`, `arrayAppend` and `arraySlice`) becomes a `uses` line right after the UI library in the generated `.npas`, so event code can use any library without hand-written workarounds.
+- **`+` joins lists.** `[1, 2] + [3]` is `[1, 2, 3]`: a new list, and both operands stay unchanged. `lista + [item]` appends an item; a variable that was never assigned counts as an empty list there, so `acc := acc + [item]` works without initializing `acc`.
+
+### Changed
+- **The newer file of a `.xnpas` / `.npas` pair now always wins**, also for changes made outside VS Code (`git pull`, another editor, a script) and when the `.npas` is opened. Before, only saves inside VS Code and opening the visual editor were synced. In `xnpasFirst` mode, `.npas` changes made outside are still not imported.
+- A `.npas` open with unsaved changes is never overwritten by the sync: the editor shows a warning, and saving the `.npas` makes it the newer file.
+- Arithmetic between a list or record and a non-list value (`[1] + 5`, `[1] - [1]`, `#{ a: 1 } + 1`) now stops with an error. It used to give `0` silently.
+
+### Fixed
+- Importing a `.npas` that has an extra `uses` (such as `uses internal.collections;`) no longer switches the screen to WebInk: the UI library decides the target and the others are kept as extra libraries. Two UI libraries in one file are reported as an error.
+- A state variable initialized with a list or record (`membros := [];`) was imported back as `undefined`. It now keeps its value as written.
+
+## [2.17.8] - 2026-12-05
 
 ### Added
 - **Diagrams (`.draw`).** `.draw` files open in a hand-drawn style diagram editor built on the Excalidraw library (MIT): rectangles, diamonds, ellipses, arrows, lines, text, freehand, images, styles and layers. The file is Excalidraw JSON, so diagrams move to and from excalidraw.com, and it is a normal text document for VS Code: save, revert, auto save and Git work as usual, and changes made outside the editor show up in it. The editor works offline.

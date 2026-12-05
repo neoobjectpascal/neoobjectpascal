@@ -76,6 +76,26 @@ end.
 Terceiro após modificação: 99
 </Output>
 
+## Joining arrays with `+`
+
+The `+` operator between two arrays returns a **new array** with the elements of the first followed by those of the second. Neither original changes. To append a single item, wrap it in brackets:
+
+```npas
+var nomes: Array;
+
+begin
+    nomes := ["Alice", "Bob"];
+    nomes := nomes + ["Carlos"];
+    WriteLn(nomes);
+end.
+```
+
+<Output>
+[Alice, Bob, Carlos]
+</Output>
+
+Using `+` between an array and a non-array value (`[1] + 5`) is an error, and so is using `-`, `*` or `/` with arrays.
+
 ## Iterating with `for..in`
 
 The most direct way to traverse an array is `for..in`, which hands you each element directly:
@@ -144,7 +164,7 @@ An out-of-bounds access raises an error that you can wrap in `try/catch`. See [E
 
 ## Helper functions
 
-For more advanced operations — sorting, filtering, mapping, summing, concatenating — import the `internal.collections` library:
+For more advanced operations (sorting, filtering, mapping, summing, concatenating), import the `internal.collections` library:
 
 ```npas
 uses internal.collections;

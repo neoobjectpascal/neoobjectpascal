@@ -76,6 +76,26 @@ end.
 Terceiro após modificação: 99
 </Output>
 
+## Arrays mit `+` verbinden
+
+Der Operator `+` zwischen zwei Arrays liefert ein **neues Array** mit den Elementen des ersten, gefolgt von denen des zweiten. Die beiden Originale bleiben unverändert. Um ein einzelnes Element anzuhängen, setzen Sie es in eckige Klammern:
+
+```npas
+var nomes: Array;
+
+begin
+    nomes := ["Alice", "Bob"];
+    nomes := nomes + ["Carlos"];
+    WriteLn(nomes);
+end.
+```
+
+<Output>
+[Alice, Bob, Carlos]
+</Output>
+
+`+` zwischen einem Array und einem Wert, der kein Array ist (`[1] + 5`), ist ein Fehler, ebenso wie `-`, `*` oder `/` mit Arrays.
+
 ## Iterieren mit `for..in`
 
 Der direkteste Weg, ein Array zu durchlaufen, ist `for..in`, das jedes Element direkt liefert:

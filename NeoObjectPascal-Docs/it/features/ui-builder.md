@@ -21,8 +21,9 @@ L'editor lavora con file **`.xnpas`**, un JSON (JavaScript Object Notation) che 
 
 ## Stato ed eventi
 
-- **Stato** — dichiara variabili globali (nome, tipo e valore iniziale) condivise tra schermate ed eventi.
-- **Eventi** — per props come `onClick`, `onChange`, `onSubmit`, `onConfirm` e `onCancel`, usa l'**editor ibrido**: un'**azione senza codice** (incrementare una variabile, impostare una variabile, navigare a una schermata, usare il valore digitato) **oppure** passa alla modalità **Codice** e scrivi NeoObjectPascal liberamente. La funzione generata viene mostrata in anteprima lì stesso.
+- **Stato**: dichiara variabili globali (nome, tipo e valore iniziale) condivise tra schermate ed eventi.
+- **Librerie**: nella stessa scheda **Stato**, elenca le librerie usate dal codice degli eventi, come `internal.collections` (per `arraySize`, `arrayAppend` e `arraySlice`). Ognuna diventa una riga `uses` subito dopo la libreria di interfaccia.
+- **Eventi**: per props come `onClick`, `onChange`, `onSubmit`, `onConfirm` e `onCancel`, usa l'**editor ibrido**: un'**azione senza codice** (incrementare una variabile, impostare una variabile, navigare a una schermata, usare il valore digitato) **oppure** passa alla modalità **Codice** e scrivi NeoObjectPascal liberamente. La funzione generata viene mostrata in anteprima lì stesso.
 
 ## Target: WebInk, TerminalInk o DesktopInk
 
@@ -34,18 +35,20 @@ Un `.xnpas` è interamente **WebInk**, **TerminalInk** o **DesktopInk**. L'inter
 
 ## Sincronizzazione tra il `.xnpas` e il `.npas`
 
-I due file restano allineati in entrambe le direzioni, e la data di modifica decide chi comanda: al salvataggio, il file più recente aggiorna l'altro.
+I due file restano allineati in entrambe le direzioni, e la data di modifica decide chi comanda: il file più recente aggiorna l'altro. La regola vale per ciò che salvi in VS Code e anche per le modifiche fatte fuori, come un `git pull`, un altro editor o uno script.
 
 - Hai salvato `test.xnpas`? Il `test.npas` viene rigenerato dal progetto.
 - Hai salvato un `test.npas` generato? Le modifiche tornano nel `test.xnpas` e compaiono nell'editor visivo.
-- Hai aperto l'editor visivo? Prima di disegnare la schermata confronta le date e adotta il file più recente.
+- Uno dei due è cambiato fuori da VS Code? Il più recente aggiorna l'altro non appena la modifica arriva su disco.
+- Hai aperto l'editor visivo o il `test.npas`? Prima di tutto vengono confrontate le date e il file più recente aggiorna l'altro.
 - L'editor visivo ha modifiche non salvate? L'importazione viene rimandata: l'editor avvisa e attende un salvataggio o un annullamento, invece di buttare via un lavoro mai finito su disco.
+- Il `test.npas` è aperto con modifiche non salvate? Non viene sovrascritto: l'editor avvisa, e vale ciò che salvi.
 
 In caso di parità vince il `.xnpas`, in quanto fonte canonica del progetto.
 
 ### Che cosa capisce il percorso di ritorno
 
-La rilettura di un `.npas` verso il progetto copre esattamente ciò che l'editor genera: la clausola `uses`, le variabili di stato, le funzioni di evento, le funzioni di schermata e la chiamata `render`. Da qui le tre regole seguenti.
+La rilettura di un `.npas` verso il progetto copre esattamente ciò che l'editor genera: le clausole `uses` (quella della libreria di interfaccia e quelle delle librerie aggiuntive), le variabili di stato, le funzioni di evento, le funzioni di schermata e la chiamata `render`. Da qui le tre regole seguenti.
 
 - Viene riletto solo un `.npas` con l'intestazione di file generato. Un file scritto a mano non sovrascrive mai il `.xnpas`.
 - Se il file è stato modificato oltre questa forma, l'editor avvisa, preserva il `.xnpas` e propone di rigenerare il `.npas`.
@@ -65,7 +68,7 @@ Tre funzionalità permettono alle schermate di reagire allo stato in fase di ese
 
 ### La proprietà `visible`
 
-Ogni componente dispone, nell'Ispettore, del controllo **Visibile**: *Sempre* (predefinito) o *Condizione (fx)*. In modalità *Condizione*, inserisci un'espressione booleana — il componente (e il suo sottoalbero) appare solo quando è vera. Ad esempio, un `ConfirmInput` che compare solo dopo che il nome è stato compilato, con la condizione `nome <> ""`.
+Ogni componente dispone, nell'Ispettore, del controllo **Visibile**: *Sempre* (predefinito) o *Condizione (fx)*. In modalità *Condizione*, inserisci un'espressione booleana; il componente (e il suo sottoalbero) appare solo quando è vera. Ad esempio, un `ConfirmInput` che compare solo dopo che il nome è stato compilato, con la condizione `nome <> ""`.
 
 ### Dati da variabili (fx)
 
@@ -75,13 +78,13 @@ I campi dati (`options` di Select/MultiSelect, `columns`/`rows` di Table, il gra
 
 I componenti di input di TerminalInk (`TextInput`, `PasswordInput`, `EmailInput`, `ConfirmInput`, `Select`, `MultiSelect`) acquisiscono due campi:
 
-- **Chiave** (`key`) — un identificatore stabile del componente.
-- **Focus iniziale** (`autoFocus`) — mette il focus su di esso già dal primo frame.
+- **Chiave** (`key`): un identificatore stabile del componente.
+- **Focus iniziale** (`autoFocus`): mette il focus su di esso già dal primo frame.
 
-Inoltre, l'editor di eventi offre l'azione **Focalizza componente**, che genera `focus("chiave")` — utile, ad esempio, per riportare il focus su un campo quando una conferma viene annullata.
+Inoltre, l'editor di eventi offre l'azione **Focalizza componente**, che genera `focus("chiave")`, utile, ad esempio, per riportare il focus su un campo quando una conferma viene annullata.
 
 ## Lingua dell'editor
 
-L'editor visivo è **multilingue**, nelle stesse 5 lingue della documentazione: **Português, English, Deutsch, Français, Italiano**. Un selettore di lingua (icona del globo) nella barra superiore cambia al volo l'intera interfaccia dell'editor — palette, proprietà, eventi, suggerimenti e messaggi.
+L'editor visivo è **multilingue**, nelle stesse 5 lingue della documentazione: **Português, English, Deutsch, Français, Italiano**. Un selettore di lingua (icona del globo) nella barra superiore cambia al volo l'intera interfaccia dell'editor: palette, proprietà, eventi, suggerimenti e messaggi.
 
 La preferenza si trova nell'impostazione **`neoobjectpascal.uiBuilder.language`** (globale, persistente). Il valore predefinito è **`auto`**, che segue la lingua di visualizzazione di VS Code e ricade sul portoghese quando non è una delle cinque. Selezionare una lingua nel selettore scrive questa impostazione.

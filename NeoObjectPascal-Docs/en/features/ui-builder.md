@@ -21,8 +21,9 @@ The editor works with **`.xnpas`** files, a JSON (JavaScript Object Notation) do
 
 ## State and events
 
-- **State** — declare global variables (name, type and initial value) shared across screens and events.
-- **Events** — for props like `onClick`, `onChange`, `onSubmit`, `onConfirm` and `onCancel`, use the **hybrid editor**: pick a **no-code action** (increment a variable, set a variable, navigate to a screen, use the typed value) **or** switch to **Code** and write NeoObjectPascal freely. The generated function is previewed right there.
+- **State**: declare global variables (name, type and initial value) shared across screens and events.
+- **Libraries**: in the same **State** tab, list the libraries the event code uses, such as `internal.collections` (for `arraySize`, `arrayAppend` and `arraySlice`). Each one becomes a `uses` line right after the UI library.
+- **Events**: for props like `onClick`, `onChange`, `onSubmit`, `onConfirm` and `onCancel`, use the **hybrid editor**: pick a **no-code action** (increment a variable, set a variable, navigate to a screen, use the typed value) **or** switch to **Code** and write NeoObjectPascal freely. The generated function is previewed right there.
 
 ## Targets: WebInk, TerminalInk or DesktopInk
 
@@ -34,18 +35,20 @@ An `.xnpas` is entirely **WebInk**, **TerminalInk** or **DesktopInk**. The toolb
 
 ## Sync between the `.xnpas` and the `.npas`
 
-The two files stay in step both ways, and the modification time decides who wins: on save, the newer file updates the other.
+The two files stay in step both ways, and the modification time decides who wins: the newer file updates the other. The rule covers what you save in VS Code and also changes made outside it, such as a `git pull`, another editor or a script.
 
 - Saved `test.xnpas`? `test.npas` is regenerated from the design.
 - Saved a generated `test.npas`? The changes are read back into `test.xnpas` and show up in the visual editor.
-- Opened the visual editor? Before drawing the screen, it compares the timestamps and adopts the newer file.
+- Did one of them change outside VS Code? The newer one updates the other as soon as the change reaches the disk.
+- Opened the visual editor or `test.npas`? Before anything else, the timestamps are compared and the newer file updates the other.
 - Does the visual editor hold unsaved changes? The import is held back: the editor warns you and waits for a save or an undo, rather than discarding work that never reached the disk.
+- Is `test.npas` open with unsaved changes? It is not overwritten: the editor warns you, and whatever you save is what counts.
 
 On a tie the `.xnpas` wins, as the canonical source of the design.
 
 ### What the way back understands
 
-Reading a `.npas` back into the design covers exactly what the editor emits: the `uses` clause, the state variables, the event functions, the screen functions and the `render` call. Hence the three rules below.
+Reading a `.npas` back into the design covers exactly what the editor emits: the `uses` clauses (the UI library's and the extra libraries), the state variables, the event functions, the screen functions and the `render` call. Hence the three rules below.
 
 - Only a `.npas` carrying the generated-file header is read back. A hand-written file never overwrites the `.xnpas`.
 - If the file was changed beyond that shape, the editor warns you, keeps the `.xnpas` untouched and offers to regenerate the `.npas`.
@@ -65,7 +68,7 @@ Three features let screens react to state at runtime.
 
 ### The `visible` property
 
-Every component has a **Visible** control in the Inspector: *Always* (default) or *Condition (fx)*. In *Condition* mode, enter a boolean expression — the component (and its subtree) only appears when it is true. For example, a `ConfirmInput` that shows only after the name is filled, with the condition `nome <> ""`.
+Every component has a **Visible** control in the Inspector: *Always* (default) or *Condition (fx)*. In *Condition* mode, enter a boolean expression; the component (and its subtree) only appears when it is true. For example, a `ConfirmInput` that shows only after the name is filled, with the condition `nome <> ""`.
 
 ### Data from variables (fx)
 
@@ -75,13 +78,13 @@ Data fields (`options` of Select/MultiSelect, `columns`/`rows` of Table, the cha
 
 TerminalInk input components (`TextInput`, `PasswordInput`, `EmailInput`, `ConfirmInput`, `Select`, `MultiSelect`) gain two fields:
 
-- **Key** (`key`) — a stable identifier for the component.
-- **Initial focus** (`autoFocus`) — puts focus on it on the very first frame.
+- **Key** (`key`): a stable identifier for the component.
+- **Initial focus** (`autoFocus`): puts focus on it on the very first frame.
 
-In addition, the event editor offers a **Focus component** action that emits `focus("key")` — handy, for example, to return focus to a field when a confirmation is cancelled.
+In addition, the event editor offers a **Focus component** action that emits `focus("key")`, handy, for example, to return focus to a field when a confirmation is cancelled.
 
 ## Editor language
 
-The visual editor is **multilingual**, in the same 5 languages as the documentation: **Português, English, Deutsch, Français, Italiano**. A language selector (globe icon) in the top bar switches the entire editor UI on the fly — palette, properties, events, hints, and messages.
+The visual editor is **multilingual**, in the same 5 languages as the documentation: **Português, English, Deutsch, Français, Italiano**. A language selector (globe icon) in the top bar switches the entire editor UI on the fly: palette, properties, events, hints, and messages.
 
 The preference lives in the **`neoobjectpascal.uiBuilder.language`** setting (global, persistent). The default is **`auto`**, which follows the VS Code display language and falls back to Portuguese when it isn't one of the five. Picking a language in the selector writes this setting.

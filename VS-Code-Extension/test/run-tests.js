@@ -219,6 +219,56 @@ roundTrip('modais', modalModel);
 roundTrip('modal TerminalInk', terminalModal);
 roundTrip('DesktopInk', desktopink);
 
+// Bibliotecas extras (uses além da biblioteca de interface).
+const comUses = Object.assign({}, desktopink, { uses: ['internal.collections', 'internal.string'] });
+roundTrip('DesktopInk com uses extras', comUses);
+roundTrip('WebInk com uses extras', Object.assign({}, webink, { uses: ['internal.collections'] }));
+roundTrip('TerminalInk com uses extras', Object.assign({}, terminalink, { uses: ['internal.math'] }));
+
+console.log('Bibliotecas extras (uses)');
+t('codegen escreve os uses extras depois do uses da interface', () => {
+  has(gen(comUses), 'uses desktopink;\nuses internal.collections;\nuses internal.string;\n');
+});
+t('codegen ignora uses inválido, repetido ou de interface', () => {
+  const s = gen(Object.assign({}, desktopink, { uses: ['internal.collections', 'internal.collections', 'webink', 'x; WriteLn(1)', ''] }));
+  has(s, 'uses desktopink;\nuses internal.collections;\n\n');
+  hasnt(s, 'uses webink;');
+  hasnt(s, 'WriteLn(1)');
+});
+t('importador guarda os uses extras e mantém o alvo', () => {
+  const m = parse(gen(comUses));
+  if (m.target !== 'desktopink') throw new Error('target: ' + m.target);
+  if (JSON.stringify(m.uses) !== JSON.stringify(['internal.collections', 'internal.string'])) throw new Error(JSON.stringify(m.uses));
+});
+t('importador aceita uses extra antes do uses da interface', () => {
+  const src = gen(desktopink).replace('uses desktopink;', 'uses internal.collections;\nuses desktopink;');
+  const m = parse(src);
+  if (m.target !== 'desktopink') throw new Error('target: ' + m.target);
+  if (JSON.stringify(m.uses) !== JSON.stringify(['internal.collections'])) throw new Error(JSON.stringify(m.uses));
+});
+t('importador recusa duas bibliotecas de interface', () => {
+  const src = gen(desktopink).replace('uses desktopink;', 'uses desktopink;\nuses webink;');
+  let erro = null;
+  try { parse(src); } catch (e) { erro = e; }
+  if (!erro || !/interface/.test(erro.message)) throw new Error('deveria recusar: ' + (erro && erro.message));
+});
+t('estado Object iniciado com lista ou registro volta igual (não vira undefined)', () => {
+  const m = Object.assign({}, desktopink, { state: [
+    { name: 'membros', type: 'Object', initial: '[]' },
+    { name: 'linhas', type: 'Object', initial: '[["Ana", "Admin"], ["Bia", "Editor"]]' },
+    { name: 'filtro', type: 'Object', initial: '#{ ativo: true }' },
+    { name: 'vazio', type: 'Object', initial: 'null' },
+  ] });
+  const src = gen(m);
+  has(src, 'membros := [];');
+  const back = parse(src).state.map((s) => s.name + '=' + s.initial).join(' | ');
+  if (back !== 'membros=[] | linhas=[["Ana", "Admin"], ["Bia", "Editor"]] | filtro=#{ ativo: true } | vazio=null') throw new Error(back);
+  if (gen(parse(src)) !== src) throw new Error('regerar mudou a fonte');
+});
+t('sem uses extras o modelo não ganha o campo', () => {
+  if ('uses' in parse(gen(desktopink))) throw new Error('campo uses não deveria existir');
+});
+
 const rtW = parse(gen(webink));
 t('target e rotas preservados', () => {
   if (rtW.target !== 'webink') throw new Error('target: ' + rtW.target);

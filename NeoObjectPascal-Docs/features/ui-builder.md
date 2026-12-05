@@ -23,8 +23,9 @@ O editor trabalha com arquivos de extensão **`.xnpas`**: um JSON (JavaScript Ob
 
 ## Estado e eventos
 
-- **Estado** — declare variáveis globais (nome, tipo e valor inicial) compartilhadas entre as telas e os eventos.
-- **Eventos** — para props como `onClick`, `onChange`, `onSubmit`, `onConfirm` e `onCancel`, use o **editor híbrido**: escolha uma **ação sem código** (incrementar uma variável, definir uma variável, navegar para outra tela, usar o valor digitado) **ou** troque para o modo **Código** e escreva NeoObjectPascal livremente. A prévia da função gerada aparece ali mesmo.
+- **Estado**: declare variáveis globais (nome, tipo e valor inicial) compartilhadas entre as telas e os eventos.
+- **Bibliotecas**: na mesma aba **Estado**, liste as bibliotecas que o código dos eventos usa, como `internal.collections` (para `arraySize`, `arrayAppend` e `arraySlice`). Cada uma vira uma linha `uses` logo depois da biblioteca de interface.
+- **Eventos**: para props como `onClick`, `onChange`, `onSubmit`, `onConfirm` e `onCancel`, use o **editor híbrido**: escolha uma **ação sem código** (incrementar uma variável, definir uma variável, navegar para outra tela, usar o valor digitado) **ou** troque para o modo **Código** e escreva NeoObjectPascal livremente. A prévia da função gerada aparece ali mesmo.
 
 ## Alvos: WebInk, TerminalInk ou DesktopInk
 
@@ -42,18 +43,20 @@ Um `.xnpas` é inteiramente **WebInk**, **TerminalInk** ou **DesktopInk**. O alt
 
 ## Sincronização entre o `.xnpas` e o `.npas`
 
-Os dois arquivos ficam sincronizados nos dois sentidos, e a data de modificação decide quem manda: ao salvar, o arquivo mais recente atualiza o outro.
+Os dois arquivos ficam sincronizados nos dois sentidos, e a data de modificação decide quem manda: o arquivo mais recente atualiza o outro. A regra vale para o que você salva no VS Code e também para mudanças feitas fora dele, como um `git pull`, outro editor ou um script.
 
 - Salvou o `teste.xnpas`? O `teste.npas` é regerado a partir do desenho.
 - Salvou o `teste.npas` gerado? As alterações voltam para o `teste.xnpas` e aparecem no editor visual.
-- Abriu o editor visual? Antes de desenhar a tela, ele compara as datas e adota o arquivo mais recente.
+- Um dos dois mudou fora do VS Code? O mais recente atualiza o outro assim que a mudança chega ao disco.
+- Abriu o editor visual ou o `teste.npas`? Antes de qualquer coisa, as datas são comparadas e o arquivo mais recente atualiza o outro.
 - O editor visual tem alterações não salvas? A importação é adiada: o editor avisa e espera você salvar ou desfazer, para não descartar o que ainda não foi gravado.
+- O `teste.npas` está aberto com alterações não salvas? Ele não é sobrescrito: o editor avisa, e o que você salvar passa a valer.
 
 Havendo empate, o `.xnpas` vence, por ser a fonte canônica do desenho.
 
 ### O que o caminho de volta entende
 
-A leitura do `.npas` de volta para o desenho cobre exatamente aquilo que o editor gera: a cláusula `uses`, as variáveis de estado, as funções de evento, as funções de tela e a chamada `render`. Daí as três regras abaixo.
+A leitura do `.npas` de volta para o desenho cobre exatamente aquilo que o editor gera: as cláusulas `uses` (a da biblioteca de interface e as bibliotecas extras), as variáveis de estado, as funções de evento, as funções de tela e a chamada `render`. Daí as três regras abaixo.
 
 - Só um `.npas` com o cabeçalho de arquivo gerado é lido de volta. Um arquivo escrito à mão nunca sobrescreve o `.xnpas`.
 - Se o arquivo tiver sido alterado para fora dessa forma, o editor avisa, preserva o `.xnpas` e oferece regerar o `.npas`.
@@ -73,7 +76,7 @@ Três recursos deixam as telas reagirem ao estado em tempo de execução.
 
 ### Propriedade `visible`
 
-Todo componente traz, no Inspetor, o controle **Visível**: *Sempre* (padrão) ou *Condição (fx)*. Em *Condição*, informe uma expressão booleana — o componente (e seus filhos) só aparece quando ela for verdadeira. Exemplo: um `ConfirmInput` que só surge depois que o nome foi preenchido, com a condição `nome <> ""`.
+Todo componente traz, no Inspetor, o controle **Visível**: *Sempre* (padrão) ou *Condição (fx)*. Em *Condição*, informe uma expressão booleana; o componente (e seus filhos) só aparece quando ela for verdadeira. Exemplo: um `ConfirmInput` que só surge depois que o nome foi preenchido, com a condição `nome <> ""`.
 
 ### Dados vindos de variáveis (fx)
 
@@ -83,13 +86,13 @@ Os campos de dados trazem um botão **fx**: `options` (Select/MultiSelect), `col
 
 Os componentes de entrada do TerminalInk (`TextInput`, `PasswordInput`, `EmailInput`, `ConfirmInput`, `Select`, `MultiSelect`) ganham dois campos:
 
-- **Chave** (`key`) — um identificador estável do componente.
-- **Foco inicial** (`autoFocus`) — coloca o foco nele já no primeiro quadro.
+- **Chave** (`key`): um identificador estável do componente.
+- **Foco inicial** (`autoFocus`): coloca o foco nele já no primeiro quadro.
 
-Além disso, o editor de eventos oferece a ação **Focar componente**, que gera `focus("chave")` — útil, por exemplo, para devolver o foco a um campo ao cancelar uma confirmação.
+Além disso, o editor de eventos oferece a ação **Focar componente**, que gera `focus("chave")`, útil, por exemplo, para devolver o foco a um campo ao cancelar uma confirmação.
 
 ## Idioma do editor
 
-O editor visual é **multilíngue**, nos mesmos 5 idiomas da documentação: **Português, English, Deutsch, Français, Italiano**. Um seletor de idioma (ícone de globo) na barra superior troca, na hora, toda a interface do editor — paleta, propriedades, eventos, dicas e mensagens.
+O editor visual é **multilíngue**, nos mesmos 5 idiomas da documentação: **Português, English, Deutsch, Français, Italiano**. Um seletor de idioma (ícone de globo) na barra superior troca, na hora, toda a interface do editor: paleta, propriedades, eventos, dicas e mensagens.
 
 A preferência fica no setting **`neoobjectpascal.uiBuilder.language`** (global, persistente). O padrão é **`auto`**, que segue o idioma de exibição do VS Code e cai em Português quando o idioma não é um dos cinco. Escolher um idioma no seletor grava esse setting.

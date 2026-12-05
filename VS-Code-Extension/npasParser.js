@@ -13,6 +13,7 @@ const TK_TEXT = new Set(['Text', 'Badge', 'StatusMessage', 'Alert']);
 const TK_LISTS = new Set(['UnorderedList', 'OrderedList']);
 
 const IDENT = /^[A-Za-z_][A-Za-z0-9_]*$/;
+const { UI_LIBS } = require('./codegen');
 
 class ParseError extends Error {}
 
@@ -131,14 +132,17 @@ class Reader {
     return c === undefined || c === ',' || c === ';' || c === '}' || c === ']' || c === ')';
   }
 
+  // Every value also carries `src`, its source text as written.
   value() {
     this.ws();
     const save = this.i;
     const v = this.primary();
     if (v.kind !== 'raw' && !this.atValueEnd()) {
       this.i = save;
-      return { kind: 'raw', value: this.raw() };
+      const raw = this.raw();
+      return { kind: 'raw', value: raw, src: raw };
     }
+    v.src = this.s.slice(save, this.i).trim();
     return v;
   }
 
@@ -256,6 +260,7 @@ function parse(src) {
   const state = [];
   const fns = [];                 // { name, params, returns, body }
   let target = null;
+  const extraUses = [];           // `uses` other than the UI library
   let main = null;                // the top-level begin…end. block
 
   let i = 0;
@@ -266,7 +271,15 @@ function parse(src) {
 
     let m = /^uses\s+([A-Za-z_][A-Za-z0-9_.]*)\s*;$/.exec(line);
     if (m) {
-      target = m[1] === 'terminalink' ? 'terminalink' : m[1] === 'desktopink' ? 'desktopink' : 'webink';
+      const lib = m[1];
+      if (UI_LIBS.has(lib)) {
+        // The UI library decides the target; any other `uses` is an extra library.
+        const libTarget = lib.replace(/^internal\./, '');
+        if (target && target !== libTarget) fail('duas bibliotecas de interface: ' + target + ' e ' + libTarget, i);
+        target = libTarget;
+      } else if (!extraUses.includes(lib)) {
+        extraUses.push(lib);
+      }
       i++; continue;
     }
 
@@ -313,7 +326,7 @@ function parse(src) {
     fail('linha fora do formato gerado: ' + JSON.stringify(line.slice(0, 60)), i);
   }
 
-  if (!target) fail('faltou a cláusula "uses"');
+  if (!target) fail('faltou o "uses" da biblioteca de interface (webink, terminalink ou desktopink)');
   if (!main) fail('faltou o bloco principal "begin … end."');
 
   // ── main block: state initializers + render(...) ──
@@ -362,6 +375,7 @@ function parse(src) {
   }
 
   const model = { xnpas: 1, target: target, state: [], handlers: [], screens: [] };
+  if (extraUses.length) model.uses = extraUses;
 
   const titleArg = renderArgs[1];
   if (titleArg && titleArg.kind === 'record') {
@@ -379,8 +393,9 @@ function parse(src) {
     const v = inits[s.name];
     const entry = { name: s.name, type: s.type };
     if (v !== undefined) {
-      entry.initial = (v.kind === 'string') ? v.value
-        : (v.kind === 'raw') ? v.value : String(v.value);
+      // A string is stored unquoted; anything else (number, list, record, expression)
+      // as the source text, which codegen writes back unchanged.
+      entry.initial = (v.kind === 'string') ? v.value : v.src;
     }
     model.state.push(entry);
   }

@@ -76,6 +76,26 @@ end.
 Terceiro após modificação: 99
 </Output>
 
+## Joindre des tableaux avec `+`
+
+L'opérateur `+` entre deux tableaux renvoie un **nouveau tableau** contenant les éléments du premier suivis de ceux du second. Les deux originaux ne changent pas. Pour ajouter un seul élément, placez-le entre crochets :
+
+```npas
+var nomes: Array;
+
+begin
+    nomes := ["Alice", "Bob"];
+    nomes := nomes + ["Carlos"];
+    WriteLn(nomes);
+end.
+```
+
+<Output>
+[Alice, Bob, Carlos]
+</Output>
+
+Utiliser `+` entre un tableau et une valeur qui n'est pas un tableau (`[1] + 5`) est une erreur, tout comme utiliser `-`, `*` ou `/` avec des tableaux.
+
 ## Itérer avec `for..in`
 
 La manière la plus directe de parcourir un tableau est le `for..in`, qui fournit chaque élément directement :
@@ -144,7 +164,7 @@ Un accès hors des limites génère une erreur que vous pouvez encadrer avec `tr
 
 ## Fonctions auxiliaires
 
-Pour des opérations plus avancées — trier, filtrer, mapper, additionner, concaténer — importez la bibliothèque `internal.collections` :
+Pour des opérations plus avancées (trier, filtrer, mapper, additionner, concaténer), importez la bibliothèque `internal.collections` :
 
 ```npas
 uses internal.collections;

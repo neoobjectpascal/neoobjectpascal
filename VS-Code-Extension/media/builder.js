@@ -719,6 +719,8 @@
 
   // ── state tab ─────────────────────────────────────────────────────────────
   const TYPES = ['Integer', 'Real', 'String', 'Boolean', 'Object'];
+  // Libraries offered in the "Bibliotecas" list (any module path can be typed).
+  const LIBRARIES = ['internal.collections', 'internal.string', 'internal.math', 'internal.datetime', 'internal.file', 'http'];
   function renderStateTab(body) {
     let html = `<div class="icomp">${esc(t('Estado'))} <span class="tt">${esc(t('variáveis globais'))}</span></div>`;
     html += `<div class="hint" style="margin-bottom:10px">${esc(t('Compartilhadas entre telas e eventos. Os eventos leem e alteram estas variáveis.'))}</div>`;
@@ -731,7 +733,36 @@
         <button class="iconbtn" data-del-state="${i}">${icon('trash', { s: 13 })}</button></div>`;
     });
     html += `<button class="linkbtn" id="addVar">${icon('plus', { s: 13 })} ${esc(t('Nova variável'))}</button>`;
+    // Extra libraries for the handlers: each becomes a `uses` line after the UI library.
+    html += `<div class="icomp" style="margin-top:18px">${esc(t('Bibliotecas'))} <span class="tt">${esc(t('usadas pelos eventos'))}</span></div>`;
+    html += `<div class="hint" style="margin-bottom:10px">${esc(t('Ex.: internal.collections para arraySize, arrayAppend e arraySlice.'))}</div>`;
+    html += `<datalist id="libSuggestions">${LIBRARIES.map((l) => `<option value="${escAttr(l)}">`).join('')}</datalist>`;
+    (model.uses || []).forEach((u, i) => {
+      html += `<div class="state-row">
+        <span class="ty">uses</span>
+        <input type="text" data-ui="${i}" list="libSuggestions" value="${escAttr(u)}" style="flex:1" placeholder="internal.collections">
+        <button class="iconbtn" data-del-uses="${i}">${icon('trash', { s: 13 })}</button></div>`;
+    });
+    html += `<button class="linkbtn" id="addUses">${icon('plus', { s: 13 })} ${esc(t('Nova biblioteca'))}</button>`;
     body.innerHTML = html;
+    body.querySelectorAll('[data-ui]').forEach((inp) => {
+      inp.onchange = inp.oninput = () => {
+        if (!model.uses) return;
+        model.uses[+inp.dataset.ui] = inp.value.trim(); push();
+      };
+    });
+    body.querySelectorAll('[data-del-uses]').forEach((b) => {
+      b.onclick = () => {
+        model.uses.splice(+b.dataset.delUses, 1);
+        if (!model.uses.length) delete model.uses;
+        renderStateTab(body); push();
+      };
+    });
+    el('#addUses').onclick = () => {
+      const taken = new Set(model.uses || []);
+      const next = LIBRARIES.find((l) => !taken.has(l)) || '';
+      model.uses = (model.uses || []).concat([next]); renderStateTab(body); push();
+    };
     body.querySelectorAll('[data-si]').forEach((inp) => {
       inp.onchange = inp.oninput = () => {
         const s = model.state[+inp.dataset.si]; if (!s) return;

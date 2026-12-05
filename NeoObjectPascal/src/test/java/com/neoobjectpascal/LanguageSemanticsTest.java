@@ -303,4 +303,53 @@ class LanguageSemanticsTest {
                 stdout("var e: String;\n" + fn
                         + "begin try begin dobro('abc'); end catch (e) begin WriteLn(\"Capturado: \", e); end; end."));
     }
+
+    // ---- Lists and the arithmetic operators ----
+
+    @Test
+    @DisplayName("+ joins two lists into a new list and leaves both operands unchanged")
+    void plusConcatenatesLists() {
+        String code = "var a: Object; var b: Object; var c: Object; begin a := [1, 2]; b := [3]; c := a + b; end.";
+        Interpreter interp = run(code);
+        assertEquals(List.of(1, 2, 3), interp.getSymbolTable().get("c").getValue());
+        assertEquals(List.of(1, 2), interp.getSymbolTable().get("a").getValue());
+        assertEquals(List.of(3), interp.getSymbolTable().get("b").getValue());
+    }
+
+    @Test
+    @DisplayName("+ builds a list of rows, the shape a Table expects")
+    void plusAppendsRows() {
+        String code = "var m: Object; begin m := []; m := m + [[\"Ana\", \"Admin\"]]; m := m + [[\"Bia\", \"Editor\"]]; end.";
+        assertEquals(List.of(List.of("Ana", "Admin"), List.of("Bia", "Editor")), valueOf(code, "m"));
+    }
+
+    @Test
+    @DisplayName("arithmetic between a list and a non-list fails instead of yielding 0")
+    void listArithmeticMismatchFails() {
+        for (String expr : new String[] {"[1] + 5", "5 + [1]", "[1] - [1]", "[1] * 2", "#{ a: 1 } + 1"}) {
+            NeoException e = assertThrows(NeoException.class,
+                    () -> run("var x: Object; begin x := " + expr + "; end."), expr);
+            assertTrue(e.getMessage().contains("lista") || e.getMessage().contains("registro"), e.getMessage());
+        }
+    }
+
+    @Test
+    @DisplayName("an unassigned variable counts as an empty list next to a list")
+    void unassignedPlusListIsList() {
+        assertEquals(List.of(List.of(1)), valueOf("var m: Object; begin m := m + [[1]]; end.", "m"));
+        assertEquals(List.of(2), valueOf("var m: Object; var r: Object; begin r := [2] + m; end.", "r"));
+    }
+
+    @Test
+    @DisplayName("div and mod with a list fail instead of yielding 0")
+    void intOpsRejectLists() {
+        assertThrows(NeoException.class, () -> run("var x: Object; begin x := [1] div 2; end."));
+        assertThrows(NeoException.class, () -> run("var x: Object; begin x := [4] mod 2; end."));
+    }
+
+    @Test
+    @DisplayName("an unassigned variable still counts as 0 in arithmetic")
+    void nullStillCountsAsZero() {
+        assertEquals(1, valueOf("var n: Object; var r: Integer; begin r := n + 1; end.", "r"));
+    }
 }

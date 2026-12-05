@@ -178,6 +178,84 @@ const textOf = (m) => m.screens[0].root.children[0].props.text;
     if (imported.screens[0].modals[0].name !== 'ajuda') throw new Error('modal não preservado');
   });
 
+  // .npas mais recente com uma biblioteca extra: entra no .xnpas sem trocar o alvo.
+  write(desktopNpas, read(desktopNpas).replace('uses desktopink;', 'uses desktopink;\nuses internal.collections;'));
+  touch(desktopNpas, 40000);
+  const rUses = await sync.arbitrate(desktopXnpas);
+  t('uses extra no .npas mais recente vai para o .xnpas', () => {
+    eq(rUses, 'toXnpas', 'direção');
+    const imported = JSON.parse(read(desktopXnpas));
+    eq(imported.target, 'desktopink', 'target');
+    eq(JSON.stringify(imported.uses), '["internal.collections"]', 'uses');
+  });
+
+  // .npas aberto com alterações não salvas: o .xnpas mais recente não o sobrescreve.
+  const npasAntes = read(desktopNpas);
+  const mDirty = JSON.parse(read(desktopXnpas));
+  mDirty.title = 'Do editor visual';
+  write(desktopXnpas, JSON.stringify(mDirty, null, 2));
+  touch(desktopXnpas, 50000);
+  vscode.workspace.textDocuments = [{ uri: desktopNpas, isDirty: true }];
+  const avisosNpas = warnings.length;
+  await sync.arbitrate(desktopXnpas);
+  vscode.workspace.textDocuments = [];
+  t('.npas com alterações não salvas não é sobrescrito', () => {
+    eq(read(desktopNpas), npasAntes, '.npas');
+    eq(warnings.length, avisosNpas + 1, 'avisos mostrados');
+  });
+
+  // Vigia de arquivos: mudanças feitas fora do VS Code (Git, outro editor, um agente).
+  console.log('Sync — vigia de arquivos (o mais recente vence)');
+  const watchers = [];
+  vscode.workspace.createFileSystemWatcher = (glob) => {
+    const w = { glob, handlers: {}, disposed: false };
+    w.onDidChange = (fn) => { w.handlers.change = fn; return { dispose() {} }; };
+    w.onDidCreate = (fn) => { w.handlers.create = fn; return { dispose() {} }; };
+    w.dispose = () => { w.disposed = true; };
+    watchers.push(w);
+    return w;
+  };
+  const vigia = sync.registerPairWatcher({ delayMs: 20 });
+  const w0 = watchers[0];
+  const settle = () => new Promise((r) => setTimeout(r, 150));
+  t('vigia observa .npas e .xnpas', () => {
+    if (!w0 || !/npas/.test(w0.glob) || !/xnpas/.test(w0.glob)) throw new Error('glob: ' + (w0 && w0.glob));
+  });
+
+  write(desktopNpas, read(desktopNpas).replace(/(screen: screen \}, #\{ title: )"[^"]*"/, '$1"Editado por fora"'));
+  touch(desktopNpas, 60000);
+  w0.handlers.change(desktopNpas);
+  w0.handlers.change(desktopNpas);   // eventos repetidos viram uma única sincronização
+  await settle();
+  t('.npas alterado por fora atualiza o .xnpas', () => {
+    eq(JSON.parse(read(desktopXnpas)).title, 'Editado por fora', 'title');
+  });
+
+  const mFora = JSON.parse(read(desktopXnpas));
+  mFora.title = 'Xnpas por fora';
+  write(desktopXnpas, JSON.stringify(mFora, null, 2));
+  touch(desktopXnpas, 70000);
+  w0.handlers.change(desktopXnpas);
+  await settle();
+  t('.xnpas alterado por fora regera o .npas', () => {
+    if (read(desktopNpas).indexOf('title: "Xnpas por fora"') < 0) throw new Error('.npas não foi regerado');
+  });
+
+  config['uiBuilder.sync'] = 'xnpasFirst';
+  const npasXF = read(desktopNpas).replace('title: "Xnpas por fora"', 'title: "Ignorado"');
+  write(desktopNpas, npasXF);
+  touch(desktopNpas, 80000);
+  w0.handlers.change(desktopNpas);
+  await settle();
+  config['uiBuilder.sync'] = 'bidirectional';
+  t('no modo xnpasFirst a vigia não reage ao .npas', () => {
+    eq(read(desktopNpas), npasXF, '.npas');
+    eq(JSON.parse(read(desktopXnpas)).title, 'Xnpas por fora', '.xnpas');
+  });
+
+  vigia.dispose();
+  t('dispose libera a vigia', () => { if (!w0.disposed) throw new Error('vigia não liberada'); });
+
   await sync.saveLanguage('en-US');
   t('saveLanguage grava o idioma normalizado nas configurações globais', () => {
     const last = updates[updates.length - 1];

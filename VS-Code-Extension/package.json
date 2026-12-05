@@ -142,7 +142,7 @@
             "xnpasFirst"
           ],
           "enumDescriptions": [
-            "The newer file updates the other: saving the .xnpas regenerates the .npas, and saving a generated .npas is imported back into the .xnpas",
+            "The newer file updates the other: saving the .xnpas regenerates the .npas, a generated .npas is imported back into the .xnpas, and changes made outside VS Code follow the same rule",
             "One-way: the .xnpas is the only source of truth and always overwrites the .npas"
           ],
           "default": "bidirectional",

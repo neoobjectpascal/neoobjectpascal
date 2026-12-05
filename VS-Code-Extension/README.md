@@ -32,7 +32,8 @@ Complete IDE support for NeoObjectPascal: syntax highlighting, interactive debug
 - **New UI Builder File (.xnpas)** creates a design from a template: WebInk (blank or dashboard), TerminalInk (blank or form) or DesktopInk (blank)
 - Drag components onto the canvas, edit their props, state and events in the inspector
 - **Events tab**: pick or create a handler for each event and jump to its code
-- The design (`.xnpas`) and the generated program (`.npas`) stay in sync both ways; the newer file wins (setting `neoobjectpascal.uiBuilder.sync`)
+- **Libraries** list in the State tab: extra `uses` (such as `internal.collections`) for the event code
+- The design (`.xnpas`) and the generated program (`.npas`) stay in sync both ways; the newer file wins, also for changes made outside VS Code (setting `neoobjectpascal.uiBuilder.sync`)
 - Run and Debug work on a `.xnpas` file: they run the generated `.npas`
 
 ### 🪟 Interface frameworks
