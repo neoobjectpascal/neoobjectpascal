@@ -1,6 +1,14 @@
 <script setup lang="ts">
 // Renders the expected output of a code sample as a terminal-style block.
-withDefaults(defineProps<{ label?: string }>(), { label: 'Saída' })
+// The default label follows the page locale; pass `label` to override it.
+import { computed } from 'vue'
+import { useData } from 'vitepress'
+
+const props = defineProps<{ label?: string }>()
+const { lang } = useData()
+
+const LABELS: Record<string, string> = { pt: 'Saída', en: 'Output', de: 'Ausgabe', fr: 'Sortie', it: 'Output' }
+const label = computed(() => props.label ?? LABELS[lang.value.slice(0, 2)] ?? LABELS.pt)
 </script>
 
 <template>

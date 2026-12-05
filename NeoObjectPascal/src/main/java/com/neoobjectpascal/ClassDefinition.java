@@ -72,6 +72,18 @@ public class ClassDefinition {
         return method;
     }
 
+    /** The class in this hierarchy that declares {@code methodName}, or null if none does. */
+    public ClassDefinition declaringClassOf(String methodName) {
+        if (methods.containsKey(methodName)) return this;
+        return parent != null ? parent.declaringClassOf(methodName) : null;
+    }
+
+    /** The nearest class in this hierarchy that declares a constructor, or null if none does. */
+    public ClassDefinition constructorOwner() {
+        if (constructor != null) return this;
+        return parent != null ? parent.constructorOwner() : null;
+    }
+
     public MethodDefinition getConstructor() {
         return constructor;
     }

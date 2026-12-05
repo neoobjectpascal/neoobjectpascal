@@ -4,7 +4,7 @@ O repositório do NeoObjectPascal inclui uma coleção de exemplos prontos em `N
 
 ## Como executar
 
-Rode qualquer exemplo passando o caminho do arquivo para o JAR do interpretador:
+Rode qualquer exemplo passando o caminho do arquivo para o JAR (Java ARchive) do interpretador:
 
 ```bash
 java -jar neoobjectpascal.jar examples/01-OlaMundo.npas
@@ -52,7 +52,7 @@ Olá, Mundo!
 | `07-ProgramacaoFuncional.npas` | Operador pipe `\|>` encadeado |
 
 ```npas
-function somar(a, b): Integer;
+function somar(a, b): Integer
 begin
   return a + b;
 end;
@@ -72,12 +72,12 @@ O resultado da soma é: 42
 O operador pipe passa o valor da esquerda como primeiro argumento da função à direita:
 
 ```npas
-function dobrar(x: Integer): Integer;
+function dobrar(x: Integer): Integer
 begin
   return x * 2;
 end;
 
-function adicionarUm(x: Integer): Integer;
+function adicionarUm(x: Integer): Integer
 begin
   return x + 1;
 end;

@@ -175,6 +175,8 @@
     'Navbar, StatCards, gráfico e contador': { en: 'Navbar, StatCards, chart and counter', de: 'Navbar, StatCards, Diagramm und Zähler', fr: 'Navbar, StatCards, graphique et compteur', it: 'Navbar, StatCards, grafico e contatore' },
     'TerminalInk — em branco': { en: 'TerminalInk — blank', de: 'TerminalInk — leer', fr: 'TerminalInk — vierge', it: 'TerminalInk — vuoto' },
     'Tela de terminal vazia': { en: 'Empty terminal screen', de: 'Leerer Terminal-Bildschirm', fr: 'Écran de terminal vide', it: 'Schermata di terminale vuota' },
+    'DesktopInk — em branco': { en: 'DesktopInk — blank', de: 'DesktopInk — leer', fr: 'DesktopInk — vierge', it: 'DesktopInk — vuoto' },
+    'Janela nativa com título e texto': { en: 'Native window with a title and text', de: 'Natives Fenster mit Titel und Text', fr: 'Fenêtre native avec titre et texte', it: 'Finestra nativa con titolo e testo' },
     'TerminalInk — Formulário': { en: 'TerminalInk — Form', de: 'TerminalInk — Formular', fr: 'TerminalInk — Formulaire', it: 'TerminalInk — Modulo' },
     'Título, campo e badge': { en: 'Title, field and badge', de: 'Titel, Feld und Badge', fr: 'Titre, champ et badge', it: 'Titolo, campo e badge' },
     'Escolha um modelo para o novo arquivo .xnpas': { en: 'Choose a template for the new .xnpas file', de: 'Wählen Sie eine Vorlage für die neue .xnpas-Datei', fr: 'Choisissez un modèle pour le nouveau fichier .xnpas', it: 'Scegli un modello per il nuovo file .xnpas' },

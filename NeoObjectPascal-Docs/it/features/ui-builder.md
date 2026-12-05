@@ -1,35 +1,36 @@
 # Editor visivo di interfacce (.xnpas)
 
-L'estensione VS Code include un **editor visivo (WYSIWYG)** per creare interfacce **senza scrivere codice** — sia per il terminale (**TerminalInk**) sia per il web (**WebInk**). Componi la schermata trascinando i componenti, regoli proprietà ed eventi, e l'editor genera automaticamente il file `.npas` corrispondente.
+L'estensione VS Code include un **editor visivo** WYSIWYG (What You See Is What You Get) per creare interfacce **senza scrivere codice**, per il terminale (**TerminalInk**), per il web (**WebInk**) e per il desktop (**DesktopInk**). Componi la schermata trascinando i componenti, regoli proprietà ed eventi, e l'editor genera automaticamente il file `.npas` corrispondente.
 
 ## Il file `.xnpas`
 
-L'editor lavora con file **`.xnpas`** — un JSON che contiene il progetto della schermata. Quando salvi `test.xnpas`, l'editor **(ri)genera** il `test.npas` associato. La sincronizzazione è **bidirezionale**: al salvataggio, il file più recente aggiorna l'altro. Il `.npas` generato riporta un'intestazione che lo identifica come file dell'editor visivo.
+L'editor lavora con file **`.xnpas`**, un JSON (JavaScript Object Notation) che contiene il progetto della schermata. Quando salvi `test.xnpas`, l'editor **(ri)genera** il `test.npas` associato. La sincronizzazione è **bidirezionale**: al salvataggio, il file più recente aggiorna l'altro. Il `.npas` generato riporta un'intestazione che lo identifica come file dell'editor visivo.
 
 ## Creare una schermata
 
 1. Apri la palette dei comandi (`Cmd/Ctrl+Maiusc+P`) ed esegui **"New UI Builder File (.xnpas)"**.
-2. Scegli un modello: *WebInk — vuoto*, *WebInk — Dashboard*, *TerminalInk — vuoto* o *TerminalInk — Modulo*.
+2. Scegli un modello: *vuoto* o *Dashboard* per WebInk, *vuoto* o *Modulo* per TerminalInk, *vuoto* per DesktopInk (una finestra nativa con titolo e testo).
 3. Il file si apre direttamente nell'editor visivo.
 
 ## Il layout dell'editor
 
-- **Tavolozza** (a sinistra) — i componenti del target scelto, raggruppati. Trascinane uno sulla tela.
-- **Tela** (al centro) — un'anteprima fedele. Clicca per selezionare; trascina un componente già posizionato per **riordinarlo** (o spostarlo in un altro contenitore). I contenitori vuoti (una `Grid` appena inserita, per esempio) mostrano un'area tratteggiata con la scritta *Rilascia un componente qui*, abbastanza ampia da accogliere il trascinamento.
-- **Ispettore** (a destra) — schede **Proprietà**, **Stato** ed **Eventi**.
-- **Barra degli strumenti** — l'interruttore **WebInk / TerminalInk**, il selettore di schermata/rotta e **Esegui dal vivo** (genera ed esegue il `.npas`).
+- **Tavolozza** (a sinistra): i componenti del target scelto, raggruppati. Trascinane uno sulla tela.
+- **Tela** (al centro): un'anteprima fedele. Clicca per selezionare; trascina un componente già posizionato per **riordinarlo** (o spostarlo in un altro contenitore). I contenitori vuoti (una `Grid` appena inserita, per esempio) mostrano un'area tratteggiata con la scritta *Rilascia un componente qui*, abbastanza ampia da accogliere il trascinamento.
+- **Ispettore** (a destra): schede **Proprietà**, **Stato** ed **Eventi**.
+- **Barra degli strumenti**: l'interruttore **WebInk / TerminalInk / DesktopInk**, il selettore di schermata/rotta e **Esegui dal vivo** (genera ed esegue il `.npas`).
 
 ## Stato ed eventi
 
 - **Stato** — dichiara variabili globali (nome, tipo e valore iniziale) condivise tra schermate ed eventi.
 - **Eventi** — per props come `onClick`, `onChange`, `onSubmit`, `onConfirm` e `onCancel`, usa l'**editor ibrido**: un'**azione senza codice** (incrementare una variabile, impostare una variabile, navigare a una schermata, usare il valore digitato) **oppure** passa alla modalità **Codice** e scrivi NeoObjectPascal liberamente. La funzione generata viene mostrata in anteprima lì stesso.
 
-## Target: WebInk o TerminalInk
+## Target: WebInk, TerminalInk o DesktopInk
 
-Un `.xnpas` è interamente **WebInk** o **TerminalInk**. L'interruttore cambia il target (reimposta l'albero, poiché gli insiemi di componenti differiscono).
+Un `.xnpas` è interamente **WebInk**, **TerminalInk** o **DesktopInk**. L'interruttore cambia il target (reimposta l'albero, poiché gli insiemi di componenti differiscono).
 
-- **WebInk** — `Page`, `Container`, `Grid`, `Card`, `Navbar`, `Heading`, `Text`, `Badge`, `StatCard`, `Button`, `TextInput`, `Select`, `Checkbox`, `Table`, `List`, `Chart`, `Alert`, `ProgressBar`…
-- **TerminalInk** — `VBox`, `HBox`, `Box`, `Text`, `Badge`, `TextInput`, `Select`, `MultiSelect`, `ConfirmInput`, `ProgressBar`, `StatusMessage`, `Alert`, liste…
+- **WebInk**: `Page`, `Container`, `Grid`, `Card`, `Navbar`, `Heading`, `Text`, `Badge`, `StatCard`, `Button`, `TextInput`, `Select`, `Checkbox`, `Table`, `List`, `Chart`, `Alert`, `ProgressBar`…
+- **TerminalInk**: `VBox`, `HBox`, `Box`, `Text`, `Badge`, `TextInput`, `Select`, `MultiSelect`, `ConfirmInput`, `ProgressBar`, `StatusMessage`, `Alert`, liste…
+- **DesktopInk**: `Window`, `Container`, `Sidebar`, `Section`, `Grid`, `Row`, `Col`, `Card`, `Modal`, `Heading`, `Text`, `Badge`, `StatCard`, `Button`, `TextInput`, `PasswordInput`, `TextArea`, `Select`, `Checkbox`, `Table`, `List`, `ProgressBar`, `Alert`… Vedi [Componenti DesktopInk](../desktopink/components).
 
 ## Sincronizzazione tra il `.xnpas` e il `.npas`
 
@@ -68,7 +69,7 @@ Ogni componente dispone, nell'Ispettore, del controllo **Visibile**: *Sempre* (p
 
 ### Dati da variabili (fx)
 
-I campi dati — `options` (Select/MultiSelect), `columns`/`rows` (Table), il grafico (Chart), `value` (ProgressBar), `items` (List) e i campi valore — hanno un pulsante **fx**. Attivato, il campo non accetta più un valore fisso ma si lega al nome di una **variabile o espressione**. Così puoi popolare un componente con dati da una API, ad esempio, invece che con valori digitati a mano.
+I campi dati (`options` di Select/MultiSelect, `columns`/`rows` di Table, il grafico di Chart, `value` di ProgressBar, `items` di List e i campi valore) hanno un pulsante **fx**. Attivato, il campo non accetta più un valore fisso ma si lega al nome di una **variabile o espressione**. Così puoi popolare un componente con dati da una API (Application Programming Interface), ad esempio, invece che con valori digitati a mano.
 
 ### Focus in TerminalInk
 

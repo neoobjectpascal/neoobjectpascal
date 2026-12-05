@@ -49,6 +49,7 @@ Olá, eu sou Alice
 - Fehler mit `try/catch/finally` und `raise` behandeln.
 - Code in Modulen mit `uses` organisieren und die internen Bibliotheken verwenden.
 - Unit-Tests und Mocks mit dem nativen Framework schreiben.
+- Oberflächen mit TerminalInk (Terminal), WebInk (Web) und DesktopInk (native Desktop-Fenster) bauen.
 - Java-Code integrieren und in der Cloud ausführen.
 
 ::: tip Bereit loszulegen?

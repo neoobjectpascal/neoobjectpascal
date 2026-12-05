@@ -2,6 +2,74 @@
 
 All notable changes to the "NeoObjectPascal" extension will be documented in this file.
 
+## [2.17.7] - Unreleased
+
+This release bundles an interpreter with stricter, Pascal-like semantics. Some programs that used to run with hidden errors now stop with a clear message: read "Breaking changes" before updating.
+
+### Breaking changes (bundled interpreter)
+- **Syntax errors stop the program.** Every error is printed as `file:line:column: message` and the run exits with code 1; nothing executes. Before, the interpreter ran whatever part of the file it could parse. Modules loaded with `uses` are checked the same way, and `--no-warnings` no longer hides syntax errors.
+- **`/` is real division** (`7 / 2` is `3.5`). The new `div` and `mod` operators give the integer quotient and remainder. `div` and `mod` are now reserved words.
+- **Calling an unknown function, or assigning to an undeclared variable, is a runtime error** that `try`/`catch` can handle. Before, both were silently ignored (so `writeln` in lowercase did nothing).
+- **Lexical scope:** a function no longer sees the local variables of its caller.
+- **`private` and `protected` methods are enforced.** Fields stay accessible.
+- **A non-numeric String stored in an `Integer` or `Real` is a runtime error** (`Cannot convert 'abc' to Integer`) that `try`/`catch` can handle, as `Currency` and `Date` already did. Before, it silently became `0`. Surrounding spaces are ignored (`' 42 '` is `42`). `ReadLn` keeps its fallback: bad input still gives the type's default value.
+- **Malformed input in `JSON.parse` or `CSV.parse` is a runtime error** that `try`/`catch` can handle. Before, the error went to stderr, the program carried on and the variable was left unchanged.
+
+### Added
+- `mock funcao thenReturn valor` and `verify funcao` for standalone functions.
+- Variables holding a function reference can be called (`f(4)`), also on the right side of `|>`.
+- Arguments are converted to the declared parameter type; a class without a constructor inherits its parent's.
+- `internal.collections` is a real library now (it returned placeholder values): 30 functions over native arrays, including `arrayMap`, `arrayFilter`, `arrayReduce` and `arraySort`.
+- UI Builder: "DesktopInk - blank" template in **New UI Builder File (.xnpas)**.
+- Debugging: hovering a variable shows its value and **Set Value** works (the adapter had both turned off).
+
+### Fixed
+- `CSV.parse(...) into rows` stores each row as a list, so `rows[0][1]` works (it failed with "Cannot index a non-array value").
+- UI Builder: picking a language in the toolbar threw an error and was not saved.
+- `java:` blocks with braces nested more than one level deep, or with braces inside Java strings and comments, failed to parse. Several `internal.file` functions were affected.
+- DesktopInk: checkbox changes, table cell edits and closing a modal now refresh the window. `theme: "auto"` follows the system and is the default.
+- WebInk: a click on an outdated page (another tab, or a response still in flight) no longer runs the wrong handler; integer values reach handlers as `Integer`.
+- A trailing `//` comment after `end.` no longer hides a main program from Run/Debug.
+- TerminalInk debugging also recognizes `uses internal.terminalink`.
+
+### Removed
+- The unfinished cloud execution command and its `cloudUrl`, `cloudUsername` and `cloudPassword` settings (the password was stored in plain text).
+
+## [2.17.6] - 2026-09-23
+
+### Added
+- **Event inspector in the UI Builder.** The inspector has a third tab, Events, with one row per event of the selected component: pick an existing handler, create one with +, or jump to its code in the generated `.npas`.
+
+## [2.17.5] - 2026-09-22
+
+### Changed
+- Better debugging for Ink programs: TerminalInk programs are debugged in an integrated terminal (through a socket connection to the interpreter), so the interface keeps a real terminal while breakpoints work.
+- Run and Debug accept a `.xnpas` file and run its generated `.npas`.
+
+## [2.17.4] - 2026-09-22
+
+### Changed
+- The bundled interpreter includes the DesktopInk runtime, and the builder preview uses the same DesktopInk themes as the real window.
+
+## [2.17.3] - 2026-09-22
+
+### Added
+- **DesktopInk**, native windows built with Swing: theme tokens, light, dark and system themes, and centered or maximized windows.
+- **Modal** for WebInk, TerminalInk and DesktopInk, with overlay, focus handling and Escape to close.
+- Editable data grid (`Table` with `editable`, per-column editors, change tracking and `onSave`).
+- UI Builder: DesktopInk target and modals.
+- Examples 57 (preferences), 58 (modal) and 59 (data grid).
+
+## [2.17.2] - 2026-09-19
+
+### Changed
+- Documentation only: DesktopInk design specification.
+
+## [2.17.1] - 2026-09-18
+
+### Changed
+- Bidirectional `.xnpas` and `.npas` sync, and drop areas for empty containers (see 2.17.0).
+
 ## [2.17.0] - 2026-09-17
 
 ### Added

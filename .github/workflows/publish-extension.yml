@@ -47,8 +47,10 @@ jobs:
         working-directory: VS-Code-Extension
         run: npm ci
 
-      - name: Test extension
+      - name: Test extension (with smoke runs of generated programs on the new jar)
         working-directory: VS-Code-Extension
+        env:
+          RUN_JAR: '1'
         run: npm test
 
       - name: Bump patch version

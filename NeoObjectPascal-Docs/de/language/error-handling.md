@@ -70,7 +70,7 @@ end.
 Capturado: Divisão por zero não permitida
 </Output>
 
-Beachten Sie, dass der zweite Aufruf den Fehler innerhalb von `dividir` auslöst, sodass die Zeile `"Nunca chegará aqui"` nie ausgeführt wird — die Steuerung springt direkt zum `catch`.
+Beachten Sie, dass der zweite Aufruf den Fehler innerhalb von `dividir` auslöst, sodass die Zeile `"Nunca chegará aqui"` nie ausgeführt wird: Die Steuerung springt direkt zum `catch`.
 
 ## Die Variable des `catch`
 
@@ -94,12 +94,12 @@ end.
 ```
 
 ::: info Eingebaute Fehler sind abfangbar
-Fehler wie **Division durch Null** und **Array-Index außerhalb des Bereichs** erzeugen Fehler, die Sie wie jeden anderen mit `try/catch` abfangen können.
+Fehler wie **Division durch Null**, **Array-Index außerhalb des Bereichs**, der Aufruf einer nicht existierenden Funktion (`Função 'x' não encontrada`) und die Zuweisung an eine nicht deklarierte Variable (`Variável 'x' não declarada`) erzeugen Fehler, die Sie wie jeden anderen mit `try/catch` abfangen können.
 :::
 
 ## Der Block `finally`
 
-Das `finally` wird immer ausgeführt — sowohl auf dem Erfolgspfad als auch dann, wenn ein Fehler abgefangen wird. Es ist der ideale Ort für Aufräumarbeiten (Ressourcen schließen, Abschluss protokollieren):
+Das `finally` wird immer ausgeführt, sowohl auf dem Erfolgspfad als auch dann, wenn ein Fehler abgefangen wird. Es ist der ideale Ort für Aufräumarbeiten (Ressourcen schließen, Abschluss protokollieren):
 
 ```npas
 function validarIdade(idade: Integer): String
@@ -154,5 +154,45 @@ Im ersten `try` gibt es keinen Fehler, also wird das `try` und danach das `final
 ::: tip `return` durchläuft das `finally`
 Wenn Sie aus einem `try` heraus zurückkehren, wird der Block `finally` dennoch ausgeführt, bevor die Funktion tatsächlich zurückkehrt. Nutzen Sie dies, um auch bei vorzeitigen Ausstiegen die Aufräumarbeiten sicherzustellen.
 :::
+
+## Nicht abgefangene Fehler
+
+Ein Laufzeitfehler, den kein `catch` abfängt, beendet das Programm. Der Interpreter gibt `Erro: <meldung>` aus und endet mit dem Exit-Code 1:
+
+```npas
+begin
+    WriteLn("antes");
+    raise "algo deu errado";
+    WriteLn("depois");
+end.
+```
+
+<Output>
+antes
+Erro: algo deu errado
+</Output>
+
+## Syntaxfehler
+
+Syntaxfehler werden geprüft, **bevor** das Programm startet. Enthält die Datei einen oder mehrere Syntaxfehler, gibt der Interpreter jeden davon im Format `datei:zeile:spalte: meldung` aus, schließt mit der Anzahl der Fehler ab und endet mit dem Exit-Code 1. Keine einzige Anweisung wird ausgeführt, auch nicht die Zeilen vor dem Fehler. Für eine Datei `sintaxe.npas` mit diesem Inhalt:
+
+```npas
+begin
+    WriteLn("início");
+    var x: Integer
+    x := 10;
+    WriteLn(x;
+end.
+```
+
+gibt `java -jar neoobjectpascal.jar sintaxe.npas` Folgendes aus:
+
+<Output>
+sintaxe.npas:4:5: missing ';' at 'x'
+sintaxe.npas:5:14: no viable alternative at input 'x;'
+2 erros de sintaxe.
+</Output>
+
+Bei nur einem Fehler lautet die letzte Zeile `1 erro de sintaxe.`. Module, die mit `uses` geladen werden, werden auf dieselbe Weise geprüft. Die Flag `-q` (oder `--no-warnings`) blendet nur Warnungen aus; Syntaxfehler werden immer angezeigt.
 
 Nachdem Sie die Fehlerbehandlung beherrschen, gehen Sie weiter zur Objektorientierung in [Klassen](../oop/classes).

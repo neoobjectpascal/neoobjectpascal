@@ -23,10 +23,12 @@ final class WebRuntime {
         final String html;
         final String navigate; // route to push into history, or null
         final String theme;
-        EventResult(String html, String navigate, String theme) {
+        final long version;   // render version the html belongs to
+        EventResult(String html, String navigate, String theme, long version) {
             this.html = html;
             this.navigate = navigate;
             this.theme = theme;
+            this.version = version;
         }
     }
 
@@ -40,6 +42,10 @@ final class WebRuntime {
     private String currentRoute = "/";
     private final Map<String, Object> handlers = new HashMap<>();
     private int handlerSeq = 0;
+    // Incremented on every render. The client echoes the version it is showing with each event,
+    // so a click on an outdated page (another tab, or a response still in flight) cannot run
+    // whatever handler now owns that id.
+    private long renderVersion = 0;
     private String pendingNavigate = null;
 
     WebRuntime(Interpreter interp, Map<String, Object> routes, String title, String theme) {
@@ -51,6 +57,7 @@ final class WebRuntime {
 
     String getTitle() { return title; }
     String getTheme() { return theme; }
+    synchronized long getRenderVersion() { return renderVersion; }
 
     void setTheme(Object theme) { this.theme = WebTheme.normalize(theme); }
 
@@ -63,11 +70,21 @@ final class WebRuntime {
         return id;
     }
 
+    /**
+     * Renders {@code route} and returns the HTML with the version it belongs to, read under the
+     * same lock: reading the version in a separate call could pick up a later render's number.
+     */
+    synchronized EventResult render(String route) {
+        String html = renderRoute(route);
+        return new EventResult(html, null, theme, renderVersion);
+    }
+
     /** Build a route's UI to HTML. Resets the handler table so ids match the returned DOM. */
     synchronized String renderRoute(String route) {
         currentRoute = normalize(route);
         handlers.clear();
         handlerSeq = 0;
+        renderVersion++;
 
         Object fn = routes.get(currentRoute);
         if (fn == null) fn = routes.get("*"); // optional catch-all
@@ -90,6 +107,19 @@ final class WebRuntime {
      * invoke it (state mutates; it may call {@code navigate}), then re-render the resulting route.
      */
     synchronized EventResult dispatch(String handlerId, Object value) {
+        return dispatch(handlerId, value, null, null);
+    }
+
+    /**
+     * Like {@link #dispatch(String, Object)}, but drops the event when {@code clientVersion} is not
+     * the latest render: the client then just receives a fresh render of {@code clientRoute}.
+     */
+    synchronized EventResult dispatch(String handlerId, Object value, Long clientVersion, String clientRoute) {
+        if (clientVersion != null && clientVersion != renderVersion) {
+            String route = clientRoute != null ? clientRoute : currentRoute;
+            String html = renderRoute(route);
+            return new EventResult(html, null, theme, renderVersion);
+        }
         Object fn = handlers.get(handlerId);
         pendingNavigate = null;
         if (fn != null && interp.isCallable(fn)) {
@@ -103,7 +133,7 @@ final class WebRuntime {
         }
         String nav = pendingNavigate;
         String html = renderRoute(nav != null ? nav : currentRoute);
-        return new EventResult(html, nav, theme);
+        return new EventResult(html, nav, theme, renderVersion);
     }
 
     /** Called by the {@code navigate} native during a callback. */

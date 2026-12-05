@@ -34,9 +34,7 @@ function dividir(a: Integer, b: Integer): Real
 begin
     if b = 0 then
         raise "Divisão por zero não permitida";
-    return java:(a, b) {
-        return ((Integer)param0).doubleValue() / ((Integer)param1).doubleValue();
-    };
+    return a / b;
 end;
 
 var x: Real;
@@ -70,7 +68,7 @@ end.
 Capturado: Divisão por zero não permitida
 </Output>
 
-Repare que a segunda chamada lança o erro dentro de `dividir`, então a linha `"Nunca chegará aqui"` nunca roda — o controle salta direto para o `catch`.
+Repare que a segunda chamada lança o erro dentro de `dividir`, então a linha `"Nunca chegará aqui"` nunca roda: o controle salta direto para o `catch`.
 
 ## A variável do `catch`
 
@@ -93,9 +91,67 @@ begin
 end.
 ```
 
+<Output>
+Falhou ao acessar: Array index out of bounds: 10 (size: 3)
+</Output>
+
 ::: info Erros embutidos são capturáveis
 Falhas como **divisão por zero** e **índice de array fora do intervalo** geram erros que você pode capturar com `try/catch` como qualquer outro.
 :::
+
+## Função inexistente e variável não declarada
+
+Chamar uma função que não existe e atribuir a uma variável que nunca foi declarada também são erros de execução. Os nomes diferenciam maiúsculas de minúsculas, então `writeln` (em minúsculas) **não** é o `WriteLn`:
+
+```npas
+var erro: String;
+
+begin
+    try
+    begin
+        writeln("oi");
+    end
+    catch (erro)
+    begin
+        WriteLn("Capturado: ", erro);
+    end;
+
+    try
+    begin
+        totl := 10;
+    end
+    catch (erro)
+    begin
+        WriteLn("Capturado: ", erro);
+    end;
+end.
+```
+
+<Output>
+Capturado: Função 'writeln' não encontrada
+Capturado: Variável 'totl' não declarada
+</Output>
+
+Os dois casos costumam ser erros de digitação. Em vez de serem ignorados em silêncio, eles interrompem o programa no ponto exato do problema.
+
+## Erros não capturados
+
+Quando um erro de execução não é capturado por nenhum `catch`, o interpretador imprime `Erro: <mensagem>` na saída de erro (stderr) e encerra o programa com código de saída 1. O que vem depois não roda:
+
+```npas
+begin
+    WriteLn("antes");
+    WriteLn(7 mod 0);
+    WriteLn("depois");
+end.
+```
+
+<Output>
+antes
+Erro: Division by zero
+</Output>
+
+Erros de **sintaxe** são diferentes: eles são detectados antes de qualquer linha rodar. Veja [Erros de sintaxe](../getting-started/program-structure#erros-de-sintaxe).
 
 ## O bloco `finally`
 

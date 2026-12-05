@@ -49,7 +49,6 @@ export interface SidebarLabels {
   // desktopink
   desktopinkIntro: string
   desktopinkComponents: string
-  // desktopink
   // testing & tools
   unitTesting: string
   debuggingTools: string

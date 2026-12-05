@@ -9,7 +9,7 @@ const { writeXnpas, syncMode } = require('./sync');
  * @param {vscode.ExtensionContext} context
  */
 function activate(context) {
-    console.log('NeoObjectPascal extension v2.1 is now active');
+    console.log('NeoObjectPascal extension is now active');
 
     // Register debug configuration provider
     context.subscriptions.push(
@@ -109,7 +109,8 @@ function activate(context) {
     // records, functions and helpers end with `end;` — so `end.` at the end of the file is the
     // structural signal that this file is runnable. Case-insensitive (Object Pascal keywords are).
     function isMainProgram(content) {
-        return /\bend\s*\.\s*$/i.test(content);
+        const code = content.replace(/\/\/[^\n]*/g, ''); // a trailing comment must not hide the `end.`
+        return /\bend\s*\.\s*$/i.test(code);
     }
 
     // The Explorer URI is authoritative: only a runnable .npas (or the generated sibling of an
@@ -273,17 +274,6 @@ function activate(context) {
         terminal.show();
     }
 
-    // Helper function to execute command in terminal
-    function executeInTerminal(command, terminalName = 'NeoObjectPascal') {
-        let terminal = vscode.window.terminals.find(t => t.name === terminalName);
-        if (!terminal) {
-            terminal = vscode.window.createTerminal(terminalName);
-        }
-        terminal.show();
-        terminal.sendText(command);
-        return terminal;
-    }
-
     // Command: Run NeoObjectPascal File (auto-detects the main; prompts if there are several)
     let runCommand = vscode.commands.registerCommand('neoobjectpascal.run', async (uri) => {
         try {
@@ -371,84 +361,6 @@ function activate(context) {
         }
     });
 
-    // Command: Execute on Cloud
-    let executeOnCloudCommand = vscode.commands.registerCommand('neoobjectpascal.executeOnCloud', async (uri) => {
-        // ── Feature temporarily disabled — Coming Soon ──────────────────────────────
-        // Cloud execution is not available yet. Inform the user and stop here.
-        // The original implementation is preserved below and will be re-enabled when
-        // the feature ships (remove this notice + return to restore it).
-        vscode.window.showInformationMessage(
-            'Execute Project On Cloud is coming soon — this feature is currently disabled.'
-        );
-        return;
-
-        try {
-            const filePath = getFilePath(uri);
-            if (!filePath) {
-                vscode.window.showErrorMessage('No NeoObjectPascal file selected');
-                return;
-            }
-
-            if (!filePath.endsWith('.npas')) {
-                vscode.window.showErrorMessage('Selected file is not a .npas file');
-                return;
-            }
-
-            const config = vscode.workspace.getConfiguration('neoobjectpascal');
-            const cloudUrl = config.get('cloudUrl') || 'http://localhost:8000';
-            
-            // Get project name (use workspace folder name or ask user)
-            const workspaceFolder = vscode.workspace.getWorkspaceFolder(vscode.Uri.file(filePath));
-            const defaultProjectName = workspaceFolder ? path.basename(workspaceFolder.uri.fsPath) : 'my_project';
-            
-            const projectName = await vscode.window.showInputBox({
-                prompt: 'Enter project name',
-                value: defaultProjectName,
-                placeHolder: 'my_project'
-            });
-
-            if (!projectName) {
-                return; // User cancelled
-            }
-
-            // Get username
-            let username = config.get('cloudUsername');
-            if (!username || username.trim() === '') {
-                username = await vscode.window.showInputBox({
-                    prompt: 'Enter NeoObjectPascal Cloud username',
-                    placeHolder: 'user@example.com'
-                });
-            }
-
-            if (!username) {
-                return; // User cancelled
-            }
-
-            // Get password
-            let password = config.get('cloudPassword');
-            if (!password || password.trim() === '') {
-                password = await vscode.window.showInputBox({
-                    prompt: 'Enter NeoObjectPascal Cloud password',
-                    password: true,
-                    placeHolder: 'password'
-                });
-            }
-
-            if (!password) {
-                return; // User cancelled
-            }
-
-            const jarPath = getJarPath();
-            const command = `java -jar "${jarPath}" --execute-on-cloud "${cloudUrl}" "${projectName}" "${username}" "${password}" "${filePath}"`;
-            
-            executeInTerminal(command, 'NeoObjectPascal Cloud');
-            vscode.window.showInformationMessage('Executing on cloud: ' + path.basename(filePath));
-
-        } catch (error) {
-            vscode.window.showErrorMessage('Error executing on cloud: ' + error.message);
-        }
-    });
-
     // Command: Build Native Executable (packages the whole project into an app-image via jpackage:
     // .app on macOS, .exe folder on Windows, bin/ on Linux). Icon from a PNG.
     let buildCommand = vscode.commands.registerCommand('neoobjectpascal.build', async (uri) => {
@@ -518,7 +430,6 @@ function activate(context) {
     context.subscriptions.push(runTestCommand);
     context.subscriptions.push(runAllTestsCommand);
     context.subscriptions.push(buildCommand);
-    context.subscriptions.push(executeOnCloudCommand);
 
     // Menu context keys: keep them in sync with the workspace so "Run All Unit Tests" (and the
     // folder Run/Debug entries) appear only when the project actually has .npas / *.test.npas files.
@@ -529,11 +440,6 @@ function activate(context) {
     context.subscriptions.push(npasWatcher);
     context.subscriptions.push(
         vscode.workspace.onDidChangeWorkspaceFolders(updateContextKeys)
-    );
-
-    // Register debug configuration provider
-    context.subscriptions.push(
-        vscode.debug.registerDebugConfigurationProvider('neoobjectpascal', new NeoObjectPascalDebugConfigurationProvider())
     );
 
     // ── Visual UI Builder (.xnpas) ─────────────────────────────────────────────
@@ -615,6 +521,14 @@ function buildTemplate(kind) {
                 ] },
             ] } }],
         },
+        'desktopink-blank': {
+            xnpas: 1, target: 'desktopink', title: 'Minha janela', state: [], handlers: [],
+            desktop: { centered: true, maximized: false, width: 900, height: 600, theme: 'auto' },
+            screens: [{ name: 'screen', route: '', root: { type: 'Window', props: {}, children: [
+                { type: 'Heading', props: { level: 1, text: 'Minha janela' } },
+                { type: 'Text', props: { text: 'Arraste componentes da paleta para começar.' } },
+            ] } }],
+        },
         'terminalink-blank': {
             xnpas: 1, target: 'terminalink', state: [], handlers: [],
             screens: [{ name: 'ui', route: '', root: { type: 'VBox', props: { padding: 1, gap: 1 }, children: [] } }],
@@ -647,6 +561,7 @@ async function createNewUiFile() {
         { label: 'WebInk — Dashboard', description: uiT('Navbar, StatCards, gráfico e contador'), kind: 'webink-dashboard' },
         { label: uiT('TerminalInk — em branco'), description: uiT('Tela de terminal vazia'), kind: 'terminalink-blank' },
         { label: uiT('TerminalInk — Formulário'), description: uiT('Título, campo e badge'), kind: 'terminalink-form' },
+        { label: uiT('DesktopInk — em branco'), description: uiT('Janela nativa com título e texto'), kind: 'desktopink-blank' },
     ], { placeHolder: uiT('Escolha um modelo para o novo arquivo .xnpas') });
     if (!pick) return;
 
@@ -673,31 +588,6 @@ async function createNewUiFile() {
         return;
     }
     await vscode.commands.executeCommand('vscode.openWith', uri, 'neoobjectpascal.uiBuilder');
-}
-
-// Debug Configuration Provider
-class NeoObjectPascalDebugConfigurationProvider {
-    resolveDebugConfiguration(folder, config, token) {
-        // If launch.json is missing or empty
-        if (!config.type && !config.request && !config.name) {
-            const editor = vscode.window.activeTextEditor;
-            if (editor && editor.document.languageId === 'neoobjectpascal') {
-                config.type = 'neoobjectpascal';
-                config.name = 'Debug';
-                config.request = 'launch';
-                config.program = '${file}';
-                config.stopOnEntry = true;
-            }
-        }
-
-        if (!config.program) {
-            return vscode.window.showInformationMessage("Cannot find a program to debug").then(_ => {
-                return undefined; // abort launch
-            });
-        }
-
-        return config;
-    }
 }
 
 function deactivate() {

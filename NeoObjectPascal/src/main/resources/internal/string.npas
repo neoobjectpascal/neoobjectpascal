@@ -37,9 +37,9 @@ begin
 end;
 
 function repeat(s, count): String
-var result: String;
-var i: Integer;
 begin
+    var result: String;
+    var i: Integer;
     result := "";
     for i := 1 to count do
         result := result + s;
@@ -129,9 +129,9 @@ begin
     };
 end;
 
-function replaceStr(s, from, to): String
+function replaceStr(s, search, replacement): String
 begin
-    return java:(s, from, to) {
+    return java:(s, search, replacement) {
         String str = (String)param0;
         String f = (String)param1;
         String t = (String)param2;

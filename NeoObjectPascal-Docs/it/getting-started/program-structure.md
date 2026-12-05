@@ -77,4 +77,26 @@ end.
 30
 </Output>
 
+## Errori di sintassi
+
+Prima di eseguire qualsiasi cosa, l'interprete analizza l'intero file. Se trova errori di sintassi, li stampa tutti nel formato `file:riga:colonna: messaggio`, seguiti dal totale (`1 erro de sintaxe.` oppure `N erros de sintaxe.`), e termina con codice di uscita 1. **Nessuna istruzione viene eseguita**, nemmeno quelle prima dell'errore.
+
+Per esempio, in questo `programa.npas` manca il `;` alla fine della seconda riga:
+
+```npas
+begin
+    WriteLn("um")
+    WriteLn("dois");
+end.
+```
+
+<Output>
+programa.npas:3:5: missing ';' at 'WriteLn'
+1 erro de sintaxe.
+</Output>
+
+Anche `WriteLn("um")` non viene stampato. I moduli caricati con `uses` vengono controllati allo stesso modo. Le opzioni `--no-warnings` e `-q` nascondono solo gli avvisi (warning), mai gli errori di sintassi.
+
+Un errore in fase di esecuzione non catturato, invece, interrompe il programma nel punto in cui si verifica: vedi [Gestione degli errori](../language/error-handling#errori-non-catturati).
+
 Con la struttura al suo posto, prosegui con [Variabili e tipi](../language/variables-and-types).

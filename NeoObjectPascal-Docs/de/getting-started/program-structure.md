@@ -41,7 +41,11 @@ begin
 end.
 ```
 
-Beachten Sie den **abschließenden Punkt** nach dem `end`, das das Programm schließt — er ist obligatorisch. Innere Blöcke (von Funktionen, Schleifen usw.) enden nur mit `end` (ohne Punkt).
+Beachten Sie den **abschließenden Punkt** nach dem `end`, das das Programm schließt; er ist obligatorisch. Innere Blöcke (von Funktionen, Schleifen usw.) enden nur mit `end` (ohne Punkt).
+
+::: info Syntaxfehler stoppen das Programm
+Vor der Ausführung prüft der Interpreter die ganze Datei. Findet er Syntaxfehler, gibt er jeden mit Datei, Zeile und Spalte aus, meldet die Anzahl (zum Beispiel `2 erros de sintaxe.`) und endet mit dem Exit-Code 1, ohne eine einzige Anweisung auszuführen. Details unter [Fehlerbehandlung](../language/error-handling#syntaxfehler).
+:::
 
 ## Kommentare
 

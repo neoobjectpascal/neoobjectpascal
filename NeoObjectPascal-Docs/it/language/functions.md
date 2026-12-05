@@ -51,13 +51,43 @@ end.
 bom dia
 </Output>
 
+### Conversione degli argomenti
+
+Il tipo dichiarato di un parametro viene applicato: l'argomento è convertito in quel tipo, come in un'assegnazione. Un parametro senza tipo riceve il valore così com'è:
+
+```npas
+function metade(n: Real): Real
+begin
+    return n / 2;
+end;
+
+function descrever(x): String
+begin
+    return "recebido: " + x;
+end;
+
+begin
+    WriteLn(metade(3));
+    WriteLn(descrever(3));
+end.
+```
+
+<Output>
+1.5
+recebido: 3
+</Output>
+
+Qui `metade(3)` riceve `3.0`, perché `n` è dichiarato `Real`.
+
+Una String che non è un numero non diventa `0`: passare `'abc'` a un parametro `Integer` o `Real`, oppure assegnarla a una variabile di questi tipi, solleva l'errore `Cannot convert 'abc' to Integer`, che puoi gestire con `try/catch`. Gli spazi iniziali e finali vengono ignorati, quindi `' 42 '` arriva come `42`.
+
 ::: tip Tipizza i tuoi parametri
 Dichiarare il tipo dei parametri rende chiara l'intenzione e aiuta l'interprete a validare i valori. Preferisci i parametri tipizzati ogni volta che è possibile.
 :::
 
 ## Chiamare le funzioni
 
-Chiama una funzione tramite il suo nome, passando gli argomenti tra parentesi. Se la funzione **non ha argomenti**, le parentesi sono opzionali:
+Chiama una funzione tramite il suo nome, passando gli argomenti tra parentesi. Se la funzione **non ha argomenti**, usa comunque le parentesi vuote quando ti serve il valore restituito:
 
 ```npas
 function agora(): String
@@ -66,15 +96,124 @@ begin
 end;
 
 begin
-    WriteLn(agora());   // com parênteses
-    WriteLn(agora);     // sem parênteses — equivalente
+    WriteLn(agora());
 end.
 ```
 
 <Output>
 sempre agora
-sempre agora
 </Output>
+
+::: warning Il nome senza parentesi è un riferimento
+Dentro un'espressione, `agora` senza parentesi non chiama la funzione: produce un [riferimento alla funzione](#riferimenti-a-funzioni). Come istruzione isolata (`agora;`) la chiamata invece avviene.
+:::
+
+### Funzioni inesistenti
+
+Chiamare una funzione che non esiste genera un errore in fase di esecuzione, `Função 'nome' não encontrada`, catturabile con `try/catch`. I nomi distinguono maiuscole e minuscole: `writeln` non è `WriteLn`.
+
+```npas
+var erro: String;
+
+begin
+    try
+    begin
+        writeln("olá");
+    end
+    catch (erro)
+    begin
+        WriteLn("Capturado: ", erro);
+    end;
+end.
+```
+
+<Output>
+Capturado: Função 'writeln' não encontrada
+</Output>
+
+## Riferimenti a funzioni
+
+Una variabile può contenere un riferimento a una funzione. Assegna il nome della funzione senza parentesi e poi chiama la variabile direttamente. Anche l'operatore pipe accetta i riferimenti: `valore |> f` chiama `f(valore)`.
+
+```npas
+function triplo(n: Integer): Integer
+begin
+    return n * 3;
+end;
+
+var f: Object;
+var r: Integer;
+
+begin
+    f := triplo;
+    r := f(4);
+    WriteLn(r);
+    WriteLn(5 |> f);
+end.
+```
+
+<Output>
+12
+15
+</Output>
+
+## Visibilità delle variabili (scope)
+
+Lo scope è lessicale. Una funzione vede le variabili globali, i propri parametri e le proprie variabili locali, mai le variabili locali di chi la chiama:
+
+```npas
+var x: Integer;
+
+function lerX(): Integer
+begin
+    return x;
+end;
+
+function testar(): Integer
+begin
+    var x: Integer;
+    x := 99;
+    return lerX();
+end;
+
+begin
+    x := 1;
+    WriteLn(testar());
+end.
+```
+
+<Output>
+1
+</Output>
+
+`lerX` legge la `x` globale (`1`) e non la `x` locale di `testar` (`99`).
+
+Una funzione dichiarata dentro un'altra funzione vede anche le variabili locali e i parametri della chiamata che l'ha dichiarata:
+
+```npas
+function multiplicar(fator: Integer): Integer
+begin
+    var base: Integer;
+    base := 10;
+
+    function aplicar(n: Integer): Integer
+    begin
+        return n * fator + base;
+    end;
+
+    return aplicar(3);
+end;
+
+begin
+    WriteLn(multiplicar(2));
+end.
+```
+
+<Output>
+16
+</Output>
+
+I metodi di una classe vedono le variabili globali, i propri parametri e `self`.
 
 ## Ricorsione
 
@@ -105,7 +244,7 @@ Ogni funzione ricorsiva necessita di una condizione di arresto (qui, `n <= 1`). 
 
 ## E le procedure?
 
-Una **procedura** è come una funzione, ma **non restituisce alcun valore** — serve a eseguire effetti (stampare, modificare lo stato). In NeoObjectPascal, le procedure esistono come **membri di classi**, dichiarate con la parola chiave `procedure`:
+Una **procedura** è come una funzione, ma **non restituisce alcun valore**: serve a eseguire effetti (stampare, modificare lo stato). In NeoObjectPascal, le procedure esistono come **membri di classi**, dichiarate con la parola chiave `procedure`:
 
 ```npas
 class Logger

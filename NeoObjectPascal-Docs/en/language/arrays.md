@@ -164,7 +164,7 @@ Soma: 6
 </Output>
 
 ::: tip Full collections
-`internal.collections` provides `arraySort`, `arrayFilter`, `arrayMap`, `arrayReduce`, `arrayReverse`, `arrayContains`, and much more. See [Internal libraries](../features/internal-libraries).
+`internal.collections` provides `arraySort`, `arrayFilter`, `arrayMap`, `arrayReduce`, `arrayReverse`, `arrayContains`, and much more. The functions work on native arrays with 0-based indexes, like `a[0]`, and always return a **new** array: the original is never changed. See [Internal libraries](../features/internal-libraries).
 :::
 
 Next, learn how to handle runtime failures in [Error handling](./error-handling).

@@ -1,0 +1,5 @@
+// Módulo usado pelo exemplo 09-Modulos.npas.
+function mensagem(): String
+begin
+    return "Olá do módulo meu_modulo!";
+end;

@@ -52,7 +52,7 @@ Olá, Mundo!
 | `07-ProgramacaoFuncional.npas` | Chained pipe operator `\|>` |
 
 ```npas
-function somar(a, b): Integer;
+function somar(a, b): Integer
 begin
   return a + b;
 end;
@@ -72,12 +72,12 @@ O resultado da soma é: 42
 The pipe operator passes the left-hand value as the first argument of the function on the right:
 
 ```npas
-function dobrar(x: Integer): Integer;
+function dobrar(x: Integer): Integer
 begin
   return x * 2;
 end;
 
-function adicionarUm(x: Integer): Integer;
+function adicionarUm(x: Integer): Integer
 begin
   return x + 1;
 end;

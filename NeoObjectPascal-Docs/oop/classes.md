@@ -39,8 +39,8 @@ class ContaBancaria
 end;
 ```
 
-::: warning Campos são privados por padrão
-Todo campo é **privado** por padrão — a intenção é que ele seja acessado apenas pelos métodos da própria classe. Exponha o estado através de métodos públicos em vez de deixar o campo acessível diretamente.
+::: info Campos não têm visibilidade
+Campos não aceitam `public`, `private` ou `protected` e são sempre acessíveis de fora com `obj.campo`. Mesmo assim, é boa prática expor o estado por meio de métodos públicos, para que a classe continue dona das próprias regras.
 :::
 
 ## O construtor `Create`
@@ -83,26 +83,95 @@ end;
 
 ## Visibilidade: `public`, `private`, `protected`
 
-Os modificadores de visibilidade documentam a **intenção** de acesso de cada membro:
+Os modificadores de visibilidade controlam **quem pode chamar** cada método ou procedimento, e o interpretador faz essa checagem em tempo de execução:
 
-- `public` — parte da interface pública; pode ser chamado de fora do objeto.
-- `private` — detalhe interno, pensado para uso apenas dentro da classe.
-- `protected` — interno, mas compartilhado com subclasses.
+- `public`: parte da interface pública; pode ser chamado de qualquer lugar.
+- `private`: só pode ser chamado por código declarado na própria classe.
+- `protected`: pode ser chamado pela própria classe e pelas subclasses.
+
+Uma chamada fora do permitido lança o erro `Método privado 'Classe.metodo' não pode ser chamado deste contexto` (ou `Método protegido ...`), que pode ser capturado com `try/catch`:
 
 ```npas
-public function saldoAtual(): Real
-begin
-    return self.saldo;
+class Conta
+    var saldo: Real;
+
+    constructor Create(inicial: Real)
+    begin
+        self.saldo := inicial;
+    end;
+
+    public procedure depositar(valor: Real)
+    begin
+        self.saldo := self.saldo + valor;
+        self.registrar("depósito de " + valor);
+    end;
+
+    private procedure registrar(mensagem: String)
+    begin
+        WriteLn("[LOG] " + mensagem);
+    end;
+
+    protected function taxa(): Real
+    begin
+        return 2.5;
+    end;
 end;
 
-private procedure registrarLog(mensagem: String)
-begin
-    WriteLn("[LOG] " + mensagem);
+class ContaPremium extends Conta
+    public function taxaComDesconto(): Real
+    begin
+        return self.taxa() / 2;
+    end;
 end;
+
+var conta: Conta;
+var premium: ContaPremium;
+var erro: String;
+
+begin
+    conta := new Conta(100.0);
+    conta.depositar(50.0);
+    WriteLn("Saldo: ", conta.saldo);
+
+    premium := new ContaPremium(10.0);
+    WriteLn("Taxa premium: ", premium.taxaComDesconto());
+
+    try
+    begin
+        conta.registrar("tentativa externa");
+    end
+    catch (erro)
+    begin
+        WriteLn("Erro: ", erro);
+    end;
+
+    try
+    begin
+        WriteLn(conta.taxa());
+    end
+    catch (erro)
+    begin
+        WriteLn("Erro: ", erro);
+    end;
+end.
 ```
 
-::: info Visibilidade como intenção
-Os modificadores são reconhecidos pela linguagem e comunicam o contrato da classe. Trate-os como documentação de design: campos e métodos privados descrevem detalhes internos que outras partes do código não deveriam depender.
+<Output>
+[LOG] depósito de 50.0
+Saldo: 150.0
+Taxa premium: 1.25
+Erro: Método privado 'Conta.registrar' não pode ser chamado deste contexto
+Erro: Método protegido 'Conta.taxa' não pode ser chamado deste contexto
+</Output>
+
+`depositar` chama `registrar` sem problema, porque os dois estão na mesma classe. `ContaPremium` usa `taxa`, que é `protected`, e também é atendida. Já o programa principal não pode chamar nenhum dos dois. Note ainda que `conta.saldo` foi lido de fora: campos são sempre acessíveis.
+
+::: warning `private` não passa para as subclasses
+Um método `private` não pode ser chamado nem por uma subclasse. Se a subclasse precisa dele, declare-o como `protected`.
+:::
+
+::: tip Chame métodos da própria classe com `self`
+Dentro de um método, chame outro método da classe como `self.registrar(...)`. Sem o `self.`, o interpretador procura uma função global com esse nome.
 :::
 
 ## Instanciando com `new`
@@ -119,7 +188,7 @@ end.
 
 ## Acessando campos e métodos
 
-Use o ponto para chamar métodos e (quando permitido) ler campos de um objeto: `obj.metodo(args)` e `obj.campo`.
+Use o ponto para chamar métodos (quando a visibilidade permitir) e ler campos de um objeto: `obj.metodo(args)` e `obj.campo`.
 
 ```npas
 conta.depositar(50.0);
@@ -128,7 +197,7 @@ WriteLn(conta.saldoAtual());
 
 ## Exemplo completo: conta bancária
 
-O exemplo abaixo reúne campos privados, construtor, métodos públicos, `self` e instanciação:
+O exemplo abaixo reúne campos, construtor, métodos públicos, `self` e instanciação:
 
 ```npas
 class ContaBancaria

@@ -46,7 +46,7 @@ Jeden Test in drei Blöcke zu gliedern — **GIVEN** (Vorbereitung), **WHEN** (A
 
 ## Matcher (`expect`)
 
-Die Prüfung beginnt immer mit `expect(realerWert)`, gefolgt von einem Matcher, der die Erwartung beschreibt. Schlägt die Erwartung fehl, wird der Test mit `[FAIL]` und einer Meldung markiert, andernfalls mit `[PASS]`.
+Die Prüfung beginnt immer mit `expect(realerWert)`, gefolgt von einem Matcher, der die Erwartung beschreibt. Schlägt die Erwartung fehl, erscheint der Test im Bericht mit `✗` und einer Meldung, andernfalls mit `✓`.
 
 ### `.toBe(esperado)`
 
@@ -121,10 +121,11 @@ projeto/
 ├── src/
 │   ├── calculadora.npas
 │   └── conta.npas
-└── tests/
-    ├── calculadora.test.npas
-    └── conta.test.npas
+├── calculadora.test.npas
+└── conta.test.npas
 ```
+
+Jede Testdatei lädt den getesteten Code mit `uses`, zum Beispiel `uses src.calculadora;`. `uses` sucht das Modul ausgehend vom Ordner der Testdatei selbst, deshalb liegen die Tests im Projektstamm, eine Ebene über `src/`.
 
 ## Die Tests ausführen
 
@@ -137,48 +138,102 @@ java -jar neoobjectpascal.jar -t calculadora.test.npas
 ```
 
 <Output>
-========== TEST RESULTS ==========
-[PASS] Calculadora deve somar dois números corretamente
-[PASS] Calculadora deve subtrair dois números corretamente
-[PASS] Calculadora deve multiplicar dois números corretamente
-==================================
-Total: 3 | Passed: 3 | Failed: 0
+╔══════════════════════════════════════════════════════════╗
+║            NEOOBJECTPASCAL TEST RESULTS                  ║
+╚══════════════════════════════════════════════════════════╝
+
+  ✓ Calculadora deve somar dois números corretamente
+
+  ✓ Calculadora deve subtrair dois números corretamente
+
+  ✓ Calculadora deve multiplicar dois números corretamente
+
+─────────────────────────────────────────────────────────
+
+  Total: 3 tests  │  ✓ Passed: 3  │  ✗ Failed: 0
+
+  🎉 ALL TESTS PASSED!
+
+═══════════════════════════════════════════════════════════
 </Output>
 
 Wenn ein Test fehlschlägt, zeigt der Bericht die Beschreibung und die festgestellte Abweichung:
 
 <Output>
-========== TEST RESULTS ==========
-[PASS] Calculadora deve somar dois números corretamente
-[FAIL] Calculadora deve multiplicar dois números corretamente: esperado 42 mas obteve 40
-==================================
-Total: 3 | Passed: 2 | Failed: 1
+╔══════════════════════════════════════════════════════════╗
+║            NEOOBJECTPASCAL TEST RESULTS                  ║
+╚══════════════════════════════════════════════════════════╝
+
+  ✓ Calculadora deve somar dois números corretamente
+
+  ✓ Calculadora deve subtrair dois números corretamente
+
+  ✗ Calculadora deve multiplicar dois números corretamente
+    Expected 42 but got 40
+
+─────────────────────────────────────────────────────────
+
+  Total: 3 tests  │  ✓ Passed: 2  │  ✗ Failed: 1
+
+  ❌ SOME TESTS FAILED
+
+═══════════════════════════════════════════════════════════
 </Output>
 
 ### Alle Tests mit `--test-all`
 
-Um eine ganze Suite rekursiv auszuführen und dabei auf ein Verzeichnis zu zeigen, verwenden Sie `--test-all` (oder `-ta`). Es findet alle `.test.npas`-Dateien unterhalb des Verzeichnisses und liefert zusätzlich eine Zusammenfassung der **Abdeckung**. Die Abdeckung wird anhand der **von den Tests ausgeführten öffentlichen Klassenmethoden** gemessen — jede öffentliche Methode einer Klasse zählt, und der Bericht listet die abgedeckten und nicht abgedeckten Methoden pro Klasse auf. Es ist kein Verhältnis von Testdateien zu Quelldateien:
+Um eine ganze Suite rekursiv auszuführen und dabei auf ein Verzeichnis zu zeigen, verwenden Sie `--test-all` (oder `-ta`). Es findet alle `.test.npas`-Dateien unterhalb des Verzeichnisses und liefert zusätzlich eine Zusammenfassung der **Abdeckung**. Die Abdeckung wird anhand der **von den Tests ausgeführten öffentlichen Klassenmethoden** gemessen: Jede öffentliche Methode einer Klasse zählt, und der Bericht listet die abgedeckten und nicht abgedeckten Methoden pro Klasse auf. Es ist kein Verhältnis von Testdateien zu Quelldateien.
+
+Führen Sie den Befehl im Projektstamm aus, denn die Abdeckung berücksichtigt nur die `.npas`-Dateien unterhalb des angegebenen Verzeichnisses:
 
 ```bash
-java -jar neoobjectpascal.jar --test-all ./tests
+java -jar neoobjectpascal.jar --test-all .
 ```
 
 <Output>
-========== TEST RESULTS ==========
-[PASS] Calculadora deve somar dois números corretamente
-[PASS] ContaBancaria deve inicializar com saldo correto
-[PASS] ContaBancaria deve depositar valor corretamente
-[PASS] Email válido deve passar na validação
-==================================
-Total: 4 | Passed: 4 | Failed: 0
+╔══════════════════════════════════════════════════════════╗
+║        NEOOBJECTPASCAL RECURSIVE TEST EXECUTION          ║
+╚══════════════════════════════════════════════════════════╝
 
+Base directory: .
+Test files found: 2
+Source files found: 2
+
+─────────────────────────────────────────────────────────
+Testing: /home/ana/projeto/./conta.test.npas
+─────────────────────────────────────────────────────────
+  ✓ ContaBancaria deve inicializar com saldo correto
+  ✓ ContaBancaria deve depositar valor corretamente
+  ✓ Email válido deve passar na validação
+
+─────────────────────────────────────────────────────────
+Testing: /home/ana/projeto/./calculadora.test.npas
+─────────────────────────────────────────────────────────
+  ✓ Calculadora deve somar dois números corretamente
+
+═══════════════════════════════════════════════════════════
+                    SUMMARY REPORT
+═══════════════════════════════════════════════════════════
+
+Test Files Executed: 2
+Total Tests: 4
+✓ Passed: 4
+✗ Failed: 0
+
+─────────────────────────────────────────────────────────
 Test Coverage (public class methods):
   Public methods: 3
   Covered: 3
   Coverage: 100.00%
-    ✓ Calculadora.somar
     ✓ ContaBancaria.depositar
     ✓ ValidadorEmail.validar
+    ✓ Calculadora.somar
+
+  ✓ Good coverage!
+
+═══════════════════════════════════════════════════════════
+  🎉 ALL TESTS PASSED!
+═══════════════════════════════════════════════════════════
 </Output>
 
 ::: tip Abdeckungsziel
@@ -205,8 +260,9 @@ verify calcularDesconto;
 verify EmailService enviarEmail;
 ```
 
-- `mock Alvo metodo thenReturn valor;` — geben Sie bei Klassenmethoden die Klasse und die Methode an. Bei eigenständigen Funktionen geben Sie nur den Namen an. Die Punktschreibweise (`mock EmailService.enviarEmail thenReturn true;`) wird ebenfalls akzeptiert.
-- `verify Alvo metodo;` — lässt den Test fehlschlagen, wenn das gemockte Ziel nie aufgerufen wurde.
+- `mock Classe metodo thenReturn valor;`: Bei Klassenmethoden geben Sie die Klasse und die Methode an. Die Punktschreibweise (`mock EmailService.enviarEmail thenReturn true;`) wird ebenfalls akzeptiert.
+- `mock funcao thenReturn valor;`: Bei eigenständigen Funktionen (auf oberster Ebene deklariert) geben Sie nur den Namen an, zum Beispiel `mock calcularDesconto thenReturn 50;`.
+- `verify Classe metodo;` bzw. `verify funcao;`: lässt den Test fehlschlagen, wenn das gemockte Ziel nie aufgerufen wurde (Meldung `Expected function calcularDesconto to be called`).
 
 Die Konvention ist, **die Mocks im GIVEN-Block zu deklarieren** und **die `verify`-Aufrufe im THEN-Block durchzuführen**.
 
@@ -266,7 +322,7 @@ end;
 
 ### Beispiel: eine eigenständige Funktion mocken
 
-Derselbe Mechanismus funktioniert für Funktionen auf oberster Ebene. Hier ersetzen wir eine Berechnung durch einen festen Wert:
+Derselbe Mechanismus funktioniert für Funktionen auf oberster Ebene: `mock` ersetzt den Rückgabewert der Funktion, und `verify` prüft, ob sie aufgerufen wurde. Hier ersetzen wir eine Berechnung durch einen festen Wert:
 
 ```npas
 function calcularDesconto(valor: Integer): Integer
@@ -298,6 +354,6 @@ Das aktuelle Mocking ersetzt den vollständigen Rückgabewert des Ziels und prü
 
 ## Nächste Schritte
 
-Mit automatisierten Tests an Ort und Stelle ist der nächste natürliche Schritt, das Verhalten zur Laufzeit zu untersuchen. Weiter geht es mit [Debugger, VS Code und Ausführung in der Cloud](./debugging-tools).
+Mit automatisierten Tests an Ort und Stelle ist der nächste natürliche Schritt, das Verhalten zur Laufzeit zu untersuchen. Weiter geht es mit [Debugger und VS-Code-Erweiterung](./debugging-tools).
 
 Um die in den Beispielen verwendete Klassenmodellierung noch einmal durchzugehen, siehe [Klassen und Objekte](../oop/classes). Eine Sammlung vollständiger Programme finden Sie unter [Beispiele](../reference/examples).

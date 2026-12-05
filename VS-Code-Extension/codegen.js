@@ -3,9 +3,9 @@
 // the .xnpas is the source of truth and this regenerates the sibling .npas.
 'use strict';
 
-const EVENT_PROPS = new Set(['onClick', 'onChange', 'onSubmit', 'onConfirm', 'onCancel', 'onClose']);
+const EVENT_PROPS = new Set(require('./media/events.js').EVENT_PROPS);
 // Keys that are reserved words in the grammar → must be emitted as string keys.
-const RESERVED_KEYS = new Set(['class', 'to', 'type', 'end', 'begin', 'var', 'function', 'do', 'in', 'if']);
+const RESERVED_KEYS = new Set(['class', 'to', 'type', 'end', 'begin', 'var', 'function', 'do', 'in', 'if', 'div', 'mod']);
 
 function q(s) {
   return '"' + String(s).replace(/\\/g, '\\\\').replace(/"/g, '\\"') + '"';

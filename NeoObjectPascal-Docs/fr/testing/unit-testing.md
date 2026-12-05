@@ -46,7 +46,7 @@ Organiser chaque test en trois blocs — **GIVEN** (préparation), **WHEN** (act
 
 ## Matchers (`expect`)
 
-La vérification commence toujours par `expect(valorReal)` suivi d'un matcher qui décrit l'attente. Si l'attente échoue, le test est marqué `[FAIL]` avec un message ; sinon, `[PASS]`.
+La vérification commence toujours par `expect(valorReal)` suivi d'un matcher qui décrit l'attente. Si l'attente échoue, le test apparaît dans le rapport avec `✗` et un message ; sinon, avec `✓`.
 
 ### `.toBe(esperado)`
 
@@ -121,10 +121,11 @@ projeto/
 ├── src/
 │   ├── calculadora.npas
 │   └── conta.npas
-└── tests/
-    ├── calculadora.test.npas
-    └── conta.test.npas
+├── calculadora.test.npas
+└── conta.test.npas
 ```
+
+Chaque fichier de test charge le code qu'il teste avec `uses`, par exemple `uses src.calculadora;`. `uses` cherche le module à partir du dossier du fichier de test lui-même : les tests se trouvent donc à la racine du projet, un niveau au-dessus de `src/`.
 
 ## Exécuter les tests
 
@@ -137,48 +138,102 @@ java -jar neoobjectpascal.jar -t calculadora.test.npas
 ```
 
 <Output>
-========== TEST RESULTS ==========
-[PASS] Calculadora deve somar dois números corretamente
-[PASS] Calculadora deve subtrair dois números corretamente
-[PASS] Calculadora deve multiplicar dois números corretamente
-==================================
-Total: 3 | Passed: 3 | Failed: 0
+╔══════════════════════════════════════════════════════════╗
+║            NEOOBJECTPASCAL TEST RESULTS                  ║
+╚══════════════════════════════════════════════════════════╝
+
+  ✓ Calculadora deve somar dois números corretamente
+
+  ✓ Calculadora deve subtrair dois números corretamente
+
+  ✓ Calculadora deve multiplicar dois números corretamente
+
+─────────────────────────────────────────────────────────
+
+  Total: 3 tests  │  ✓ Passed: 3  │  ✗ Failed: 0
+
+  🎉 ALL TESTS PASSED!
+
+═══════════════════════════════════════════════════════════
 </Output>
 
 Lorsqu'un test échoue, le rapport affiche la description et l'écart constaté :
 
 <Output>
-========== TEST RESULTS ==========
-[PASS] Calculadora deve somar dois números corretamente
-[FAIL] Calculadora deve multiplicar dois números corretamente: esperado 42 mas obteve 40
-==================================
-Total: 3 | Passed: 2 | Failed: 1
+╔══════════════════════════════════════════════════════════╗
+║            NEOOBJECTPASCAL TEST RESULTS                  ║
+╚══════════════════════════════════════════════════════════╝
+
+  ✓ Calculadora deve somar dois números corretamente
+
+  ✓ Calculadora deve subtrair dois números corretamente
+
+  ✗ Calculadora deve multiplicar dois números corretamente
+    Expected 42 but got 40
+
+─────────────────────────────────────────────────────────
+
+  Total: 3 tests  │  ✓ Passed: 2  │  ✗ Failed: 1
+
+  ❌ SOME TESTS FAILED
+
+═══════════════════════════════════════════════════════════
 </Output>
 
 ### Tous les tests avec `--test-all`
 
-Pour exécuter une suite entière de manière récursive, en pointant vers un répertoire, utilisez `--test-all` (ou `-ta`). Il trouve tous les fichiers `.test.npas` sous le répertoire et présente en plus un résumé de **couverture**. La couverture est mesurée par les **méthodes publiques de classe exercées par les tests** — chaque méthode publique d'une classe compte, et le rapport liste les méthodes couvertes et non couvertes par classe. Ce n'est pas un rapport entre fichiers de test et fichiers source :
+Pour exécuter une suite entière de manière récursive, en pointant vers un répertoire, utilisez `--test-all` (ou `-ta`). Il trouve tous les fichiers `.test.npas` sous le répertoire et présente en plus un résumé de **couverture**. La couverture est mesurée par les **méthodes publiques de classe exercées par les tests** : chaque méthode publique d'une classe compte, et le rapport liste les méthodes couvertes et non couvertes par classe. Ce n'est pas un rapport entre fichiers de test et fichiers source.
+
+Lancez la commande à la racine du projet, car la couverture ne prend en compte que les fichiers `.npas` situés sous le répertoire indiqué :
 
 ```bash
-java -jar neoobjectpascal.jar --test-all ./tests
+java -jar neoobjectpascal.jar --test-all .
 ```
 
 <Output>
-========== TEST RESULTS ==========
-[PASS] Calculadora deve somar dois números corretamente
-[PASS] ContaBancaria deve inicializar com saldo correto
-[PASS] ContaBancaria deve depositar valor corretamente
-[PASS] Email válido deve passar na validação
-==================================
-Total: 4 | Passed: 4 | Failed: 0
+╔══════════════════════════════════════════════════════════╗
+║        NEOOBJECTPASCAL RECURSIVE TEST EXECUTION          ║
+╚══════════════════════════════════════════════════════════╝
 
+Base directory: .
+Test files found: 2
+Source files found: 2
+
+─────────────────────────────────────────────────────────
+Testing: /home/ana/projeto/./conta.test.npas
+─────────────────────────────────────────────────────────
+  ✓ ContaBancaria deve inicializar com saldo correto
+  ✓ ContaBancaria deve depositar valor corretamente
+  ✓ Email válido deve passar na validação
+
+─────────────────────────────────────────────────────────
+Testing: /home/ana/projeto/./calculadora.test.npas
+─────────────────────────────────────────────────────────
+  ✓ Calculadora deve somar dois números corretamente
+
+═══════════════════════════════════════════════════════════
+                    SUMMARY REPORT
+═══════════════════════════════════════════════════════════
+
+Test Files Executed: 2
+Total Tests: 4
+✓ Passed: 4
+✗ Failed: 0
+
+─────────────────────────────────────────────────────────
 Test Coverage (public class methods):
   Public methods: 3
   Covered: 3
   Coverage: 100.00%
-    ✓ Calculadora.somar
     ✓ ContaBancaria.depositar
     ✓ ValidadorEmail.validar
+    ✓ Calculadora.somar
+
+  ✓ Good coverage!
+
+═══════════════════════════════════════════════════════════
+  🎉 ALL TESTS PASSED!
+═══════════════════════════════════════════════════════════
 </Output>
 
 ::: tip Objectif de couverture
@@ -186,12 +241,12 @@ Visez à maintenir la couverture à **80 % ou plus** des méthodes publiques de 
 :::
 
 ::: info Code de sortie
-L'exécuteur retourne un code de sortie différent de zéro en cas d'échec, ce qui permet de l'utiliser directement dans des pipelines de CI/CD.
+L'exécuteur retourne un code de sortie différent de zéro en cas d'échec, ce qui permet de l'utiliser directement dans des pipelines de CI/CD (Continuous Integration/Continuous Delivery), c'est-à-dire d'intégration et de livraison continues.
 :::
 
 ## Mocking
 
-Les tests unitaires doivent être rapides et prévisibles. Lorsque l'unité que vous testez dépend de quelque chose d'externe — un service d'e-mail, une API, une base de données — vous ne voulez pas déclencher l'appel réel. C'est là qu'intervient le **mocking** : vous remplacez une fonction ou une méthode par une version qui renvoie une valeur fixe, puis vous vérifiez qu'elle a été appelée.
+Les tests unitaires doivent être rapides et prévisibles. Lorsque l'unité que vous testez dépend de quelque chose d'externe, comme un service d'e-mail, une API (Application Programming Interface) ou une base de données, vous ne voulez pas déclencher l'appel réel. C'est là qu'intervient le **mocking** : vous remplacez une fonction ou une méthode par une version qui renvoie une valeur fixe, puis vous vérifiez qu'elle a été appelée.
 
 ### Syntaxe
 
@@ -205,8 +260,9 @@ verify calcularDesconto;
 verify EmailService enviarEmail;
 ```
 
-- `mock Alvo metodo thenReturn valor;` — pour les méthodes de classe, indiquez la classe et la méthode. Pour les fonctions isolées, indiquez seulement le nom. La forme avec point (`mock EmailService.enviarEmail thenReturn true;`) est également acceptée.
-- `verify Alvo metodo;` — fait échouer le test si la cible mockée n'a jamais été appelée.
+- `mock Alvo metodo thenReturn valor;` : pour les méthodes de classe, indiquez la classe et la méthode. La forme avec point (`mock EmailService.enviarEmail thenReturn true;`) est également acceptée.
+- `mock funcao thenReturn valor;` : pour une fonction isolée (déclarée au niveau supérieur), indiquez seulement son nom.
+- `verify Alvo metodo;` ou `verify funcao;` : fait échouer le test si la cible mockée n'a jamais été appelée.
 
 La convention est de **déclarer les mocks dans le bloc GIVEN** et de **faire les `verify` dans le bloc THEN**.
 
@@ -292,12 +348,32 @@ begin
 end;
 ```
 
+Exécuté avec `-t`, ce test passe :
+
+<Output>
+╔══════════════════════════════════════════════════════════╗
+║            NEOOBJECTPASCAL TEST RESULTS                  ║
+╚══════════════════════════════════════════════════════════╝
+
+  ✓ Deve usar função mockada em vez da real
+
+─────────────────────────────────────────────────────────
+
+  Total: 1 tests  │  ✓ Passed: 1  │  ✗ Failed: 0
+
+  🎉 ALL TESTS PASSED!
+
+═══════════════════════════════════════════════════════════
+</Output>
+
+Pendant le test, `mock calcularDesconto thenReturn 50;` remplace la fonction réelle : `calcularDesconto(100)` renvoie `50` au lieu de `1000`. Si la fonction mockée n'est jamais appelée, `verify calcularDesconto;` fait échouer le test avec le message `Expected function calcularDesconto to be called`.
+
 ::: warning Portée du mocking
 Le mocking actuel remplace le retour complet de la cible et vérifie **si** elle a été appelée. Il n'y a pas encore de correspondance par paramètres spécifiques, de comptage d'appels ni de vérification d'ordre. Ne mockez que les dépendances externes et gardez la logique interne sous test réel.
 :::
 
 ## Prochaines étapes
 
-Avec des tests automatisés en place, l'étape naturelle est d'apprendre à investiguer les comportements à l'exécution. Poursuivez avec [Débogueur, VS Code et exécution dans le cloud](./debugging-tools).
+Avec des tests automatisés en place, l'étape naturelle est d'apprendre à investiguer les comportements à l'exécution. Poursuivez avec [Débogueur et extension VS Code](./debugging-tools).
 
 Pour revoir la modélisation des classes utilisée dans les exemples, voir [Classes et objets](../oop/classes). Une collection de programmes complets se trouve dans [Exemples](../reference/examples).

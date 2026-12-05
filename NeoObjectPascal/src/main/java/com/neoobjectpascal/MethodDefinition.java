@@ -5,6 +5,7 @@ import java.util.List;
 public class MethodDefinition {
     private final String name;
     private final List<String> parameters;
+    private final List<Type> parameterTypes;
     private final Type returnType;
     private final NeoObjectPascalParser.BlockContext body;
     private final Visibility visibility;
@@ -19,8 +20,15 @@ public class MethodDefinition {
     public MethodDefinition(String name, List<String> parameters, Type returnType,
                             NeoObjectPascalParser.BlockContext body, Visibility visibility,
                             boolean isVirtual, boolean isOverride, boolean isProcedure) {
+        this(name, parameters, null, returnType, body, visibility, isVirtual, isOverride, isProcedure);
+    }
+
+    public MethodDefinition(String name, List<String> parameters, List<Type> parameterTypes, Type returnType,
+                            NeoObjectPascalParser.BlockContext body, Visibility visibility,
+                            boolean isVirtual, boolean isOverride, boolean isProcedure) {
         this.name = name;
         this.parameters = parameters;
+        this.parameterTypes = parameterTypes;
         this.returnType = returnType;
         this.body = body;
         this.visibility = visibility != null ? visibility : Visibility.PUBLIC;
@@ -35,6 +43,11 @@ public class MethodDefinition {
 
     public List<String> getParameters() {
         return parameters;
+    }
+
+    /** Declared parameter types (null entries for untyped parameters), or null if unknown. */
+    public List<Type> getParameterTypes() {
+        return parameterTypes;
     }
 
     public Type getReturnType() {

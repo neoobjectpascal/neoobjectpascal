@@ -1,6 +1,6 @@
 # Debugger e extensão do VS Code
 
-Além do framework de testes, o NeoObjectPascal oferece ferramentas para investigar, editar e executar código: um **debugger interativo** (com modo DAP para editores) e uma **extensão para o VS Code** com três complementos. Este guia apresenta ambas.
+Além do framework de testes, o NeoObjectPascal oferece ferramentas para investigar, editar e executar código: um **debugger interativo**, que também atende editores pelo DAP (Debug Adapter Protocol), e uma **extensão para o VS Code** com três complementos. Este guia apresenta ambas.
 
 ## Debugger interativo
 
@@ -10,7 +10,7 @@ Para depurar um programa passo a passo, execute-o com a flag `-d` (ou `--debug`)
 java -jar neoobjectpascal.jar -d programa.npas
 ```
 
-O interpretador abre um REPL interativo onde você controla a execução. Os comandos principais:
+O interpretador abre um REPL (Read-Eval-Print Loop) interativo onde você controla a execução. Os comandos principais:
 
 | Comando | Ação |
 |---------|------|
@@ -81,7 +81,7 @@ Coloque breakpoints em início de loops, condições `if` importantes, chamadas 
 
 ### Modo DAP para editores
 
-Para depuração gráfica dentro de um editor, o interpretador expõe um servidor **DAP** (Debug Adapter Protocol) — o mesmo protocolo que o VS Code e outros editores usam para breakpoints visuais, inspeção de variáveis e controle passo a passo:
+Para depuração gráfica dentro de um editor, o interpretador expõe um servidor **DAP**, o mesmo protocolo que o VS Code e outros editores usam para breakpoints visuais, inspeção de variáveis e controle passo a passo:
 
 ```bash
 java -jar neoobjectpascal.jar --dap
@@ -90,6 +90,8 @@ java -jar neoobjectpascal.jar --dap
 Nesse modo o interpretador não roda um REPL de texto: ele fica aguardando um cliente DAP (como o VS Code) conectar. Você define breakpoints clicando na margem do editor, e usa os botões de continuar/step/inspecionar da própria interface. Normalmente você não inicia o modo DAP na mão — a extensão do VS Code faz isso por você.
 
 O **Step Into (F7)** entra no corpo de métodos de classe e funções do seu projeto — inclusive quando definidos em outro arquivo importado via `uses` —, abrindo o arquivo e a linha corretos. A **Call Stack** mostra cada frame da pilha (`Classe.metodo`, funções e `main`) com seu arquivo e linha; a aba **Variables** mostra as variáveis locais do frame selecionado, incluindo `self` dentro de um método. Use **Step Over** para executar uma chamada sem entrar nela e **Step Out** para voltar ao chamador.
+
+Com o programa pausado, passe o mouse sobre uma variável no editor para ver o valor dela. No painel **Variables**, clique com o botão direito numa variável e escolha **Set Value** para mudar o valor antes de continuar, como o comando `set` do debugger de texto.
 
 ::: tip Depurando no VS Code
 Ao depurar pelo VS Code, a saída do programa (`WriteLn`) aparece no **Debug Console** durante a execução. A resolução de módulos usa o diretório do programa como raiz, então depurar um programa que faz `uses pasta.modulo` funciona normalmente. Porém, a **entrada interativa (`ReadLn`) não está disponível durante a depuração** — ela retorna um valor padrão. Para programas interativos, use **Run** em vez de depurar.
@@ -104,7 +106,7 @@ O NeoObjectPascal oferece três extensões para o **VS Code** que transformam o 
 A extensão principal inclui:
 
 - **Realce de sintaxe** para arquivos `.npas` e `.test.npas`.
-- **Interpretador embutido** — a extensão traz o JAR empacotado (em `VS-Code-Extension/bin/`), então você não precisa configurar o caminho do interpretador manualmente.
+- **Interpretador embutido**: a extensão traz o JAR (Java ARchive) empacotado (em `VS-Code-Extension/bin/`), então você não precisa configurar o caminho do interpretador manualmente.
 - **Comandos** para executar, testar e depurar sem sair do editor.
 
 Os comandos ficam disponíveis pela paleta de comandos (`Cmd/Ctrl+Shift+P`):
@@ -116,6 +118,7 @@ Os comandos ficam disponíveis pela paleta de comandos (`Cmd/Ctrl+Shift+P`):
 | `neoobjectpascal.runTest` | roda o arquivo `.test.npas` atual |
 | `neoobjectpascal.runAllTests` | roda todos os testes do projeto de forma recursiva |
 | `neoobjectpascal.build` | gera um executável nativo (exe/app/bin) do projeto — veja [Gerar executáveis nativos](./building-executables) |
+| `neoobjectpascal.newUi` | cria um arquivo `.xnpas` do [editor visual de interfaces](../features/ui-builder) a partir de um modelo |
 
 ### 2. NeoObjectPascal RealCoder (`alvarobrito.neoobjectpascal-realcoder`)
 

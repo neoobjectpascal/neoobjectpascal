@@ -1,107 +1,106 @@
 uses internal.file;
 
-var
-    testFile: String;
-    result: String;
-    boolResult: Boolean;
-    intResult: Integer;
+var testFile: String;
+var result: String;
+var boolResult: Boolean;
+var intResult: Integer;
 
 begin
-    writeln("=== Teste da Biblioteca File com Java Híbrido ===");
-    writeln("");
+    WriteLn("=== Teste da Biblioteca File com Java Híbrido ===");
+    WriteLn("");
     
     testFile := "exemplo.txt";
-    writeln("Arquivo de teste: " + testFile);
-    writeln("Extensão: " + getFileExtension(testFile));
-    writeln("Nome: " + getFileName("/caminho/para/" + testFile));
-    writeln("Nome sem extensão: " + getFileNameWithoutExtension(testFile));
-    writeln("");
+    WriteLn("Arquivo de teste: " + testFile);
+    WriteLn("Extensão: " + getFileExtension(testFile));
+    WriteLn("Nome: " + getFileName("/caminho/para/" + testFile));
+    WriteLn("Nome sem extensão: " + getFileNameWithoutExtension(testFile));
+    WriteLn("");
     
-    writeln("=== Teste de Caminhos ===");
-    writeln("joinPath('pasta', 'arquivo.txt'): " + joinPath("pasta", "arquivo.txt"));
-    writeln("joinPath3('raiz', 'pasta', 'arquivo.txt'): " + joinPath3("raiz", "pasta", "arquivo.txt"));
-    writeln("");
+    WriteLn("=== Teste de Caminhos ===");
+    WriteLn("joinPath('pasta', 'arquivo.txt'): " + joinPath("pasta", "arquivo.txt"));
+    WriteLn("joinPath3('raiz', 'pasta', 'arquivo.txt'): " + joinPath3("raiz", "pasta", "arquivo.txt"));
+    WriteLn("");
     
-    writeln("=== Verificação de Caminhos ===");
+    WriteLn("=== Verificação de Caminhos ===");
     boolResult := isAbsolutePath("/usr/local/bin");
     if boolResult then
-        writeln("/usr/local/bin é caminho absoluto")
+        WriteLn("/usr/local/bin é caminho absoluto")
     else
-        writeln("/usr/local/bin não é caminho absoluto");
+        WriteLn("/usr/local/bin não é caminho absoluto");
         
     boolResult := isRelativePath("./arquivo.txt");
     if boolResult then
-        writeln("./arquivo.txt é caminho relativo")
+        WriteLn("./arquivo.txt é caminho relativo")
     else
-        writeln("./arquivo.txt não é caminho relativo");
-    writeln("");
+        WriteLn("./arquivo.txt não é caminho relativo");
+    WriteLn("");
     
-    writeln("=== Normalização ===");
-    writeln("Caminho normalizado: " + normalizePath("./pasta/../arquivo.txt"));
-    writeln("Diretório pai: " + getParentDirectory("/caminho/para/arquivo.txt"));
-    writeln("");
+    WriteLn("=== Normalização ===");
+    WriteLn("Caminho normalizado: " + normalizePath("./pasta/../arquivo.txt"));
+    WriteLn("Diretório pai: " + getParentDirectory("/caminho/para/arquivo.txt"));
+    WriteLn("");
     
-    writeln("=== Validação de Nomes ===");
+    WriteLn("=== Validação de Nomes ===");
     boolResult := isValidFilename("arquivo_valido.txt");
     if boolResult then
-        writeln("'arquivo_valido.txt' é válido")
+        WriteLn("'arquivo_valido.txt' é válido")
     else
-        writeln("'arquivo_valido.txt' é inválido");
+        WriteLn("'arquivo_valido.txt' é inválido");
         
-    writeln("Nome sanitizado: " + sanitizeFilename("arquivo<>:|?.txt"));
-    writeln("");
+    WriteLn("Nome sanitizado: " + sanitizeFilename("arquivo<>:|?.txt"));
+    WriteLn("");
     
-    writeln("=== Verificação de Existência ===");
+    WriteLn("=== Verificação de Existência ===");
     testFile := "pom.xml";
     boolResult := fileExists(testFile);
     if boolResult then
-        writeln("Arquivo " + testFile + " existe")
+        WriteLn("Arquivo " + testFile + " existe")
     else
-        writeln("Arquivo " + testFile + " não existe");
+        WriteLn("Arquivo " + testFile + " não existe");
         
     intResult := getFileSize(testFile);
     if intResult > 0 then
-        writeln("Tamanho do arquivo: " + formatFileSize(intResult))
+        WriteLn("Tamanho do arquivo: " + formatFileSize(intResult))
     else
-        writeln("Não foi possível obter o tamanho do arquivo");
-    writeln("");
+        WriteLn("Não foi possível obter o tamanho do arquivo");
+    WriteLn("");
     
-    writeln("=== Tipos de Arquivo ===");
-    writeln("Extensões comuns: " + getCommonFileExtensions());
-    writeln("");
+    WriteLn("=== Tipos de Arquivo ===");
+    WriteLn("Extensões comuns: " + getCommonFileExtensions());
+    WriteLn("");
     
     testFile := "exemplo.java";
     boolResult := isTextFile(testFile);
     if boolResult then
-        writeln(testFile + " é arquivo de texto")
+        WriteLn(testFile + " é arquivo de texto")
     else
-        writeln(testFile + " não é arquivo de texto");
+        WriteLn(testFile + " não é arquivo de texto");
         
     boolResult := isBinaryFile("imagem.jpg");
     if boolResult then
-        writeln("imagem.jpg é arquivo binário")
+        WriteLn("imagem.jpg é arquivo binário")
     else
-        writeln("imagem.jpg não é arquivo binário");
+        WriteLn("imagem.jpg não é arquivo binário");
         
-    writeln("Descrição do tipo: " + getFileTypeDescription("documento.pdf"));
-    writeln("");
+    WriteLn("Descrição do tipo: " + getFileTypeDescription("documento.pdf"));
+    WriteLn("");
     
-    writeln("=== Formatação ===");
-    writeln("1024 bytes = " + formatFileSize(1024));
-    writeln("1048576 bytes = " + formatFileSize(1048576));
-    writeln("1073741824 bytes = " + formatFileSize(1073741824));
-    writeln("");
+    WriteLn("=== Formatação ===");
+    WriteLn("1024 bytes = " + formatFileSize(1024));
+    WriteLn("1048576 bytes = " + formatFileSize(1048576));
+    WriteLn("1073741824 bytes = " + formatFileSize(1073741824));
+    WriteLn("");
     
-    writeln("=== Nomes Temporários e Backup ===");
-    writeln("Nome temporário: " + createTempFilename("temp", ".txt"));
-    writeln("Nome de backup: " + generateBackupFilename("documento.txt"));
-    writeln("");
+    WriteLn("=== Nomes Temporários e Backup ===");
+    WriteLn("Nome temporário: " + createTempFilename("temp", ".txt"));
+    WriteLn("Nome de backup: " + generateBackupFilename("documento.txt"));
+    WriteLn("");
     
-    writeln("=== Informações do Sistema ===");
-    writeln("Diretório atual: " + getCurrentWorkingDirectory());
-    writeln("Diretório home: " + getUserHomeDirectory());
-    writeln("Diretório temporário: " + getTempDirectory());
-    writeln("");
+    WriteLn("=== Informações do Sistema ===");
+    WriteLn("Diretório atual: " + getCurrentWorkingDirectory());
+    WriteLn("Diretório home: " + getUserHomeDirectory());
+    WriteLn("Diretório temporário: " + getTempDirectory());
+    WriteLn("");
     
-    writeln("=== Teste Concluído ===");
+    WriteLn("=== Teste Concluído ===");
 end.

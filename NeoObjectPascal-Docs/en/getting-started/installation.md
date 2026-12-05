@@ -1,10 +1,10 @@
 # Installation and your first program
 
-The NeoObjectPascal interpreter is distributed as an **executable JAR file**, so all you need is **Java 11 or later** installed.
+The NeoObjectPascal interpreter is distributed as an **executable JAR (Java ARchive) file**, so all you need is **Java 11 or later** installed.
 
 ## Prerequisites
 
-- **Java 11+** (JRE or JDK). Check with:
+- **Java 11+**. A JRE (Java Runtime Environment) is enough. A JDK (Java Development Kit) also works. Check with:
 
 ```bash
 java -version
@@ -53,11 +53,11 @@ The interpreter accepts several flags:
 | Flag | Description |
 |------|-----------|
 | _(none)_ | Runs the `.npas` file |
-| `-q`, `--no-warnings` | Suppresses analysis warnings |
+| `-q`, `--no-warnings` | Suppresses analysis warnings (syntax errors are always shown and stop the program) |
 | `-t`, `--test` | Test mode (runs a `.test.npas`) |
 | `-ta`, `--test-all <dir>` | Runs all tests recursively, with coverage |
 | `-d`, `--debug` | Interactive debugger mode |
-| `--dap` | DAP mode (VS Code integration) |
+| `--dap` | DAP (Debug Adapter Protocol) mode, for VS Code integration |
 | `--build <file> [--icon png] [--name] [--output] [--target]` | Builds a native executable (exe/app/bin) |
 | `--execute-on-cloud <url> <proj> <user> <pass>` | Runs on NeoObjectPascalCloud |
 | `-h`, `--help` | Shows help |
@@ -71,7 +71,7 @@ java -jar neoobjectpascal.jar --test-all ./examples
 ```
 
 ::: tip Recommended editor
-Install the **VS Code extension** for NeoObjectPascal and get syntax highlighting, execution, testing, and debugging all integrated. See [Debugger, VS Code, and cloud](../testing/debugging-tools).
+Install the **VS Code extension** for NeoObjectPascal and get syntax highlighting, execution, testing, and debugging all integrated. See [Debugger and VS Code extension](../testing/debugging-tools).
 :::
 
 Now that you can run code, let's understand the [structure of a program](./program-structure).

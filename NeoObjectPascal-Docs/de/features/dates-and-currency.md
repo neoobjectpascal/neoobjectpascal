@@ -57,8 +57,10 @@ end.
 
 <Output>
 2026-01-15
-10:30:00
+10:30
 </Output>
+
+`WriteLn` zeigt die Sekunden nur, wenn sie nicht null sind: `time(10, 30, 15)` erscheint als `10:30:15`. Für ein festes Format verwenden Sie `format(t, "HH:mm:ss")`, das `10:30:00` ausgibt.
 
 ::: tip Automatische Umwandlung aus String
 Wenn Sie einer `Date`-, `Time`- oder `DateTime`-Variable eine **String** im ISO-Format zuweisen, wird der Wert automatisch umgewandelt — ein Aufruf von `parse` ist nicht nötig:

@@ -59,34 +59,31 @@ class ExpressionEvaluator {
 
         // Binary operators
         Object left = interp.visit(ctx.expression(0));
-        Object right = interp.visit(ctx.expression(1));
+        // The right side of |> is a function name, not a value: don't evaluate it as a variable.
+        Object right = ctx.PIPE() != null && isBareIdentifier(ctx.expression(1))
+                ? null : interp.visit(ctx.expression(1));
 
         if (ctx.AND() != null) return isTrue(left) && isTrue(right);
         if (ctx.OR() != null)  return isTrue(left) || isTrue(right);
 
         if (ctx.PIPE() != null) {
-            if (ctx.expression(1).primary() != null && ctx.expression(1).primary().identifier() != null) {
-                String funcName = ctx.expression(1).primary().identifier().getText();
-                Function function = state.functions.get(funcName);
-                if (function != null && !function.getParameters().isEmpty()) {
-                    try {
-                        SymbolTable newScope = new SymbolTable(state.symbolTable);
-                        newScope.put(function.getParameters().get(0),
-                                     new Symbol(function.getParameters().get(0), null, left));
-                        SymbolTable oldScope = state.symbolTable;
-                        state.symbolTable = newScope;
-                        interp.visit(function.getBody());
-                        state.symbolTable = oldScope;
-                    } catch (ReturnValue rv) {
-                        return rv.value;
-                    }
-                }
+            // `value |> f` calls f(value). The right side names a function, or evaluates to one.
+            NeoObjectPascalParser.ExpressionContext target = ctx.expression(1);
+            List<Object> args = new ArrayList<>();
+            args.add(left);
+            if (target.primary() != null && target.primary().identifier() != null) {
+                return interp.invokeByName(target.primary().identifier().getText(), args);
             }
-            return left;
+            if (right instanceof Function) {
+                return interp.callFunction((Function) right, args);
+            }
+            throw new NeoException("O lado direito de |> deve ser uma função");
         }
 
         if (ctx.MUL() != null) return numericOp(left, right, '*');
         if (ctx.DIV() != null) return numericOp(left, right, '/');
+        if (ctx.INTDIV() != null) return integerOp(left, right, true);
+        if (ctx.MOD() != null) return integerOp(left, right, false);
 
         if (ctx.ADD() != null) {
             if (left instanceof String || right instanceof String) {
@@ -179,7 +176,8 @@ class ExpressionEvaluator {
                 default: return java.math.BigDecimal.ZERO;
             }
         }
-        boolean useDouble = (left instanceof Double) || (right instanceof Double);
+        // `/` is real division (Pascal semantics): 7 / 2 = 3.5. Use `div` for the integer quotient.
+        boolean useDouble = op == '/' || (left instanceof Double) || (right instanceof Double);
         double l = toDouble(left);
         double r = toDouble(right);
         double result;
@@ -195,6 +193,28 @@ class ExpressionEvaluator {
         }
         if (useDouble) return result;
         return (int) result;
+    }
+
+    private static boolean isBareIdentifier(NeoObjectPascalParser.ExpressionContext e) {
+        return e.primary() != null && e.primary().identifier() != null;
+    }
+
+    /** {@code div} (quotient truncated toward zero) and {@code mod}; both operands must be integers. */
+    private Object integerOp(Object left, Object right, boolean quotient) {
+        String op = quotient ? "div" : "mod";
+        if (!isIntegral(left) || !isIntegral(right)) {
+            throw new NeoException("O operador " + op + " exige valores inteiros");
+        }
+        long l = ((Number) left).longValue();
+        long r = ((Number) right).longValue();
+        if (r == 0) throw new NeoException("Division by zero");
+        long result = quotient ? l / r : l % r;
+        if (left instanceof Long || right instanceof Long) return result;
+        return (int) result;
+    }
+
+    private static boolean isIntegral(Object v) {
+        return v instanceof Integer || v instanceof Long;
     }
 
     private int numericCompare(Object left, Object right) {

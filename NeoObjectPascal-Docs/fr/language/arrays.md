@@ -164,7 +164,7 @@ Soma: 6
 </Output>
 
 ::: tip Des collections complètes
-`internal.collections` fournit `arraySort`, `arrayFilter`, `arrayMap`, `arrayReduce`, `arrayReverse`, `arrayContains` et bien plus encore. Voir [Bibliothèques internes](../features/internal-libraries).
+`internal.collections` fournit `arraySort`, `arrayFilter`, `arrayMap`, `arrayReduce`, `arrayReverse`, `arrayContains` et bien plus encore. Ces fonctions travaillent sur les tableaux natifs, avec les mêmes indices à partir de 0 que `a[0]`, et renvoient toujours un nouveau tableau : le tableau d'origine n'est jamais modifié. Voir [Bibliothèques internes](../features/internal-libraries#internal-collections).
 :::
 
 Ensuite, apprenez à gérer les défaillances d'exécution dans [Gestion des erreurs](./error-handling).

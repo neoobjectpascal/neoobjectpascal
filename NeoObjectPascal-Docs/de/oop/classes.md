@@ -39,8 +39,8 @@ class ContaBancaria
 end;
 ```
 
-::: warning Felder sind standardmäßig privat
-Jedes Feld ist standardmäßig **privat** — die Absicht ist, dass es nur von den Methoden der eigenen Klasse aus zugänglich ist. Legen Sie den Zustand über öffentliche Methoden offen, anstatt das Feld direkt zugänglich zu lassen.
+::: tip Zustand über Methoden offenlegen
+Felder haben keine Sichtbarkeitsmodifizierer und sind von außen immer über `obj.campo` erreichbar. Als Konvention sollten Sie den Zustand trotzdem über öffentliche Methoden offenlegen, damit die Klasse kontrolliert, wie er sich ändert.
 :::
 
 ## Der Konstruktor `Create`
@@ -83,26 +83,87 @@ end;
 
 ## Sichtbarkeit: `public`, `private`, `protected`
 
-Die Sichtbarkeitsmodifizierer dokumentieren die **Zugriffsabsicht** jedes Mitglieds:
+Die Sichtbarkeitsmodifizierer legen fest, wer eine Methode oder Prozedur aufrufen darf, und der Interpreter **setzt sie zur Laufzeit durch**:
 
-- `public` — Teil der öffentlichen Schnittstelle; kann von außerhalb des Objekts aufgerufen werden.
-- `private` — internes Detail, gedacht nur zur Verwendung innerhalb der Klasse.
-- `protected` — intern, aber mit Unterklassen geteilt.
+- `public`: Teil der öffentlichen Schnittstelle; kann von überall aufgerufen werden.
+- `private`: nur Code, der in derselben Klasse deklariert ist, darf das Mitglied aufrufen.
+- `protected`: die Klasse selbst und ihre Unterklassen dürfen das Mitglied aufrufen.
+
+Ein Aufruf von außerhalb löst den Laufzeitfehler `Método privado 'Classe.metodo' não pode ser chamado deste contexto` aus (bzw. `Método protegido ...` bei `protected`). Wie jeder andere Fehler lässt er sich mit `try/catch` abfangen:
 
 ```npas
-public function saldoAtual(): Real
-begin
-    return self.saldo;
+class Conta
+    var saldo: Real;
+
+    constructor Create(inicial: Real)
+    begin
+        self.saldo := inicial;
+    end;
+
+    public procedure depositar(valor: Real)
+    begin
+        self.saldo := self.saldo + valor;
+        self.registrarLog("depósito de " + valor);
+    end;
+
+    private procedure registrarLog(mensagem: String)
+    begin
+        WriteLn("[LOG] " + mensagem);
+    end;
+
+    protected function taxa(): Real
+    begin
+        return 1.5;
+    end;
 end;
 
-private procedure registrarLog(mensagem: String)
-begin
-    WriteLn("[LOG] " + mensagem);
+class ContaPremium extends Conta
+    public function taxaComDesconto(): Real
+    begin
+        return self.taxa() - 1.0;
+    end;
 end;
+
+var conta: ContaPremium;
+
+begin
+    conta := new ContaPremium(100.0);
+    conta.depositar(50.0);
+    WriteLn(conta.saldo);
+    WriteLn(conta.taxaComDesconto());
+
+    try
+    begin
+        conta.registrarLog("de fora");
+    end
+    catch (e)
+    begin
+        WriteLn("Capturado: ", e);
+    end;
+
+    try
+    begin
+        WriteLn(conta.taxa());
+    end
+    catch (e)
+    begin
+        WriteLn("Capturado: ", e);
+    end;
+end.
 ```
 
-::: info Sichtbarkeit als Absicht
-Die Modifizierer werden von der Sprache erkannt und kommunizieren den Vertrag der Klasse. Behandeln Sie sie als Design-Dokumentation: private Felder und Methoden beschreiben interne Details, von denen andere Teile des Codes nicht abhängen sollten.
+<Output>
+[LOG] depósito de 50.0
+150.0
+0.5
+Capturado: Método privado 'Conta.registrarLog' não pode ser chamado deste contexto
+Capturado: Método protegido 'Conta.taxa' não pode ser chamado deste contexto
+</Output>
+
+`depositar` darf `registrarLog` aufrufen, weil beide in `Conta` deklariert sind. Die Unterklasse `ContaPremium` darf die geschützte Methode `taxa` verwenden, der Hauptblock dagegen keine der beiden.
+
+::: info Felder sind immer zugänglich
+Felder haben keine Sichtbarkeitssyntax: `obj.campo` funktioniert von überall, wie `conta.saldo` oben zeigt. Wenn ein Wert nur über die Klasse geändert werden soll, bieten Sie dafür öffentliche Methoden an und greifen Sie im restlichen Code nicht direkt auf das Feld zu.
 :::
 
 ## Instanziieren mit `new`
@@ -119,7 +180,7 @@ end.
 
 ## Zugriff auf Felder und Methoden
 
-Verwenden Sie den Punkt, um Methoden aufzurufen und (wenn erlaubt) Felder eines Objekts zu lesen: `obj.metodo(args)` und `obj.campo`.
+Verwenden Sie den Punkt, um Methoden aufzurufen und Felder eines Objekts zu lesen: `obj.metodo(args)` und `obj.campo`.
 
 ```npas
 conta.depositar(50.0);
@@ -128,7 +189,7 @@ WriteLn(conta.saldoAtual());
 
 ## Vollständiges Beispiel: Bankkonto
 
-Das folgende Beispiel vereint private Felder, Konstruktor, öffentliche Methoden, `self` und Instanziierung:
+Das folgende Beispiel vereint Felder, Konstruktor, öffentliche Methoden, `self` und Instanziierung:
 
 ```npas
 class ContaBancaria

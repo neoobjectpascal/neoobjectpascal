@@ -23,6 +23,10 @@ INTO: 'into';
 RETURN: 'return';
 JAVA: 'java';
 
+// Integer division operators
+INTDIV: 'div';
+MOD: 'mod';
+
 // Boolean operators
 AND: 'and';
 OR: 'or';
@@ -116,7 +120,14 @@ STRING:
     '"' ( '\\' . | ~('"'|'\\') )* '"' |
     '\'' ( '\\' . | ~('\''|'\\') )* '\''
     ;
-JAVA_CODE: '{' ( ~[{}] | '{' ~[{}]* '}' )* '}';
+// Inline Java body of a `java:(...)` block. The rule is recursive so braces may nest to any
+// depth, and Java string/char literals and comments are skipped as a unit, so a brace inside
+// them ("}", '{', // }) does not end the block.
+JAVA_CODE: '{' ( JAVA_CODE | JAVA_STRING | JAVA_CHAR | JAVA_LINE_COMMENT | JAVA_BLOCK_COMMENT | ~[{}"'/] | '/' )* '}';
+fragment JAVA_STRING: '"' ( '\\' . | ~["\\\r\n] )* '"';
+fragment JAVA_CHAR: '\'' ( '\\' . | ~['\\\r\n] )* '\'';
+fragment JAVA_LINE_COMMENT: '//' ~[\r\n]*;
+fragment JAVA_BLOCK_COMMENT: '/*' .*? '*/';
 IDENTIFIER: [a-zA-Z_] [a-zA-Z_0-9]*;
 
 WS: [ \t\r\n]+ -> skip;

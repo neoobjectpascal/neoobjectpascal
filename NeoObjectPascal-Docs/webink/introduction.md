@@ -1,11 +1,11 @@
 # WebInk — introdução
 
-**WebInk** é o framework de frontend web do NeoObjectPascal — o análogo web do [TerminalInk](../terminalink/introduction). Com `uses webink;` você constrói uma interface web **profissional** em código NeoObjectPascal, estilizada com **Tailwind CSS** e com gráficos via **Chart.js**, e navega entre telas com URLs reais.
+**WebInk** é o framework de frontend web do NeoObjectPascal, o análogo web do [TerminalInk](../terminalink/introduction). Com `uses webink;` você constrói uma interface web **profissional** em código NeoObjectPascal, estilizada com **Tailwind CSS** e com gráficos via **Chart.js**, e navega entre telas com URLs (Uniform Resource Locators) reais.
 
-Diferente de um gerador estático, o WebInk é um **app vivo**: `render(...)` sobe um **servidor local** e abre o navegador. O estado vive nas variáveis; a cada interação (clique, digitação, envio) um callback roda no servidor, muda o estado e a tela é redesenhada — uma UI **dirigida pelo servidor**, exatamente como o loop reativo do TerminalInk, mas na web.
+Diferente de um gerador estático, o WebInk é um **app vivo**: `render(...)` sobe um **servidor local** e abre o navegador. O estado vive nas variáveis; a cada interação (clique, digitação, envio) um callback roda no servidor, muda o estado e a tela é redesenhada. É uma UI (User Interface) **dirigida pelo servidor**, exatamente como o loop reativo do TerminalInk, mas na web.
 
-::: warning TerminalInk e WebInk não se misturam
-Um programa é **totalmente TerminalInk ou totalmente WebInk**. Usar `uses terminalink` e `uses webink` no mesmo programa gera um erro claro.
+::: warning TerminalInk, WebInk e DesktopInk não se misturam
+Um programa é **totalmente TerminalInk, totalmente WebInk ou totalmente [DesktopInk](../desktopink/introduction)**. Usar dois desses módulos (por exemplo, `uses terminalink` e `uses webink`) no mesmo programa gera um erro claro.
 :::
 
 ## Primeiro app
@@ -89,7 +89,7 @@ TextInput(#{ placeholder: "Seu nome", value: nome, onChange: onNome })
 
 - **Rodar:** `java -jar neoobjectpascal.jar app.npas` sobe o servidor e abre o navegador; encerra com **Ctrl+C**. No VS Code, use **Run**.
 - **Buildar nativo:** `--build` empacota o app (com os assets embutidos) — o executável autocontido sobe o servidor e abre o navegador, **offline**. Veja [Gerar executáveis nativos](../testing/building-executables).
-- **Depurar:** WebInk tem a **melhor experiência de debug**. O servidor é single-thread e o navegador é apenas um cliente — sem a janela Swing do terminal. Ponha um breakpoint numa função de tela ou num callback: ele dispara quando você interage no navegador, a pausa é determinística e o **Step Into (F7)** entra nas suas funções normalmente. Veja [Debugger, VS Code e nuvem](../testing/debugging-tools).
+- **Depurar:** WebInk tem a **melhor experiência de debug**. O servidor é single-thread e o navegador é apenas um cliente, sem a janela Swing do terminal. Ponha um breakpoint numa função de tela ou num callback: ele dispara quando você interage no navegador, a pausa é determinística e o **Step Into (F7)** entra nas suas funções normalmente. Veja [Debugger e extensão do VS Code](../testing/debugging-tools).
 
 ## Próximos passos
 

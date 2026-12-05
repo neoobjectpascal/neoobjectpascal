@@ -50,12 +50,12 @@ end;
 
 function isEven(n): Boolean
 begin
-    return (n / 2) * 2 = n;
+    return n mod 2 = 0;
 end;
 
 function isOdd(n): Boolean
 begin
-    return (n / 2) * 2 <> n;
+    return n mod 2 <> 0;
 end;
 
 function gcd(a, b): Integer
@@ -63,12 +63,12 @@ begin
     if b = 0 then
         return a
     else
-        return gcd(b, a - (a / b) * b);
+        return gcd(b, a mod b);
 end;
 
 function lcm(a, b): Integer
 begin
-    return (a * b) / gcd(a, b);
+    return (a * b) div gcd(a, b);
 end;
 
 function sign(x): Integer

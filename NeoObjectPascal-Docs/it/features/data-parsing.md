@@ -63,9 +63,9 @@ Carina,30
 Bruno,25";
     CSV.parse(csvString) into dados;
 
-    // dados[0] é a primeira linha; dados[0][0] é a primeira coluna
-    WriteLn("Primeira pessoa: ", dados[0][0]);
-    WriteLn("Idade dela: ", dados[0][1]);
+    // dados[0] é o cabeçalho; dados[1][0] é a primeira coluna da primeira pessoa
+    WriteLn("Primeira pessoa: ", dados[1][0]);
+    WriteLn("Idade dela: ", dados[1][1]);
 end.
 ```
 
@@ -131,7 +131,7 @@ ANA SILVA
 
 ## Buone pratiche
 
-- Valida l'origine dei dati: le stringhe provenienti da file o dalla rete possono essere malformate. Racchiudi il parse in `try/catch` quando l'input non è affidabile — vedi [Gestione degli errori](../language/error-handling).
+- Valida l'origine dei dati: le stringhe provenienti da file o dalla rete possono essere malformate. Racchiudi il parse in `try/catch` quando l'input non è affidabile (vedi [Gestione degli errori](../language/error-handling)).
 - Dichiara la variabile di destinazione come `Object`, poiché JSON e CSV producono strutture dinamiche.
 - Per CSV con intestazione, tratta la riga `0` separatamente dalle altre.
 

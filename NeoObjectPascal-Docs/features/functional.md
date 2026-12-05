@@ -57,6 +57,10 @@ end.
 
 Compare com a forma aninhada `aoQuadrado(incrementar(dobrar(10)))`. O pipe elimina os parênteses e torna a ordem das operações imediatamente visível.
 
+::: tip Pipe com referências de função
+O lado direito do `|>` também pode ser uma variável que guarda uma função: depois de `f := dobrar;`, `5 |> f` vale `10`. Veja [Funções como valores](../language/functions#funcoes-como-valores).
+:::
+
 ::: tip Leia como uma frase
 Um encadeamento com `|>` é lido na ordem em que os passos acontecem. É como uma "esteira" de dados: cada função recebe o resultado da anterior.
 :::
@@ -128,4 +132,4 @@ Essas funções pequenas também são fáceis de cobrir com o framework de teste
 
 ---
 
-A seguir, aprenda a transformar textos estruturados em objetos com [Manipulação de dados (JSON e CSV)](./data-parsing).
+A seguir, aprenda a transformar textos estruturados em objetos com [Manipulação de dados](./data-parsing).

@@ -1,11 +1,11 @@
 # WebInk — introduction
 
-**WebInk** is the web frontend framework of NeoObjectPascal — the web counterpart of [TerminalInk](../terminalink/introduction). With `uses webink;` you build a **professional** web interface in NeoObjectPascal code, styled with **Tailwind CSS** and with charts via **Chart.js**, and you navigate between screens with real URLs.
+**WebInk** is the web frontend framework of NeoObjectPascal, the web counterpart of [TerminalInk](../terminalink/introduction). With `uses webink;` you build a **professional** web interface in NeoObjectPascal code, styled with **Tailwind CSS** and with charts via **Chart.js**, and you navigate between screens with real URLs (Uniform Resource Locators).
 
-Unlike a static generator, WebInk is a **live app**: `render(...)` starts a **local server** and opens the browser. State lives in variables; on every interaction (click, typing, submit) a callback runs on the server, changes the state, and the screen is redrawn — a **server-driven** UI, exactly like TerminalInk's reactive loop, but on the web.
+Unlike a static generator, WebInk is a **live app**: `render(...)` starts a **local server** and opens the browser. State lives in variables; on every interaction (click, typing, submit) a callback runs on the server, changes the state, and the screen is redrawn. It is a **server-driven** UI (User Interface), exactly like TerminalInk's reactive loop, but on the web.
 
-::: warning TerminalInk and WebInk don't mix
-A program is **entirely TerminalInk or entirely WebInk**. Using `uses terminalink` and `uses webink` in the same program raises a clear error.
+::: warning TerminalInk, WebInk and DesktopInk don't mix
+A program is **entirely TerminalInk, entirely WebInk, or entirely [DesktopInk](../desktopink/introduction)**. Using two of these `uses` in the same program (for example `uses terminalink` and `uses webink`) raises a clear error.
 :::
 
 ## First app
@@ -57,9 +57,9 @@ Run it and the browser opens with the dashboard; clicking the button increments 
 
 ## How it works
 
-1. `render(routes)` starts a **single-thread** local HTTP server and opens the browser.
-2. The browser loads a shell with Tailwind + Chart.js (bundled, offline) and a small JS runtime.
-3. The runtime asks the server for the current route's screen; the server calls the build function, generates the HTML, and returns it.
+1. `render(routes)` starts a **single-thread** local HTTP (Hypertext Transfer Protocol) server and opens the browser.
+2. The browser loads a shell with Tailwind + Chart.js (bundled, offline) and a small JS (JavaScript) runtime.
+3. The runtime asks the server for the current route's screen; the server calls the build function, generates the HTML (HyperText Markup Language), and returns it.
 4. On an interaction, the runtime sends the event to the server, which calls the **NeoObjectPascal callback**, updates the state, redraws the screen, and returns the new HTML.
 
 State lives in global variables, just like in TerminalInk. Callbacks change the state; the current screen function re-reads it and redraws.
@@ -89,7 +89,7 @@ TextInput(#{ placeholder: "Seu nome", value: nome, onChange: onNome })
 
 - **Run:** `java -jar neoobjectpascal.jar app.npas` starts the server and opens the browser; stop it with **Ctrl+C**. In VS Code, use **Run**.
 - **Build native:** `--build` packages the app (with the bundled assets) — the self-contained executable starts the server and opens the browser, **offline**. See [Building native executables](../testing/building-executables).
-- **Debug:** WebInk has the **best debugging experience**. The server is single-thread and the browser is just a client — no terminal Swing window. Set a breakpoint in a screen function or a callback: it fires when you interact in the browser, the pause is deterministic, and **Step Into (F7)** steps into your functions normally. See [Debugger, VS Code, and cloud](../testing/debugging-tools).
+- **Debug:** WebInk has the **best debugging experience**. The server is single-thread and the browser is just a client, with no terminal Swing window. Set a breakpoint in a screen function or a callback: it fires when you interact in the browser, the pause is deterministic, and **Step Into (F7)** steps into your functions normally. See [Debugger and VS Code extension](../testing/debugging-tools).
 
 ## Next steps
 

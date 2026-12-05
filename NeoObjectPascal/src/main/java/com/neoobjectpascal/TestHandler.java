@@ -14,6 +14,9 @@ class TestHandler {
         String testName = ctx.STRING().getText();
         testName = testName.substring(1, testName.length() - 1);
         TestResult result = new TestResult(testName);
+        // Each test starts clean: mocks and recorded calls from an earlier test must not leak
+        // into this one (a `verify` would pass because of another test's call).
+        state.mockManager.clearAll();
         try {
             interp.visit(ctx.block());
             result.setPassed(true);

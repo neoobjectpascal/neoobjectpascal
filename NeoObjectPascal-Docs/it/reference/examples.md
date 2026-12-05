@@ -52,7 +52,7 @@ Olá, Mundo!
 | `07-ProgramacaoFuncional.npas` | Operatore pipe `\|>` concatenato |
 
 ```npas
-function somar(a, b): Integer;
+function somar(a, b): Integer
 begin
   return a + b;
 end;
@@ -72,12 +72,12 @@ O resultado da soma é: 42
 L'operatore pipe passa il valore di sinistra come primo argomento della funzione a destra:
 
 ```npas
-function dobrar(x: Integer): Integer;
+function dobrar(x: Integer): Integer
 begin
   return x * 2;
 end;
 
-function adicionarUm(x: Integer): Integer;
+function adicionarUm(x: Integer): Integer
 begin
   return x + 1;
 end;

@@ -122,11 +122,12 @@ class NeoObjectPascalDebugAdapter {
     }
 
     handleInitialize(message) {
-        // Send initialize response
+        // Send initialize response. Keep in step with DAPServer.handleInitialize (Java): the
+        // adapter answers initialize itself, so these flags are the ones VS Code sees.
         this.sendResponse(message, {
             supportsConfigurationDoneRequest: true,
-            supportsEvaluateForHovers: false,
-            supportsSetVariable: false
+            supportsEvaluateForHovers: true,
+            supportsSetVariable: true
         });
 
         // Send initialized event
@@ -208,7 +209,7 @@ class NeoObjectPascalDebugAdapter {
 
     usesTerminalInk(program) {
         try {
-            return /\buses\s+terminalink\s*;/i.test(fs.readFileSync(program, 'utf8'));
+            return /\buses\b[^;]*\bterminalink\b/i.test(fs.readFileSync(program, 'utf8'));
         } catch (error) {
             return false;
         }

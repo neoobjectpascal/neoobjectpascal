@@ -3,7 +3,7 @@
 Questa pagina raccoglie, in forma condensata, le **parole chiave**, i **tipi**, gli **operatori** (con la precedenza) e un **riepilogo grammaticale** di NeoObjectPascal. Serve come consultazione rapida — per spiegazioni passo passo, segui i link alle pagine della guida.
 
 ::: info Fonte di verità
-Tutto il contenuto di questa pagina deriva direttamente dalla grammatica ANTLR (`NeoObjectPascalLexer.g4` e `NeoObjectPascalParser.g4`) e dall'interprete. Dove la grammatica e la vecchia documentazione divergono, vince la grammatica.
+Tutto il contenuto di questa pagina deriva direttamente dalla grammatica ANTLR (ANother Tool for Language Recognition), cioè dai file `NeoObjectPascalLexer.g4` e `NeoObjectPascalParser.g4`, e dall'interprete. Dove la grammatica e la vecchia documentazione divergono, vince la grammatica.
 :::
 
 ## Parole chiave
@@ -16,7 +16,8 @@ Le parole chiave elencate di seguito sono riservate dal lexer. Sono raggruppate 
 | Blocchi e variabili | `begin`, `end`, `var` |
 | Sottoprogrammi | `function`, `procedure`, `return`, `constructor` |
 | Controllo del flusso | `if`, `then`, `else`, `while`, `do`, `for`, `to`, `in` |
-| I/O | `WriteLn`, `ReadLn`, `showMenu` |
+| I/O (Input/Output) | `WriteLn`, `ReadLn`, `showMenu` |
+| Aritmetici | `div`, `mod` |
 | Booleani / logici | `and`, `or`, `not` |
 | Gestione degli errori | `try`, `catch`, `finally`, `raise` |
 | Collezioni | `array` |
@@ -56,7 +57,7 @@ La tabella elenca gli operatori dalla precedenza **più alta** alla **più bassa
 | Precedenza | Operatore/i | Descrizione |
 | --- | --- | --- |
 | 1 (più alta) | `a[i]` | Indicizzazione di array (base 0) |
-| 2 | `*`  `/` | Moltiplicazione, divisione |
+| 2 | `*`  `/`  `div`  `mod` | Moltiplicazione, divisione reale (`/` restituisce sempre `Real`), quoziente intero, resto |
 | 3 | `+`  `-` | Addizione/sottrazione; `+` concatena anche le stringhe |
 | 4 | `=`  `<>`  `<`  `>`  `<=`  `>=` | Confronti |
 | 5 | `and` | E logico |
@@ -71,10 +72,15 @@ A differenza di C e dei suoi derivati, l'uguaglianza usa un **singolo** `=`. L'a
 Esempi:
 
 ```npas
+uses internal.math;
+
 begin
   WriteLn(10 = 10);          // true  (igualdade)
   WriteLn(10 <> 5);          // true  (diferente)
   WriteLn(2 + 3 * 4);        // 14    (* antes de +)
+  WriteLn(7 / 2);            // 3.5   (divisão real)
+  WriteLn(7 div 2);          // 3     (quociente inteiro)
+  WriteLn(7 mod 3);          // 1     (resto)
   WriteLn("Neo" + "Pascal"); // NeoPascal (concatenação)
   WriteLn(5 |> square);      // 25    (pipe)
 end.
@@ -99,7 +105,7 @@ NeoObjectPascal **non** ha un'intestazione `program Nome;` — il file inizia di
 
 ## Riepilogo della grammatica
 
-I blocchi seguenti descrivono, in notazione EBNF-like, i principali costrutti del linguaggio, fedeli alla grammatica del parser. `?` = opzionale, `*` = zero o più, `|` = alternativa.
+I blocchi seguenti descrivono, in una notazione simile a EBNF (Extended Backus-Naur Form), i principali costrutti del linguaggio, fedeli alla grammatica del parser. `?` = opzionale, `*` = zero o più, `|` = alternativa.
 
 ### Programma e blocchi
 
@@ -184,7 +190,7 @@ expression ::= javaBlock
              | arrayLiteral
              | primary
              | expression "[" expression "]"
-             | expression ("*" | "/") expression
+             | expression ("*" | "/" | "div" | "mod") expression
              | expression ("+" | "-") expression
              | expression ("=" | "<>" | "<" | ">" | "<=" | ">=") expression
              | expression "and" expression
@@ -240,7 +246,7 @@ interfaceDeclaration ::= "interface" IDENT (methodSignature ";")* "end"
 methodSignature      ::= "function" IDENT "(" parameterList? ")" ":" type
 ```
 
-I campi sono privati per impostazione predefinita; i modificatori di visibilità vengono analizzati e documentano l'intenzione, ma non sono rigorosamente imposti in fase di esecuzione. Vedi [Classi](../oop/classes) e [Interfacce](../oop/interfaces).
+La visibilità dei metodi e delle procedure viene applicata in fase di esecuzione: un membro `private` può essere chiamato solo dal codice della stessa classe, uno `protected` dalla classe e dalle sue sottoclassi. I campi non hanno sintassi di visibilità e restano sempre accessibili con `obj.campo`. Vedi [Classi](../oop/classes) e [Interfacce](../oop/interfaces).
 
 ### Test e mocking
 
@@ -256,9 +262,11 @@ expectStatement ::= "expect" "(" expression ")" "."
 
 mockStatement   ::= "mock" IDENT IDENT "thenReturn" expression
                   | "mock" IDENT "." IDENT "thenReturn" expression
+                  | "mock" IDENT "thenReturn" expression
 
 verifyStatement ::= "verify" IDENT IDENT
                   | "verify" IDENT "." IDENT
+                  | "verify" IDENT
 ```
 
 Vedi [Test unitari](../testing/unit-testing).

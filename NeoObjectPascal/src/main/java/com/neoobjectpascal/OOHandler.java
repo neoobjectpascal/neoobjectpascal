@@ -15,13 +15,19 @@ class OOHandler {
 
     Object registerFunction(NeoObjectPascalParser.FunctionDeclarationContext ctx) {
         String name = ctx.identifier().getText();
-        List<String> params = new ArrayList<>();
-        if (ctx.parameterList() != null) {
-            for (NeoObjectPascalParser.ParameterContext p : ctx.parameterList().parameter()) {
-                params.add(p.identifier().getText());
-            }
+        // Capture the declaring scope: a top-level function sees globals, a nested one also sees
+        // the locals of the call that declared it. Never the caller's locals.
+        Function function = new Function(name,
+                InterpreterState.parameterNames(ctx.parameterList()),
+                InterpreterState.parameterTypes(ctx.parameterList()),
+                ctx.block(), state.symbolTable, state.currentInstance, state.currentClass);
+        if (state.symbolTable == state.globalScope) {
+            state.functions.put(name, function);
+        } else {
+            // Nested: bind it in the declaring call's own scope, so each call (recursion
+            // included) has its own copy that sees its own locals.
+            state.symbolTable.put(name, new Symbol(name, Type.OBJECT, function));
         }
-        state.functions.put(name, new Function(name, params, ctx.block()));
         return null;
     }
 
@@ -92,7 +98,9 @@ class OOHandler {
 
         ObjectInstance instance = new ObjectInstance(classDef);
 
-        MethodDefinition constructor = classDef.getConstructor();
+        // A class without its own constructor inherits the nearest ancestor's one.
+        ClassDefinition constructorOwner = classDef.constructorOwner();
+        MethodDefinition constructor = constructorOwner != null ? constructorOwner.getConstructor() : null;
         if (constructor != null) {
             List<Object> args = collectArgs(ctx.expressionList(), interp);
             executeMethod(instance, constructor, args, interp);
@@ -168,6 +176,7 @@ class OOHandler {
             throw new RuntimeException("Method '" + mar.memberName + "' not found in class '" +
                                        mar.object.getClassDefinition().getName() + "'");
         }
+        checkVisibility(mar.object.getClassDefinition().declaringClassOf(mar.memberName), method);
         List<Object> args = collectArgs(ctx.expressionList(), interp);
         return executeMethod(mar.object, method, args, interp);
     }
@@ -188,16 +197,18 @@ class OOHandler {
         }
         state.mockManager.recordMethodCallForVerify(className, methodName, args);
 
-        SymbolTable newScope = new SymbolTable(state.symbolTable);
-        for (int i = 0; i < method.getParameters().size() && i < args.size(); i++) {
-            String param = method.getParameters().get(i);
-            newScope.put(param, new Symbol(param, null, args.get(i)));
-        }
+        // Methods see globals, their parameters and self; not the caller's locals.
+        SymbolTable newScope = new SymbolTable(state.globalScope);
+        TypeCoercion.bindParameters(newScope, method.getParameters(), method.getParameterTypes(), args);
 
+        ClassDefinition owner = instance.getClassDefinition().declaringClassOf(methodName);
+        if (owner == null) owner = instance.getClassDefinition().constructorOwner(); // a constructor
         SymbolTable oldScope = state.symbolTable;
         ObjectInstance oldInstance = state.currentInstance;
+        ClassDefinition oldClass = state.currentClass;
         state.symbolTable = newScope;
         state.currentInstance = instance;
+        state.currentClass = owner != null ? owner : instance.getClassDefinition();
 
         boolean framed = interp.enterDebugFrame(className + "." + methodName, newScope, instance);
         try {
@@ -208,16 +219,34 @@ class OOHandler {
         } finally {
             state.symbolTable = oldScope;
             state.currentInstance = oldInstance;
+            state.currentClass = oldClass;
             if (framed) state.debugger.exitFrame();
         }
     }
 
     // ---- Private helpers ----
 
+    /**
+     * private: only code declared in the same class may call it.
+     * protected: only code declared in that class or a subclass may call it.
+     */
+    private void checkVisibility(ClassDefinition owner, MethodDefinition method) {
+        if (owner == null || method.getVisibility() == MethodDefinition.Visibility.PUBLIC) return;
+        ClassDefinition caller = state.currentClass;
+        boolean allowed = method.getVisibility() == MethodDefinition.Visibility.PRIVATE
+                ? caller == owner
+                : caller != null && caller.isInstanceOf(owner.getName());
+        if (!allowed) {
+            String kind = method.getVisibility() == MethodDefinition.Visibility.PRIVATE ? "privado" : "protegido";
+            throw new NeoException("Método " + kind + " '" + owner.getName() + "." + method.getName()
+                    + "' não pode ser chamado deste contexto");
+        }
+    }
+
     private void processField(NeoObjectPascalParser.FieldDeclarationContext ctx, ClassDefinition classDef) {
         String name = ctx.identifier().getText();
         Type type = InterpreterState.resolveType(ctx.type());
-        classDef.addField(name, new FieldDefinition(name, type, FieldDefinition.Visibility.PRIVATE));
+        classDef.addField(name, new FieldDefinition(name, type, FieldDefinition.Visibility.PUBLIC));
     }
 
     private void processMethod(NeoObjectPascalParser.MethodDeclarationContext ctx, ClassDefinition classDef) {
@@ -227,7 +256,8 @@ class OOHandler {
         MethodDefinition.Visibility vis = methodVisibility(ctx);
         boolean isVirtual = ctx.VIRTUAL() != null;
         boolean isOverride = ctx.OVERRIDE() != null;
-        classDef.addMethod(name, new MethodDefinition(name, params, returnType, ctx.block(), vis, isVirtual, isOverride, false));
+        classDef.addMethod(name, new MethodDefinition(name, params,
+                InterpreterState.parameterTypes(ctx.parameterList()), returnType, ctx.block(), vis, isVirtual, isOverride, false));
     }
 
     private void processProcedure(NeoObjectPascalParser.ProcedureDeclarationContext ctx, ClassDefinition classDef) {
@@ -236,13 +266,15 @@ class OOHandler {
         MethodDefinition.Visibility vis = procedureVisibility(ctx);
         boolean isVirtual = ctx.VIRTUAL() != null;
         boolean isOverride = ctx.OVERRIDE() != null;
-        classDef.addMethod(name, new MethodDefinition(name, params, null, ctx.block(), vis, isVirtual, isOverride, true));
+        classDef.addMethod(name, new MethodDefinition(name, params,
+                InterpreterState.parameterTypes(ctx.parameterList()), null, ctx.block(), vis, isVirtual, isOverride, true));
     }
 
     private void processConstructor(NeoObjectPascalParser.ConstructorDeclarationContext ctx, ClassDefinition classDef) {
         String name = ctx.identifier().getText();
         List<String> params = extractParams(ctx.parameterList());
-        classDef.setConstructor(new MethodDefinition(name, params, null, ctx.block(),
+        classDef.setConstructor(new MethodDefinition(name, params,
+                InterpreterState.parameterTypes(ctx.parameterList()), null, ctx.block(),
                 MethodDefinition.Visibility.PUBLIC, false, false, true));
     }
 

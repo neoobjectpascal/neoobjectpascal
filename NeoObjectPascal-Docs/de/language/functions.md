@@ -55,26 +55,81 @@ bom dia
 Die Angabe des Typs der Parameter macht die Absicht klar und hilft dem Interpreter, die Werte zu validieren. Bevorzugen Sie typisierte Parameter, wann immer möglich.
 :::
 
-## Funktionen aufrufen
-
-Rufen Sie eine Funktion über ihren Namen auf und übergeben Sie die Argumente in Klammern. Wenn die Funktion **keine Argumente** hat, sind die Klammern optional:
+Der deklarierte Typ wird beim Aufruf angewendet: Jedes Argument wird in den Typ des Parameters umgewandelt, genau wie bei einer Zuweisung. Eine Funktion mit `n: Real` erhält beim Aufruf mit `3` also den Wert `3.0`. Untypisierte Parameter behalten den Wert so, wie er übergeben wurde:
 
 ```npas
-function agora(): String
+function metade(n: Real): Real
 begin
-    return "sempre agora";
+    WriteLn("recebido: ", n);
+    return n / 2;
+end;
+
+function eco(valor): String
+begin
+    return "sem tipo: " + valor;
 end;
 
 begin
-    WriteLn(agora());   // com parênteses
-    WriteLn(agora);     // sem parênteses — equivalente
+    WriteLn(metade(3));
+    WriteLn(eco(3));
 end.
 ```
 
 <Output>
-sempre agora
+recebido: 3.0
+1.5
+sem tipo: 3
+</Output>
+
+Ein String, der keine Zahl ist, wird nicht zu `0`: Wer `'abc'` an einen Parameter vom Typ `Integer` oder `Real` übergibt oder einer Variablen dieser Typen zuweist, erhält den Fehler `Cannot convert 'abc' to Integer`, den `try/catch` abfangen kann. Leerzeichen am Anfang und Ende werden ignoriert, `' 42 '` kommt also als `42` an.
+
+## Funktionen aufrufen
+
+Rufen Sie eine Funktion über ihren Namen auf und übergeben Sie die Argumente in Klammern. Wenn die Funktion **keine Argumente** hat und der Aufruf als eigenständige Anweisung steht, sind die Klammern optional. Innerhalb eines Ausdrucks brauchen Sie die Klammern: Dort steht der bloße Name für eine Referenz auf die Funktion (siehe [Funktionsreferenzen](#funktionsreferenzen)).
+
+```npas
+function agora(): String
+begin
+    WriteLn("chamada");
+    return "sempre agora";
+end;
+
+begin
+    agora();            // com parênteses
+    agora;              // sem parênteses, como instrução isolada
+    WriteLn(agora());   // dentro de uma expressão, use parênteses
+end.
+```
+
+<Output>
+chamada
+chamada
+chamada
 sempre agora
 </Output>
+
+### Aufruf einer nicht existierenden Funktion
+
+Wenn der aufgerufene Name zu keiner Funktion gehört, löst der Interpreter den Laufzeitfehler `Função 'nome' não encontrada` aus. Achten Sie auf die Groß- und Kleinschreibung: `writeln` ist **nicht** dasselbe wie `WriteLn`. Der Fehler lässt sich wie jeder andere mit `try/catch` abfangen:
+
+```npas
+begin
+    try
+    begin
+        writeln("Olá");
+    end
+    catch (e)
+    begin
+        WriteLn("Capturado: ", e);
+    end;
+end.
+```
+
+<Output>
+Capturado: Função 'writeln' não encontrada
+</Output>
+
+Ohne `try/catch` bricht das Programm mit `Erro: Função 'writeln' não encontrada` und dem Exit-Code 1 ab (siehe [Fehlerbehandlung](./error-handling)).
 
 ## Rekursion
 
@@ -102,6 +157,78 @@ end.
 ::: warning Haben Sie immer einen Basisfall
 Jede rekursive Funktion benötigt eine Abbruchbedingung (hier `n <= 1`). Ohne sie endet die Rekursion nie.
 :::
+
+## Gültigkeitsbereich von Variablen
+
+NeoObjectPascal verwendet einen **lexikalischen Gültigkeitsbereich**. Eine Funktion sieht die globalen Variablen, ihre Parameter und ihre eigenen lokalen Variablen, aber **nie** die lokalen Variablen der Funktion, die sie aufgerufen hat. Eine Funktion, die innerhalb einer anderen deklariert ist, sieht zusätzlich die lokalen Variablen und Parameter des Aufrufs, in dem sie deklariert wurde:
+
+```npas
+var nivel: String;
+
+function mostrarNivel(): String
+begin
+    return "nível visto: " + nivel;
+end;
+
+function chamador(): String
+begin
+    var nivel: String;
+    nivel := "local do chamador";
+    return mostrarNivel();
+end;
+
+function externa(base: Integer): Integer
+begin
+    var bonus: Integer;
+    bonus := 5;
+    function interna(x: Integer): Integer
+    begin
+        return x + base + bonus;
+    end;
+    return interna(10);
+end;
+
+begin
+    nivel := "global";
+    WriteLn(chamador());
+    WriteLn(externa(100));
+end.
+```
+
+<Output>
+nível visto: global
+115
+</Output>
+
+`mostrarNivel` liest die globale Variable `nivel`, auch wenn `chamador` eine lokale Variable mit demselben Namen hat. `interna` dagegen sieht `base` und `bonus`, weil sie innerhalb von `externa` deklariert ist. Methoden sehen die globalen Variablen, ihre Parameter und `self`.
+
+## Funktionsreferenzen
+
+Eine Variable kann eine Funktion speichern, wenn Sie ihr den Namen der Funktion ohne Klammern zuweisen. Danach rufen Sie die Variable direkt auf. Der Pipe-Operator `|>` funktioniert ebenfalls mit Funktionsreferenzen: `valor |> f` ruft `f(valor)` auf.
+
+```npas
+function triplo(n: Integer): Integer
+begin
+    return n * 3;
+end;
+
+var f: Object;
+var r: Integer;
+
+begin
+    f := triplo;
+    r := f(4);
+    WriteLn(r);
+    WriteLn(5 |> f);
+end.
+```
+
+<Output>
+12
+15
+</Output>
+
+Mehr zu Funktionen als Werten finden Sie unter [Funktionale Programmierung](../features/functional).
 
 ## Und die Prozeduren?
 

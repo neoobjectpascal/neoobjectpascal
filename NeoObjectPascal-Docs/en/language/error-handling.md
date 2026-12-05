@@ -34,9 +34,7 @@ function dividir(a: Integer, b: Integer): Real
 begin
     if b = 0 then
         raise "Divisão por zero não permitida";
-    return java:(a, b) {
-        return ((Integer)param0).doubleValue() / ((Integer)param1).doubleValue();
-    };
+    return a / b;
 end;
 
 var x: Real;
@@ -70,7 +68,7 @@ end.
 Capturado: Divisão por zero não permitida
 </Output>
 
-Notice that the second call throws the error inside `dividir`, so the `"Nunca chegará aqui"` line never runs — control jumps straight to the `catch`.
+Notice that the second call throws the error inside `dividir`, so the `"Nunca chegará aqui"` line never runs: control jumps straight to the `catch`.
 
 ## The `catch` variable
 
@@ -93,13 +91,57 @@ begin
 end.
 ```
 
+<Output>
+Falhou ao acessar: Array index out of bounds: 10 (size: 3)
+</Output>
+
 ::: info Built-in errors are catchable
-Failures such as **division by zero** and **array index out of range** raise errors that you can catch with `try/catch` like any other.
+Failures such as **division by zero**, **array index out of range**, a call to a **function that does not exist** (`Função 'x' não encontrada`) and an assignment to an **undeclared variable** (`Variável 'x' não declarada`) raise errors that you can catch with `try/catch` like any other.
 :::
+
+## Uncaught errors
+
+If a runtime error is not caught by any `try/catch`, the program stops at that point. The interpreter prints `Erro: ` followed by the message and exits with code 1:
+
+```npas
+begin
+    WriteLn("Antes");
+    WriteLn(10 div 0);
+    WriteLn("Depois");
+end.
+```
+
+<Output>
+Antes
+Erro: Division by zero
+</Output>
+
+## Syntax errors
+
+Syntax errors are detected **before** the program runs. The interpreter lists every error as `file:line:column: message`, then prints the total (`1 erro de sintaxe.` or `N erros de sintaxe.`) and exits with code 1. No statement is executed, not even the ones before the error:
+
+```npas
+var total: Integer;
+
+begin
+    WriteLn("Início");
+    total := 10 +;
+    WriteLn("Total: ", total)
+    WriteLn("Fim");
+end.
+```
+
+<Output>
+sintaxe.npas:5:18: mismatched input ';' expecting {'java', 'not', 'self', 'new', '(', '[', '#{', '-', REAL_NUM, INTEGER, STRING, IDENTIFIER}
+sintaxe.npas:7:5: missing ';' at 'WriteLn'
+2 erros de sintaxe.
+</Output>
+
+Modules loaded with `uses` are checked the same way: an error in a module also prevents the program from running. The `-q` (`--no-warnings`) flag hides only warnings; syntax errors are always shown.
 
 ## The `finally` block
 
-The `finally` always runs — both on the success path and when an error is caught. It is the ideal place for cleanup (closing resources, logging completion):
+The `finally` always runs, both on the success path and when an error is caught. It is the ideal place for cleanup (closing resources, logging completion):
 
 ```npas
 function validarIdade(idade: Integer): String

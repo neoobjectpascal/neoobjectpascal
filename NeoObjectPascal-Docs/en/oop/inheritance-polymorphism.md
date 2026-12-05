@@ -38,6 +38,48 @@ Here `Cachorro` inherits the `nome` field and the `descrever` method from `Anima
 NeoObjectPascal does **not** have the `inherited` keyword. To reuse the superclass's state, the subclass constructor assigns the inherited fields directly via `self` (like `self.nome := n;` above). There is no implicit call to the parent's constructor or method.
 :::
 
+### Inherited constructor
+
+A subclass that does not declare its own constructor inherits the constructor of the nearest ancestor. Below, `Gato` has no `Create`, so `new Gato("Mimi")` runs the constructor of `Animal`:
+
+```npas
+class Animal
+    var nome: String;
+
+    constructor Create(n: String)
+    begin
+        self.nome := n;
+    end;
+
+    public function descrever(): String
+    begin
+        return "Sou um animal chamado " + self.nome;
+    end;
+end;
+
+class Gato extends Animal
+    public function miar(): String
+    begin
+        return self.nome + " diz miau";
+    end;
+end;
+
+var g: Object;
+
+begin
+    g := new Gato("Mimi");
+    WriteLn(g.descrever());
+    WriteLn(g.miar());
+end.
+```
+
+<Output>
+Sou um animal chamado Mimi
+Mimi diz miau
+</Output>
+
+When the subclass declares its own constructor (as `Cachorro` does above), that one is used instead, and it must initialize the inherited fields itself.
+
 ## `virtual` and `override` methods
 
 For a subclass to **replace** the behavior of a method, the superclass declares it as `virtual` and the subclass redefines it with `override`, keeping the same signature:

@@ -4,7 +4,7 @@ Les opérateurs combinent des valeurs au sein d'expressions. NeoObjectPascal pro
 
 ## Arithmétiques
 
-Les quatre opérateurs arithmétiques sont `+`, `-`, `*` et `/` :
+Les opérateurs arithmétiques sont `+`, `-`, `*`, `/`, `div` et `mod` :
 
 ```npas
 begin
@@ -12,6 +12,10 @@ begin
     WriteLn(7 - 3);
     WriteLn(7 * 3);
     WriteLn(10 / 4);
+    WriteLn(10 / 2);
+    WriteLn(7 div 2);
+    WriteLn(-7 div 2);
+    WriteLn(7 mod 3);
 end.
 ```
 
@@ -20,12 +24,53 @@ end.
 4
 21
 2.5
+5.0
+3
+-3
+1
 </Output>
 
-L'opérateur `/` réalise la **division**. Lorsque les opérandes produisent un résultat fractionnaire, celui-ci est de type `Real`.
+- `/` est la **division réelle** et renvoie toujours un `Real`, même quand la division tombe juste : `10 / 2` vaut `5.0` et `7 / 2` vaut `3.5`.
+- `div` est la **division entière** : elle renvoie le quotient sous forme d'`Integer`, tronqué vers zéro (`7 div 2` vaut `3`, `-7 div 2` vaut `-3`).
+- `mod` renvoie le **reste** de la division entière (`7 mod 3` vaut `1`).
+
+`div` et `mod` n'acceptent que des opérandes `Integer` ; avec un `Real`, ils lèvent une erreur à l'exécution. Ce sont des mots réservés : vous ne pouvez pas appeler une variable ou une fonction `div` ou `mod`.
+
+::: tip Obtenir un entier à partir d'une division
+Quand vous avez besoin d'un `Integer`, utilisez `div` plutôt que `/`. Cas typique : tester si un nombre est pair avec `n mod 2 = 0`.
+:::
 
 ::: warning Division par zéro
-Diviser par zéro **lève une erreur** à l'exécution. Vous pouvez la capturer avec `try/catch` — voir [Gestion des erreurs](./error-handling).
+Diviser par zéro avec `/`, `div` ou `mod` **lève une erreur** à l'exécution (`Division by zero`). Vous pouvez la capturer avec `try/catch` (voir [Gestion des erreurs](./error-handling)) :
+
+```npas
+var erro: String;
+
+begin
+    try
+    begin
+        WriteLn(10 div 0);
+    end
+    catch (erro)
+    begin
+        WriteLn("Capturé : ", erro);
+    end;
+
+    try
+    begin
+        WriteLn(7.5 mod 2);
+    end
+    catch (erro)
+    begin
+        WriteLn("Capturé : ", erro);
+    end;
+end.
+```
+
+<Output>
+Capturé : Division by zero
+Capturé : O operador mod exige valores inteiros
+</Output>
 :::
 
 ## Concaténation de chaînes
@@ -164,7 +209,7 @@ De la priorité la plus élevée à la plus faible (les opérateurs de même niv
 | Niveau | Opérateurs                     |
 | ------ | ------------------------------ |
 | 1      | `a[i]` (index), appels         |
-| 2      | `*`, `/`                       |
+| 2      | `*`, `/`, `div`, `mod`         |
 | 3      | `+`, `-`                       |
 | 4      | `=`, `<>`, `<`, `>`, `<=`, `>=`|
 | 5      | `and`                          |

@@ -1,35 +1,36 @@
 # Visual UI Builder (.xnpas)
 
-The VS Code extension includes a **visual (WYSIWYG) editor** to build interfaces **without writing code** — for both the terminal (**TerminalInk**) and the web (**WebInk**). You assemble the screen by dragging components, tweak properties and events, and the editor automatically generates the matching `.npas` file.
+The VS Code extension includes a **visual editor** to build a UI (User Interface) **without writing code**, for the terminal (**TerminalInk**), the web (**WebInk**) and the desktop (**DesktopInk**). It is a WYSIWYG (What You See Is What You Get) editor: you assemble the screen by dragging components, tweak properties and events, and the editor automatically generates the matching `.npas` file.
 
 ## The `.xnpas` file
 
-The editor works with **`.xnpas`** files — a JSON that holds the screen design. When you save `test.xnpas`, the editor **(re)generates** the sibling `test.npas`. Sync runs **both ways**: on save, the newer file updates the other. The generated `.npas` carries a header that marks it as a file of the visual editor.
+The editor works with **`.xnpas`** files, a JSON (JavaScript Object Notation) document that holds the screen design. When you save `test.xnpas`, the editor **(re)generates** the sibling `test.npas`. Sync runs **both ways**: on save, the newer file updates the other. The generated `.npas` carries a header that marks it as a file of the visual editor.
 
 ## Creating a screen
 
 1. Open the command palette (`Cmd/Ctrl+Shift+P`) and run **"New UI Builder File (.xnpas)"**.
-2. Pick a template: *WebInk — blank*, *WebInk — Dashboard*, *TerminalInk — blank* or *TerminalInk — Form*.
+2. Pick a template: *WebInk - blank*, *WebInk - Dashboard*, *TerminalInk - blank*, *TerminalInk - Form* or *DesktopInk - blank* (a native window with a title and a text).
 3. The file opens directly in the visual editor.
 
 ## The editor layout
 
-- **Palette** (left) — the components for the chosen target, grouped. Drag one onto the canvas.
-- **Canvas** (center) — a faithful preview. Click to select a component; drag a placed component to **reorder** it (or move it into another container). Empty containers (a freshly added `Grid`, say) show a dashed area labelled *Drop a component here*, wide enough to take the drag.
-- **Inspector** (right) — **Properties**, **State** and **Events** tabs.
-- **Toolbar** — the **WebInk / TerminalInk** toggle, the screen/route picker, and **Run live** (generates and runs the `.npas`).
+- **Palette** (left): the components for the chosen target, grouped. Drag one onto the canvas.
+- **Canvas** (center): a faithful preview. Click to select a component; drag a placed component to **reorder** it (or move it into another container). Empty containers (a freshly added `Grid`, say) show a dashed area labelled *Drop a component here*, wide enough to take the drag.
+- **Inspector** (right): **Properties**, **State** and **Events** tabs.
+- **Toolbar**: the **WebInk / TerminalInk / DesktopInk** toggle, the screen/route picker, and **Run live** (generates and runs the `.npas`).
 
 ## State and events
 
 - **State** — declare global variables (name, type and initial value) shared across screens and events.
 - **Events** — for props like `onClick`, `onChange`, `onSubmit`, `onConfirm` and `onCancel`, use the **hybrid editor**: pick a **no-code action** (increment a variable, set a variable, navigate to a screen, use the typed value) **or** switch to **Code** and write NeoObjectPascal freely. The generated function is previewed right there.
 
-## Targets: WebInk or TerminalInk
+## Targets: WebInk, TerminalInk or DesktopInk
 
-An `.xnpas` is entirely **WebInk** or **TerminalInk**. The toolbar toggle switches the target (resetting the tree, since the component sets differ).
+An `.xnpas` is entirely **WebInk**, **TerminalInk** or **DesktopInk**. The toolbar toggle switches the target (resetting the tree, since the component sets differ).
 
-- **WebInk** — `Page`, `Container`, `Section`, `Grid`, `Row`, `Col`, `Card`, `Navbar`, `Sidebar`, `Tabs`, `Heading`, `Text`, `Badge`, `StatCard`, `Link`, `Button`, `TextInput`, `TextArea`, `Select`, `Checkbox`, `Form`, `Table`, `List`, `Chart`, `Alert`, `ProgressBar`, `Spinner`.
-- **TerminalInk** — `VBox`, `HBox`, `Box`, `Spacer`, `Text`, `Badge`, `TextInput`, `PasswordInput`, `EmailInput`, `ConfirmInput`, `Select`, `MultiSelect`, `Spinner`, `ProgressBar`, `StatusMessage`, `Alert`, `UnorderedList`, `OrderedList`.
+- **WebInk**: `Page`, `Container`, `Section`, `Grid`, `Row`, `Col`, `Card`, `Navbar`, `Sidebar`, `Tabs`, `Heading`, `Text`, `Badge`, `StatCard`, `Link`, `Button`, `TextInput`, `TextArea`, `Select`, `Checkbox`, `Form`, `Table`, `List`, `Chart`, `Alert`, `ProgressBar`, `Spinner`.
+- **TerminalInk**: `VBox`, `HBox`, `Box`, `Spacer`, `Text`, `Badge`, `TextInput`, `PasswordInput`, `EmailInput`, `ConfirmInput`, `Select`, `MultiSelect`, `Spinner`, `ProgressBar`, `StatusMessage`, `Alert`, `UnorderedList`, `OrderedList`.
+- **DesktopInk**: `Window`, `Container`, `Sidebar`, `Section`, `Grid`, `Row`, `Col`, `Card`, `Modal`, `Divider`, `Spacer`, `Heading`, `Text`, `Badge`, `StatCard`, `Alert`, `Button`, `TextInput`, `PasswordInput`, `TextArea`, `Select`, `Checkbox`, `Form`, `Table`, `List`, `ProgressBar`, `Spinner`. A DesktopInk design has a single window, so the button to add screens is disabled; the toolbar offers a theme selector (light, dark or system) instead. See [DesktopInk](../desktopink/introduction).
 
 ## Sync between the `.xnpas` and the `.npas`
 
@@ -68,7 +69,7 @@ Every component has a **Visible** control in the Inspector: *Always* (default) o
 
 ### Data from variables (fx)
 
-Data fields — `options` (Select/MultiSelect), `columns`/`rows` (Table), the chart (Chart), `value` (ProgressBar), `items` (List), and the value fields — carry an **fx** button. When enabled, the field stops taking a fixed value and instead binds to the name of a **variable or expression**. This lets you populate a component with data from an API, for instance, rather than hand-typed values.
+Data fields (`options` of Select/MultiSelect, `columns`/`rows` of Table, the chart of Chart, `value` of ProgressBar, `items` of List, and the value fields) carry an **fx** button. When enabled, the field stops taking a fixed value and instead binds to the name of a **variable or expression**. This lets you populate a component with data from an API (Application Programming Interface), for instance, rather than hand-typed values.
 
 ### Focus in TerminalInk
 

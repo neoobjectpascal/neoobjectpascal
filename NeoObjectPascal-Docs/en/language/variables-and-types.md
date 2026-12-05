@@ -34,13 +34,38 @@ var total: Integer;   // top-level declaration
 begin
     total := 100;
     var imposto: Integer;   // declaration inside the block
-    imposto := total / 10;
+    imposto := total div 10;
     WriteLn("Imposto: ", imposto);
 end.
 ```
 
 <Output>
 Imposto: 10
+</Output>
+
+`div` is integer division. The `/` operator always produces a `Real`; see [Operators](./operators).
+
+### Declare before assigning
+
+Assigning to a variable that was never declared is a runtime error: `Variável 'name' não declarada`. A typo in a variable name is therefore reported instead of passing unnoticed. Like any runtime error, it can be caught with `try/catch`:
+
+```npas
+var erro: String;
+
+begin
+    try
+    begin
+        contador := 10;
+    end
+    catch (erro)
+    begin
+        WriteLn("Capturado: ", erro);
+    end;
+end.
+```
+
+<Output>
+Capturado: Variável 'contador' não declarada
 </Output>
 
 ## The ten types

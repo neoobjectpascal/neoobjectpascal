@@ -9,7 +9,7 @@ begin
     WriteLn("=== Demonstração das Bibliotecas Internas ===");
     WriteLn();
     
-    { Testando biblioteca matemática }
+    // Testando biblioteca matemática
     WriteLn("--- Biblioteca Matemática (internal.math) ---");
     numero := 15;
     WriteLn("Número: ", numero);
@@ -28,7 +28,7 @@ begin
     WriteLn("Clamp(25, 10, 20): ", clamp(25, 10, 20));
     WriteLn();
     
-    { Testando biblioteca de strings }
+    // Testando biblioteca de strings
     WriteLn("--- Biblioteca de Strings (internal.string) ---");
     texto := "NeoObjectPascal";
     WriteLn("Texto: ", texto);
@@ -42,13 +42,13 @@ begin
     WriteLn("Juntar com hífen: ", join("-", "Neo", "Object"));
     WriteLn("Juntar 3 palavras: ", join3(" ", "Olá", "mundo", "programação"));
     WriteLn("Posição de 'Object': ", inStr(texto, "Object"));
-    WriteLn("Posição do caractere 'P': ", inStrChar(texto, "P"));
+    WriteLn("Posição do caractere 'P': ", inStr(texto, "P"));
     WriteLn("Contém 'Pascal'? ", contains(texto, "Pascal"));
     WriteLn("Começa com 'Neo'? ", startsWith(texto, "Neo"));
     WriteLn("Termina com 'Pascal'? ", endsWith(texto, "Pascal"));
     WriteLn();
     
-    { Testando biblioteca de data/hora }
+    // Testando biblioteca de data/hora
     WriteLn("--- Biblioteca de Data/Hora (internal.datetime) ---");
     WriteLn("Ano atual: ", getCurrentYear());
     WriteLn("Mês atual: ", getCurrentMonth());
@@ -75,7 +75,7 @@ begin
     WriteLn("Adicionar 5 anos a 2024-01-01: ", addYears(2024, 1, 1, 5));
     WriteLn();
     
-    { Demonstração de pipeline com funções internas }
+    // Demonstração de pipeline com funções internas
     WriteLn("--- Pipeline com Funções Internas ---");
     WriteLn("Pipeline: 7 |> square |> abs = ", 7 |> square |> abs);
     WriteLn("Pipeline: -10 |> abs |> square = ", (0 - 10) |> abs |> square);

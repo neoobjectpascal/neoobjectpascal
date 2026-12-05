@@ -89,7 +89,7 @@ TextInput(#{ placeholder: "Seu nome", value: nome, onChange: onNome })
 
 - **Ausführen:** `java -jar neoobjectpascal.jar app.npas` startet den Server und öffnet den Browser; beenden mit **Ctrl+C**. In VS Code verwenden Sie **Run**.
 - **Nativ bauen:** `--build` packt die App (mit den eingebetteten Assets) — die eigenständige ausführbare Datei startet den Server und öffnet den Browser, **offline**. Siehe [Native ausführbare Dateien erzeugen](../testing/building-executables).
-- **Debuggen:** WebInk bietet die **beste Debug-Erfahrung**. Der Server ist single-thread und der Browser ist nur ein Client — ohne das Swing-Fenster des Terminals. Setzen Sie einen Breakpoint in eine Bildschirmfunktion oder einen Callback: Er löst aus, wenn Sie im Browser interagieren, die Pause ist deterministisch, und **Step Into (F7)** springt ganz normal in Ihre Funktionen. Siehe [Debugger, VS Code und Cloud](../testing/debugging-tools).
+- **Debuggen:** WebInk bietet die **beste Debug-Erfahrung**. Der Server ist single-thread und der Browser ist nur ein Client, ohne das Swing-Fenster des Terminals. Setzen Sie einen Breakpoint in eine Bildschirmfunktion oder einen Callback: Er löst aus, wenn Sie im Browser interagieren, die Pause ist deterministisch, und **Step Into (F7)** springt ganz normal in Ihre Funktionen. Siehe [Debugger und VS-Code-Erweiterung](../testing/debugging-tools).
 
 ## Nächste Schritte
 

@@ -6,7 +6,7 @@
 
 // Props whose value is a handler reference (`@name`) rather than an expression.
 // Mirrors the event list used by the builder webview.
-const EVENT_PROPS = new Set(['onClick', 'onChange', 'onSubmit', 'onConfirm', 'onCancel', 'onClose']);
+const EVENT_PROPS = new Set(require('./media/events.js').EVENT_PROPS);
 
 // TerminalInk widgets that codegen emits with a positional argument.
 const TK_TEXT = new Set(['Text', 'Badge', 'StatusMessage', 'Alert']);

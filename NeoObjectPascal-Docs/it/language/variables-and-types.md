@@ -34,7 +34,7 @@ var total: Integer;   // declaração no topo
 begin
     total := 100;
     var imposto: Integer;   // declaração dentro do bloco
-    imposto := total / 10;
+    imposto := total div 10;
     WriteLn("Imposto: ", imposto);
 end.
 ```
@@ -42,6 +42,33 @@ end.
 <Output>
 Imposto: 10
 </Output>
+
+L'operatore `div` fa la divisione intera. Con `/` il risultato sarebbe un `Real` (vedi [Operatori](./operators)).
+
+## Variabili non dichiarate
+
+Assegnare un valore a una variabile mai dichiarata con `var` genera un errore in fase di esecuzione, `Variável 'nome' não declarada`. Come ogni errore di esecuzione, puoi catturarlo con `try/catch`:
+
+```npas
+var erro: String;
+
+begin
+    try
+    begin
+        totale := 10;
+    end
+    catch (erro)
+    begin
+        WriteLn("Capturado: ", erro);
+    end;
+end.
+```
+
+<Output>
+Capturado: Variável 'totale' não declarada
+</Output>
+
+Di solito l'errore indica un nome scritto male: controlla che coincida con quello della dichiarazione.
 
 ## I dieci tipi
 
@@ -54,8 +81,8 @@ NeoObjectPascal dispone di dieci tipi integrati:
 | `String`  | Testo                                                 | `"olá"`, `'mundo'`           |
 | `Boolean` | Valore logico                                         | `true`, `false`              |
 | `Array`   | Collezione ordinata di valori                         | `[1, 2, 3]`, `["a", "b"]`    |
-| `Object`  | Tipo generico (istanze, JSON/CSV, valori vari)        | `new Pessoa("Ana")`          |
-| `Date`    | Data di calendario (ISO `yyyy-MM-dd`)                | `today()`, `date(2026,12,25)`|
+| `Object`  | Tipo generico (istanze, `JSON.parse`/`CSV.parse`, valori vari) | `new Pessoa("Ana")`          |
+| `Date`    | Data di calendario (`yyyy-MM-dd`)                    | `today()`, `date(2026,12,25)`|
 | `Time`    | Ora del giorno (`HH:mm:ss`)                          | `currentTime()`, `time(10,30,0)`|
 | `DateTime`| Data e ora combinate                                  | `now()`                      |
 | `Currency`| Importo decimale esatto (nessun errore di virgola mobile)| `currency(199.90)`        |
