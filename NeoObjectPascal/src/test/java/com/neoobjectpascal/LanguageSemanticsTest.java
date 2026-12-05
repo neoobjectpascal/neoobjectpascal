@@ -261,4 +261,35 @@ class LanguageSemanticsTest {
     void divisionOutput() {
         assertEquals("3.5\n", stdout("begin WriteLn(7 / 2); end."));
     }
+
+    // ---- CSV rows are indexable lists ----
+
+    @Test
+    @DisplayName("CSV.parse stores rows as lists, so rows[i][j] works")
+    void csvRowsAreIndexable() {
+        String code = "var dados: Object; var r: String;\n"
+                + "begin CSV.parse(\"nome,idade\nCarina,30\") into dados;\n"
+                + "r := dados[1][0]; end.";
+        assertEquals("Carina", valueOf(code, "r"));
+        assertEquals("nome custa idade\nCarina custa 30\n",
+                stdout("var ls: Object; var l: Object;\n"
+                        + "begin CSV.parse(\"nome,idade\nCarina,30\") into ls;\n"
+                        + "for l in ls do WriteLn(l[0], \" custa \", l[1]); end."));
+    }
+
+    // ---- Numeric parameters reject non-numeric strings ----
+
+    @Test
+    @DisplayName("a non-numeric String bound to an Integer or Real raises a catchable error")
+    void nonNumericStringToNumberFails() {
+        String fn = "function dobro(n: Integer): Integer begin return n * 2; end;\n";
+        assertEquals(84, valueOf("var r: Integer;\n" + fn + "begin r := dobro(' 42 '); end.", "r"));
+        assertThrows(NeoException.class,
+                () -> run("var r: Integer;\n" + fn + "begin r := dobro('abc'); end."));
+        assertThrows(NeoException.class, () -> run("var x: Integer; begin x := 'abc'; end."));
+        assertThrows(NeoException.class, () -> run("var x: Real; begin x := 'abc'; end."));
+        assertEquals("Capturado: Cannot convert 'abc' to Integer\n",
+                stdout("var e: String;\n" + fn
+                        + "begin try begin dobro('abc'); end catch (e) begin WriteLn(\"Capturado: \", e); end; end."));
+    }
 }

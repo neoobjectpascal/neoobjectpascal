@@ -25,14 +25,16 @@ final class TypeCoercion {
         switch (type) {
             case INTEGER:
                 if (value instanceof String) {
-                    try { return Integer.parseInt((String) value); } catch (NumberFormatException e) { return 0; }
+                    try { return Integer.parseInt(((String) value).trim()); }
+                    catch (NumberFormatException e) { throw new NeoException("Cannot convert '" + value + "' to Integer"); }
                 }
                 if (value instanceof Double) return ((Double) value).intValue();
                 return value;
             case REAL:
                 if (value instanceof Integer) return ((Integer) value).doubleValue();
                 if (value instanceof String) {
-                    try { return Double.parseDouble((String) value); } catch (NumberFormatException e) { return 0.0; }
+                    try { return Double.parseDouble(((String) value).trim()); }
+                    catch (NumberFormatException e) { throw new NeoException("Cannot convert '" + value + "' to Real"); }
                 }
                 return value;
             case BOOLEAN:
