@@ -46,6 +46,7 @@ export const ptConfig: LocaleSpecificConfig<DefaultTheme.Config> = {
       internalLibraries: 'Bibliotecas internas',
       datesAndCurrency: 'Datas, horas e moeda',
       uiBuilder: 'Editor visual (.xnpas)',
+      diagrams: 'Diagramas (.draw)',
       terminalinkIntro: 'Introdução',
       terminalinkComponents: 'Componentes',
       terminalinkTheming: 'Temas',

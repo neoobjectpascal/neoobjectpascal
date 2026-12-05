@@ -2,7 +2,15 @@
 
 All notable changes to the "NeoObjectPascal" extension will be documented in this file.
 
-## [2.17.7] - Unreleased
+## [2.17.8] - Unreleased
+
+### Added
+- **Diagrams (`.draw`).** `.draw` files open in a hand-drawn style diagram editor built on the Excalidraw library (MIT): rectangles, diamonds, ellipses, arrows, lines, text, freehand, images, styles and layers. The file is Excalidraw JSON, so diagrams move to and from excalidraw.com, and it is a normal text document for VS Code: save, revert, auto save and Git work as usual, and changes made outside the editor show up in it. The editor works offline.
+- **New Diagram (.draw)** command, also in the Explorer context menu of a folder.
+- **Export Diagram as SVG / PNG**, from the editor menu, the command palette or the editor title bar.
+- Setting **`neoobjectpascal.draw.theme`** (`auto` follows the VS Code theme, or `light` / `dark`). The editor language follows `neoobjectpascal.uiBuilder.language`.
+
+## [2.17.7] - 2026-12-05
 
 This release bundles an interpreter with stricter, Pascal-like semantics. Some programs that used to run with hidden errors now stop with a clear message: read "Breaking changes" before updating.
 

@@ -39,6 +39,7 @@ export interface SidebarLabels {
   internalLibraries: string
   datesAndCurrency: string
   uiBuilder: string
+  diagrams: string
   // terminalink
   terminalinkIntro: string
   terminalinkComponents: string
@@ -105,7 +106,8 @@ export function buildSidebar(base: string, l: SidebarLabels): DefaultTheme.Sideb
         { text: l.modules, link: p('features/modules') },
         { text: l.internalLibraries, link: p('features/internal-libraries') },
         { text: l.datesAndCurrency, link: p('features/dates-and-currency') },
-        { text: l.uiBuilder, link: p('features/ui-builder') }
+        { text: l.uiBuilder, link: p('features/ui-builder') },
+        { text: l.diagrams, link: p('features/diagrams') }
       ]
     },
     {

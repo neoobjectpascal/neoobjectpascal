@@ -175,6 +175,8 @@
     'Navbar, StatCards, gráfico e contador': { en: 'Navbar, StatCards, chart and counter', de: 'Navbar, StatCards, Diagramm und Zähler', fr: 'Navbar, StatCards, graphique et compteur', it: 'Navbar, StatCards, grafico e contatore' },
     'TerminalInk — em branco': { en: 'TerminalInk — blank', de: 'TerminalInk — leer', fr: 'TerminalInk — vierge', it: 'TerminalInk — vuoto' },
     'Tela de terminal vazia': { en: 'Empty terminal screen', de: 'Leerer Terminal-Bildschirm', fr: 'Écran de terminal vide', it: 'Schermata di terminale vuota' },
+    'Nome do diagrama (.draw)': { en: 'Diagram name (.draw)', de: 'Name des Diagramms (.draw)', fr: 'Nom du diagramme (.draw)', it: 'Nome del diagramma (.draw)' },
+    'Já existe um arquivo com esse nome: ': { en: 'A file with this name already exists: ', de: 'Eine Datei mit diesem Namen existiert bereits: ', fr: 'Un fichier portant ce nom existe déjà : ', it: 'Esiste già un file con questo nome: ' },
     'DesktopInk — em branco': { en: 'DesktopInk — blank', de: 'DesktopInk — leer', fr: 'DesktopInk — vierge', it: 'DesktopInk — vuoto' },
     'Janela nativa com título e texto': { en: 'Native window with a title and text', de: 'Natives Fenster mit Titel und Text', fr: 'Fenêtre native avec titre et texte', it: 'Finestra nativa con titolo e testo' },
     'TerminalInk — Formulário': { en: 'TerminalInk — Form', de: 'TerminalInk — Formular', fr: 'TerminalInk — Formulaire', it: 'TerminalInk — Modulo' },

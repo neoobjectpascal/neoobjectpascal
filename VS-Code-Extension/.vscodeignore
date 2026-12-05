@@ -30,3 +30,9 @@ vscode-symbols-icons/**
 !vscode-symbols-icons/files/code-*.svg
 !vscode-symbols-icons/folders/folder.svg
 !vscode-symbols-icons/folders/folder-*.svg
+
+# .draw editor: sources and build script (only the media/draw/ bundle ships)
+src/**
+scripts/**
+test/**
+node_modules/**

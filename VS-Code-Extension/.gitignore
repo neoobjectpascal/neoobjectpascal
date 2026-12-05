@@ -2,3 +2,4 @@ node_modules/
 *.vsix.tmp
 *.vsix
 .DS_Store
+media/draw/

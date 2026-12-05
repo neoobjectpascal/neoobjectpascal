@@ -40,6 +40,13 @@ Complete IDE support for NeoObjectPascal: syntax highlighting, interactive debug
 - **WebInk**: local web interfaces served to the browser (`uses webink;`)
 - **DesktopInk**: native desktop windows (`uses desktopink;`)
 
+### ✏️ Diagrams (`.draw`)
+- `.draw` files open in a hand-drawn style diagram editor (powered by the Excalidraw library): shapes, arrows, text, freehand, images
+- **New Diagram (.draw)** from the command palette or the Explorer context menu of a folder
+- **Export Diagram as SVG / PNG**
+- The file is Excalidraw JSON: diagrams move to and from excalidraw.com, and Git, save and auto save work as for any text file
+- Works offline; theme follows VS Code (setting `neoobjectpascal.draw.theme`)
+
 ### 📦 Native Build
 - **Build Native Executable** packages a program as an app for the current OS (`.app`, `.exe` folder or Linux `bin/`), with an optional PNG icon
 
@@ -113,6 +120,10 @@ Open VS Code settings (`Ctrl+,` or `Cmd+,`) and search for **"NeoObjectPascal"**
 #### `neoobjectpascal.uiBuilder.language`
 - **Default**: `"auto"` (follows the VS Code display language)
 - **Description**: Language of the UI Builder: `pt`, `en`, `de`, `fr` or `it`
+
+#### `neoobjectpascal.draw.theme`
+- **Default**: `"auto"` (follows the VS Code color theme)
+- **Description**: Theme of the `.draw` diagram editor: `auto`, `light` or `dark`
 
 #### `neoobjectpascal.uiBuilder.sync`
 - **Default**: `"bidirectional"`
@@ -303,6 +314,10 @@ end;
 
 - **Visual Studio Code** 1.60.0 or higher
 - **Java** 11 or higher
+
+## 📄 Third-party software
+
+The `.draw` diagram editor bundles [Excalidraw](https://github.com/excalidraw/excalidraw) and React, both under the MIT license. Their notices ship in `media/draw/THIRD_PARTY_LICENSES.txt`.
 
 ## 📜 Release Notes
 

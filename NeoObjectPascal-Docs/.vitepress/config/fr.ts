@@ -46,6 +46,7 @@ export const frConfig: LocaleSpecificConfig<DefaultTheme.Config> = {
       internalLibraries: 'Bibliothèques internes',
       datesAndCurrency: 'Dates, heures et monnaie',
       uiBuilder: 'Éditeur visuel (.xnpas)',
+      diagrams: 'Diagrammes (.draw)',
       terminalinkIntro: 'Introduction',
       terminalinkComponents: 'Composants',
       terminalinkTheming: 'Thèmes',

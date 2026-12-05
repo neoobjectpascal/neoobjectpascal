@@ -46,6 +46,7 @@ export const enConfig: LocaleSpecificConfig<DefaultTheme.Config> = {
       internalLibraries: 'Internal libraries',
       datesAndCurrency: 'Dates, times & currency',
       uiBuilder: 'Visual UI Builder (.xnpas)',
+      diagrams: 'Diagrams (.draw)',
       terminalinkIntro: 'Introduction',
       terminalinkComponents: 'Components',
       terminalinkTheming: 'Theming',
