@@ -1,0 +1,4 @@
+/* Layout of the .draw editor webview: the canvas fills the whole editor. */
+html, body, #root { height: 100%; width: 100%; margin: 0; padding: 0; overflow: hidden; }
+.draw-error { padding: 24px; font-family: var(--vscode-font-family, sans-serif); color: var(--vscode-foreground, #333); }
+.draw-error pre { white-space: pre-wrap; color: var(--vscode-errorForeground, #c00); }

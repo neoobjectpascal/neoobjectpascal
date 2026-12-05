@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<!-- Manual test page for the .draw editor webview, outside VS Code.
+     Build (npm run build:draw), serve VS-Code-Extension/ over HTTP and open
+     /test/draw-harness.html. A fake VS Code host records the webview's messages in
+     window.sent and answers "ready" with an empty diagram. -->
+<html lang="pt"><head><meta charset="UTF-8">
+<!-- Same policy as drawEditor.getHtml, with 'self' in place of the webview source. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; font-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'nonce-harness' 'self' 'wasm-unsafe-eval'; worker-src 'self' blob: data:; connect-src 'self' data: blob:">
+<link rel="stylesheet" href="../media/draw/main.css"><title>draw harness</title></head>
+<body><div id="root"></div>
+<script nonce="harness">
+  window.sent = [];
+  // ?sample=1 opens a diagram that already has an element, as a file written elsewhere would.
+  const sample = [{ id: 's1', type: 'rectangle', x: 80, y: 80, width: 160, height: 90, strokeColor: '#1971c2', backgroundColor: 'transparent', fillStyle: 'solid', strokeWidth: 2, roughness: 1, opacity: 100 }];
+  const scene = { type: 'excalidraw', version: 2, elements: location.search.includes('sample=1') ? sample : [], appState: { viewBackgroundColor: '#ffffff' }, files: {} };
+  window.acquireVsCodeApi = () => ({ postMessage: (m) => {
+    window.sent.push(m);
+    if (m.type === 'ready') setTimeout(() => window.postMessage({ type: 'init', scene, theme: 'light', lang: { ui: 'pt', code: 'pt-BR' } }, '*'), 0);
+  } });
+  // Must be an absolute URL: Excalidraw resolves font files against it with new URL().
+  window.EXCALIDRAW_ASSET_PATH = new URL('../media/draw/', location.href).href;
+</script>
+<script type="module" nonce="harness" src="../media/draw/main.js"></script>
+</body></html>

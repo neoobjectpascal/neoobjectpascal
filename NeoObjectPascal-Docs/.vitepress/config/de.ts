@@ -46,6 +46,7 @@ export const deConfig: LocaleSpecificConfig<DefaultTheme.Config> = {
       internalLibraries: 'Interne Bibliotheken',
       datesAndCurrency: 'Datum, Zeit & Währung',
       uiBuilder: 'Visueller UI-Builder (.xnpas)',
+      diagrams: 'Diagramme (.draw)',
       terminalinkIntro: 'Einführung',
       terminalinkComponents: 'Komponenten',
       terminalinkTheming: 'Themes',

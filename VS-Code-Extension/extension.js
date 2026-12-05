@@ -4,6 +4,8 @@ const fs = require('fs');
 const { spawn } = require('child_process');
 const { UiBuilderProvider, writeSibling, t: uiT } = require('./uiBuilder');
 const { writeXnpas, syncMode } = require('./sync');
+const { DrawEditorProvider } = require('./drawEditor');
+const drawDocument = require('./drawDocument');
 
 /**
  * @param {vscode.ExtensionContext} context
@@ -461,6 +463,16 @@ function activate(context) {
         vscode.commands.registerCommand('neoobjectpascal.newUi', () => createNewUiFile())
     );
 
+    // ── Diagrams (.draw) ───────────────────────────────────────────────────────
+    // Excalidraw-style diagrams in a custom editor; the .draw file is Excalidraw JSON.
+    const draw = DrawEditorProvider.register(context);
+    context.subscriptions.push(draw.registration);
+    context.subscriptions.push(
+        vscode.commands.registerCommand('neoobjectpascal.newDiagram', (uri) => createNewDiagram(uri)),
+        vscode.commands.registerCommand('neoobjectpascal.draw.exportSvg', () => draw.provider.exportActive('svg')),
+        vscode.commands.registerCommand('neoobjectpascal.draw.exportPng', () => draw.provider.exportActive('png'))
+    );
+
     // Tell the user, once per file, that this .npas is one half of a synced pair.
     const warnedGenerated = new Set();
     context.subscriptions.push(
@@ -555,6 +567,35 @@ function buildTemplate(kind) {
 }
 
 // Create a new .xnpas UI Builder file (from a template) and open it in the visual editor.
+// Create an empty .draw diagram (in the folder clicked in the Explorer, else next to the
+// active file, else in the first workspace folder) and open it in the diagram editor.
+async function createNewDiagram(uri) {
+    let dir;
+    const active = vscode.window.activeTextEditor;
+    const folders = vscode.workspace.workspaceFolders;
+    if (uri && uri.scheme === 'file') {
+        const stat = await vscode.workspace.fs.stat(uri);
+        dir = stat.type === vscode.FileType.Directory ? uri.fsPath : path.dirname(uri.fsPath);
+    } else if (active && active.document.uri.scheme === 'file') dir = path.dirname(active.document.uri.fsPath);
+    else if (folders && folders.length) dir = folders[0].uri.fsPath;
+    else { vscode.window.showErrorMessage(uiT('Abra uma pasta no VS Code para criar o arquivo.')); return; }
+
+    const name = await vscode.window.showInputBox({
+        prompt: uiT('Nome do diagrama (.draw)'),
+        value: 'diagrama',
+        validateInput: (v) => (/^[A-Za-z_][\w-]*$/.test(v || '') ? null : uiT('Use letras, números, _ ou - (começando por letra).')),
+    });
+    if (!name) return;
+
+    const target = vscode.Uri.file(path.join(dir, name + '.draw'));
+    if (fs.existsSync(target.fsPath)) {
+        vscode.window.showErrorMessage(uiT('Já existe um arquivo com esse nome: ') + name + '.draw');
+        return;
+    }
+    await vscode.workspace.fs.writeFile(target, Buffer.from(drawDocument.serialize(drawDocument.emptyScene()), 'utf8'));
+    await vscode.commands.executeCommand('vscode.openWith', target, 'neoobjectpascal.drawEditor');
+}
+
 async function createNewUiFile() {
     const pick = await vscode.window.showQuickPick([
         { label: uiT('WebInk — em branco'), description: uiT('Página web vazia'), kind: 'webink-blank' },

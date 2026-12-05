@@ -29,7 +29,9 @@
     "onCommand:neoobjectpascal.build",
     "onCommand:neoobjectpascal.newUi",
     "onCustomEditor:neoobjectpascal.uiBuilder",
-    "onDebug"
+    "onDebug",
+    "onCustomEditor:neoobjectpascal.drawEditor",
+    "onCommand:neoobjectpascal.newDiagram"
   ],
   "main": "./extension.js",
   "contributes": {
@@ -66,6 +68,16 @@
         "selector": [
           {
             "filenamePattern": "*.xnpas"
+          }
+        ],
+        "priority": "default"
+      },
+      {
+        "viewType": "neoobjectpascal.drawEditor",
+        "displayName": "NeoObjectPascal Diagram",
+        "selector": [
+          {
+            "filenamePattern": "*.draw"
           }
         ],
         "priority": "default"
@@ -135,6 +147,16 @@
           ],
           "default": "bidirectional",
           "description": "How a .xnpas design and its sibling .npas source are kept in step."
+        },
+        "neoobjectpascal.draw.theme": {
+          "type": "string",
+          "enum": [
+            "auto",
+            "light",
+            "dark"
+          ],
+          "default": "auto",
+          "description": "Theme of the .draw diagram editor. \"auto\" follows the VS Code color theme."
         }
       }
     },
@@ -169,6 +191,23 @@
         "title": "New UI Builder File (.xnpas)",
         "category": "NeoObjectPascal",
         "icon": "$(add)"
+      },
+      {
+        "command": "neoobjectpascal.newDiagram",
+        "title": "New Diagram (.draw)",
+        "category": "NeoObjectPascal",
+        "icon": "$(symbol-misc)"
+      },
+      {
+        "command": "neoobjectpascal.draw.exportSvg",
+        "title": "Export Diagram as SVG",
+        "category": "NeoObjectPascal",
+        "icon": "$(export)"
+      },
+      {
+        "command": "neoobjectpascal.draw.exportPng",
+        "title": "Export Diagram as PNG",
+        "category": "NeoObjectPascal"
       }
     ],
     "menus": {
@@ -197,6 +236,11 @@
           "when": "(resourceExtname == .npas && !(resourceFilename =~ /\\.test\\.npas$/)) || (explorerResourceIsFolder && neoobjectpascal:hasNpas)",
           "command": "neoobjectpascal.build",
           "group": "neoobjectpascal@5"
+        },
+        {
+          "when": "explorerResourceIsFolder",
+          "command": "neoobjectpascal.newDiagram",
+          "group": "neoobjectpascal@6"
         }
       ],
       "editor/context": [
@@ -236,6 +280,23 @@
           "when": "resourceExtname == .npas || resourceExtname == .xnpas",
           "command": "neoobjectpascal.debug",
           "group": "navigation@2"
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "neoobjectpascal.draw.exportSvg",
+          "when": "activeCustomEditorId == 'neoobjectpascal.drawEditor'"
+        },
+        {
+          "command": "neoobjectpascal.draw.exportPng",
+          "when": "activeCustomEditorId == 'neoobjectpascal.drawEditor'"
+        }
+      ],
+      "editor/title": [
+        {
+          "command": "neoobjectpascal.draw.exportSvg",
+          "when": "activeCustomEditorId == 'neoobjectpascal.drawEditor'",
+          "group": "navigation@1"
         }
       ]
     },
@@ -302,11 +363,18 @@
   "scripts": {
     "prepare": "js-yaml syntaxes/neoobjectpascal.tmLanguage.yaml > syntaxes/neoobjectpascal.tmLanguage.json",
     "clean": "rm -f syntaxes/neoobjectpascal.tmLanguage.json",
-    "test": "node test/run-tests.js && node test/sync-tests.js",
-    "package": "vsce package"
+    "test": "node test/run-tests.js && node test/sync-tests.js && node test/draw-tests.js",
+    "package": "vsce package",
+    "build:draw": "node scripts/build-draw.js",
+    "pretest": "npm run build:draw",
+    "vscode:prepublish": "npm run build:draw"
   },
   "devDependencies": {
+    "@excalidraw/excalidraw": "^0.18.1",
+    "esbuild": "^0.28.2",
     "js-yaml": "^3.13.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
     "vsce": "^2.7.0"
   }
 }
