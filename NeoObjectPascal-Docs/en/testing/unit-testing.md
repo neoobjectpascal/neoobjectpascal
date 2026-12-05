@@ -46,7 +46,7 @@ Organizing each test into three blocks — **GIVEN** (setup), **WHEN** (action),
 
 ## Matchers (`expect`)
 
-An assertion always begins with `expect(actualValue)` followed by a matcher that describes the expectation. If the expectation fails, the test is marked as `[FAIL]` with a message; otherwise, `[PASS]`.
+An assertion always begins with `expect(actualValue)` followed by a matcher that describes the expectation. If the expectation fails, the test shows up in the report with `✗` and a message; otherwise, with `✓`.
 
 ### `.toBe(expected)`
 
@@ -121,10 +121,11 @@ projeto/
 ├── src/
 │   ├── calculadora.npas
 │   └── conta.npas
-└── tests/
-    ├── calculadora.test.npas
-    └── conta.test.npas
+├── calculadora.test.npas
+└── conta.test.npas
 ```
+
+Each test file loads the code it tests with `uses`, for example `uses src.calculadora;`. `uses` looks for the module starting from the test file's own folder, so the tests sit at the project root, one level above `src/`.
 
 ## Running the tests
 
@@ -137,48 +138,102 @@ java -jar neoobjectpascal.jar -t calculadora.test.npas
 ```
 
 <Output>
-========== TEST RESULTS ==========
-[PASS] Calculadora deve somar dois números corretamente
-[PASS] Calculadora deve subtrair dois números corretamente
-[PASS] Calculadora deve multiplicar dois números corretamente
-==================================
-Total: 3 | Passed: 3 | Failed: 0
+╔══════════════════════════════════════════════════════════╗
+║            NEOOBJECTPASCAL TEST RESULTS                  ║
+╚══════════════════════════════════════════════════════════╝
+
+  ✓ Calculadora deve somar dois números corretamente
+
+  ✓ Calculadora deve subtrair dois números corretamente
+
+  ✓ Calculadora deve multiplicar dois números corretamente
+
+─────────────────────────────────────────────────────────
+
+  Total: 3 tests  │  ✓ Passed: 3  │  ✗ Failed: 0
+
+  🎉 ALL TESTS PASSED!
+
+═══════════════════════════════════════════════════════════
 </Output>
 
 When a test fails, the report shows the description and the difference found:
 
 <Output>
-========== TEST RESULTS ==========
-[PASS] Calculadora deve somar dois números corretamente
-[FAIL] Calculadora deve multiplicar dois números corretamente: esperado 42 mas obteve 40
-==================================
-Total: 3 | Passed: 2 | Failed: 1
+╔══════════════════════════════════════════════════════════╗
+║            NEOOBJECTPASCAL TEST RESULTS                  ║
+╚══════════════════════════════════════════════════════════╝
+
+  ✓ Calculadora deve somar dois números corretamente
+
+  ✓ Calculadora deve subtrair dois números corretamente
+
+  ✗ Calculadora deve multiplicar dois números corretamente
+    Expected 42 but got 40
+
+─────────────────────────────────────────────────────────
+
+  Total: 3 tests  │  ✓ Passed: 2  │  ✗ Failed: 1
+
+  ❌ SOME TESTS FAILED
+
+═══════════════════════════════════════════════════════════
 </Output>
 
 ### All tests with `--test-all`
 
-To run an entire suite recursively by pointing to a directory, use `--test-all` (or `-ta`). It finds every `.test.npas` file below the directory and also presents a **coverage** summary. Coverage is measured by the **public class methods exercised by the tests** — each public method of a class counts, and the report lists the covered and uncovered methods per class. It is not a ratio of test files to source files:
+To run an entire suite recursively by pointing to a directory, use `--test-all` (or `-ta`). It finds every `.test.npas` file below the directory and also presents a **coverage** summary. Coverage is measured by the **public class methods exercised by the tests**: each public method of a class counts, and the report lists the covered and uncovered methods per class. It is not a ratio of test files to source files.
+
+Run the command at the project root, because coverage only considers the `.npas` files below the given directory:
 
 ```bash
-java -jar neoobjectpascal.jar --test-all ./tests
+java -jar neoobjectpascal.jar --test-all .
 ```
 
 <Output>
-========== TEST RESULTS ==========
-[PASS] Calculadora deve somar dois números corretamente
-[PASS] ContaBancaria deve inicializar com saldo correto
-[PASS] ContaBancaria deve depositar valor corretamente
-[PASS] Email válido deve passar na validação
-==================================
-Total: 4 | Passed: 4 | Failed: 0
+╔══════════════════════════════════════════════════════════╗
+║        NEOOBJECTPASCAL RECURSIVE TEST EXECUTION          ║
+╚══════════════════════════════════════════════════════════╝
 
+Base directory: .
+Test files found: 2
+Source files found: 2
+
+─────────────────────────────────────────────────────────
+Testing: /home/ana/projeto/./conta.test.npas
+─────────────────────────────────────────────────────────
+  ✓ ContaBancaria deve inicializar com saldo correto
+  ✓ ContaBancaria deve depositar valor corretamente
+  ✓ Email válido deve passar na validação
+
+─────────────────────────────────────────────────────────
+Testing: /home/ana/projeto/./calculadora.test.npas
+─────────────────────────────────────────────────────────
+  ✓ Calculadora deve somar dois números corretamente
+
+═══════════════════════════════════════════════════════════
+                    SUMMARY REPORT
+═══════════════════════════════════════════════════════════
+
+Test Files Executed: 2
+Total Tests: 4
+✓ Passed: 4
+✗ Failed: 0
+
+─────────────────────────────────────────────────────────
 Test Coverage (public class methods):
   Public methods: 3
   Covered: 3
   Coverage: 100.00%
-    ✓ Calculadora.somar
     ✓ ContaBancaria.depositar
     ✓ ValidadorEmail.validar
+    ✓ Calculadora.somar
+
+  ✓ Good coverage!
+
+═══════════════════════════════════════════════════════════
+  🎉 ALL TESTS PASSED!
+═══════════════════════════════════════════════════════════
 </Output>
 
 ::: tip Coverage goal

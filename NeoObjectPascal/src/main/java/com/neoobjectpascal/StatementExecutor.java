@@ -252,8 +252,8 @@ class StatementExecutor {
             Object value = mapper.readValue(jsonString, Object.class);
             Symbol symbol = state.symbolTable.get(varName);
             if (symbol != null) symbol.setValue(value);
-        } catch (Exception e) {
-            System.err.println("Erro ao processar JSON: " + e.getMessage());
+        } catch (com.fasterxml.jackson.core.JsonProcessingException e) {
+            throw new NeoException("Erro ao processar JSON: " + e.getOriginalMessage());
         }
         return null;
     }
@@ -270,8 +270,8 @@ class StatementExecutor {
             }
             Symbol symbol = state.symbolTable.get(varName);
             if (symbol != null) symbol.setValue(rows);
-        } catch (Exception e) {
-            System.err.println("Erro ao processar CSV: " + e.getMessage());
+        } catch (java.io.IOException | com.opencsv.exceptions.CsvException e) {
+            throw new NeoException("Erro ao processar CSV: " + e.getMessage());
         }
         return null;
     }

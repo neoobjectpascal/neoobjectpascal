@@ -13,6 +13,7 @@ This release bundles an interpreter with stricter, Pascal-like semantics. Some p
 - **Lexical scope:** a function no longer sees the local variables of its caller.
 - **`private` and `protected` methods are enforced.** Fields stay accessible.
 - **A non-numeric String stored in an `Integer` or `Real` is a runtime error** (`Cannot convert 'abc' to Integer`) that `try`/`catch` can handle, as `Currency` and `Date` already did. Before, it silently became `0`. Surrounding spaces are ignored (`' 42 '` is `42`). `ReadLn` keeps its fallback: bad input still gives the type's default value.
+- **Malformed input in `JSON.parse` or `CSV.parse` is a runtime error** that `try`/`catch` can handle. Before, the error went to stderr, the program carried on and the variable was left unchanged.
 
 ### Added
 - `mock funcao thenReturn valor` and `verify funcao` for standalone functions.

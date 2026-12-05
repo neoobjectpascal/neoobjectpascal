@@ -277,6 +277,17 @@ class LanguageSemanticsTest {
                         + "for l in ls do WriteLn(l[0], \" custa \", l[1]); end."));
     }
 
+    @Test
+    @DisplayName("malformed JSON raises a catchable error instead of leaving the variable empty")
+    void malformedJsonFails() {
+        assertThrows(NeoException.class,
+                () -> run("var d: Object; begin JSON.parse('{\"nome\": ') into d; end."));
+        String out = stdout("var d: Object; var e: String;\n"
+                + "begin try begin JSON.parse('{\"nome\": ') into d; end\n"
+                + "catch (e) begin WriteLn(\"Capturado\"); end; end.");
+        assertEquals("Capturado\n", out);
+    }
+
     // ---- Numeric parameters reject non-numeric strings ----
 
     @Test

@@ -83,6 +83,8 @@ n = 3.0
 x = 3
 </Output>
 
+Une String qui n'est pas un nombre ne devient pas `0` : passer `'abc'` à un paramètre `Integer` ou `Real`, ou l'affecter à une variable de ces types, lève l'erreur `Cannot convert 'abc' to Integer`, que vous pouvez intercepter avec `try/catch`. Les espaces au début et à la fin sont ignorés, donc `' 42 '` arrive comme `42`.
+
 ## Appeler des fonctions
 
 Appelez une fonction par son nom, en passant les arguments entre parenthèses. Même quand la fonction **n'a aucun argument**, gardez les parenthèses dans une expression : sans elles, `agora` désigne la fonction elle-même (une référence, voir [Les fonctions comme valeurs](#les-fonctions-comme-valeurs)) et non son résultat. Seule une instruction isolée comme `registrar;` appelle la fonction sans parenthèses.

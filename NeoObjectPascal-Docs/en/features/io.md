@@ -85,7 +85,7 @@ When reading into a numeric variable, make sure the input is actually a number. 
 
 ## Menus with `showMenu`
 
-The `showMenu` procedure takes a list of options and prints a numbered menu automatically:
+The `showMenu` procedure takes a list of options and prints a numbered menu automatically, between a `--- MENU ---` line and a line of dashes:
 
 ```npas
 begin
@@ -94,9 +94,11 @@ end.
 ```
 
 <Output>
+--- MENU ---
 1. Café
 2. Chá
 3. Suco
+----------
 </Output>
 
 Combine `showMenu` with `ReadLn` to build a selection interface:
@@ -119,9 +121,11 @@ end.
 ```
 
 <Output>
+--- MENU ---
 1. Novo pedido
 2. Consultar
 3. Sair
+----------
 Escolha uma opção:
 Iniciando novo pedido...
 </Output>

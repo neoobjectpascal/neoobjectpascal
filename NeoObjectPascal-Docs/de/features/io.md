@@ -85,7 +85,7 @@ Wenn Sie in eine numerische Variable einlesen, stellen Sie sicher, dass die Eing
 
 ## Menüs mit `showMenu`
 
-Die Prozedur `showMenu` erhält eine Liste von Optionen und gibt automatisch ein nummeriertes Menü aus:
+Die Prozedur `showMenu` erhält eine Liste von Optionen und gibt automatisch ein nummeriertes Menü aus, zwischen einer Zeile `--- MENU ---` und einer Zeile aus Bindestrichen:
 
 ```npas
 begin
@@ -94,9 +94,11 @@ end.
 ```
 
 <Output>
+--- MENU ---
 1. Café
 2. Chá
 3. Suco
+----------
 </Output>
 
 Kombinieren Sie `showMenu` mit `ReadLn`, um eine Auswahloberfläche zu erstellen:
@@ -119,9 +121,11 @@ end.
 ```
 
 <Output>
+--- MENU ---
 1. Novo pedido
 2. Consultar
 3. Sair
+----------
 Escolha uma opção:
 Iniciando novo pedido...
 </Output>
