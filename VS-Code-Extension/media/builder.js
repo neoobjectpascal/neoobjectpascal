@@ -81,7 +81,7 @@
     pending.add(text);
     vscode.postMessage({ type: 'update', text });
   }
-  const EVENT_PROPS = ['onClick', 'onChange', 'onSubmit', 'onConfirm', 'onCancel', 'onClose'];
+  const EVENT_PROPS = window.NpEvents.EVENT_PROPS;
   const EVENT_META = {
     onClick: { base: 'aoClicar', params: [] },
     onChange: { base: 'aoMudar', params: ['v'] },

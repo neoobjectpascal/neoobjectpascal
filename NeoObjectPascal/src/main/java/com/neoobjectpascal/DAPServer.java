@@ -668,11 +668,15 @@ public class DAPServer {
             Symbol symbol = interpreter.getSymbolTable().get(expression);
             if (symbol != null) {
                 body.put("result", String.valueOf(symbol.getValue()));
-                body.put("type", symbol.getType().toString());
+                if (symbol.getType() != null) body.put("type", symbol.getType().toString());
                 body.put("variablesReference", 0);
             } else {
-                body.put("result", "undefined");
-                body.put("variablesReference", 0);
+                // Not a variable in scope (a keyword, a function name...): fail quietly so a
+                // hover shows nothing instead of "undefined" on every word.
+                response.put("success", false);
+                response.put("message", "'" + expression + "' não é uma variável no escopo atual");
+                sendMessage(response);
+                return;
             }
         } else {
             body.put("result", "not available");

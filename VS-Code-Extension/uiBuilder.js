@@ -4,7 +4,7 @@
 // sync.js: whichever of the two files is newer updates the other.
 'use strict';
 const vscode = require('vscode');
-const { arbitrate, writeNpas, resolveLang, syncMode, t } = require('./sync');
+const { arbitrate, writeNpas, resolveLang, saveLanguage, syncMode, t } = require('./sync');
 
 const VIEW_TYPE = 'neoobjectpascal.uiBuilder';
 
@@ -57,10 +57,7 @@ class UiBuilderProvider {
         case 'redo': await vscode.commands.executeCommand('redo'); break;
         case 'run': await this.runLive(document); break;
         case 'openHandler': await this.openHandler(document, msg.handler, msg.text); break;
-        case 'setLang':
-          await vscode.workspace.getConfiguration('neoobjectpascal')
-            .update('uiBuilder.language', NpI18n.normalize(msg.lang), vscode.ConfigurationTarget.Global);
-          break;
+        case 'setLang': await saveLanguage(msg.lang); break;
       }
     });
   }
@@ -144,6 +141,7 @@ class UiBuilderProvider {
   </div>
 </div>
 <script nonce="${nonce}" src="${uri('i18n.js')}"></script>
+<script nonce="${nonce}" src="${uri('events.js')}"></script>
 <script nonce="${nonce}" src="${uri('icons.js')}"></script>
 <script nonce="${nonce}" src="${uri('widgets-webink.js')}"></script>
 <script nonce="${nonce}" src="${uri('widgets-terminalink.js')}"></script>

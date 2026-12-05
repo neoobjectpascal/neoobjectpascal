@@ -1,7 +1,7 @@
 {
   "name": "neoobjectpascal",
   "displayName": "NeoObjectPascal",
-  "description": "Complete IDE support for NeoObjectPascal: syntax highlighting, debugging, testing, and cloud execution",
+  "description": "Complete IDE support for NeoObjectPascal: syntax highlighting, debugging, testing, native builds and the visual UI Builder",
   "version": "2.17.6",
   "publisher": "alvarobrito",
   "author": "Álvaro Brito",
@@ -101,21 +101,6 @@
           "type": "string",
           "default": "",
           "description": "Path to the directory containing neoobjectpascal.jar (leave empty to use bundled JAR)"
-        },
-        "neoobjectpascal.cloudUrl": {
-          "type": "string",
-          "default": "http://localhost:8000",
-          "description": "Base URL for NeoObjectPascal Cloud"
-        },
-        "neoobjectpascal.cloudUsername": {
-          "type": "string",
-          "default": "",
-          "description": "Username for NeoObjectPascal Cloud (optional, will prompt if not set)"
-        },
-        "neoobjectpascal.cloudPassword": {
-          "type": "string",
-          "default": "",
-          "description": "Password for NeoObjectPascal Cloud (optional, will prompt if not set - NOT RECOMMENDED to store here)"
         },
         "neoobjectpascal.uiBuilder.language": {
           "type": "string",
@@ -323,9 +308,5 @@
   "devDependencies": {
     "js-yaml": "^3.13.1",
     "vsce": "^2.7.0"
-  },
-  "dependencies": {
-    "vscode-debugadapter": "^1.51.0",
-    "vscode-debugprotocol": "^1.51.0"
   }
 }

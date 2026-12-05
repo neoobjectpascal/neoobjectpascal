@@ -379,6 +379,7 @@ async function jarSmoke() {
   for (const [label, model, env] of [
     ['WebInk', webink, { WEBINK_NO_BROWSER: '1' }],
     ['TerminalInk', terminalink, {}],
+    ['DesktopInk', desktopink, {}],
   ]) {
     const file = path.join(os.tmpdir(), 'xnpas-smoke-' + label + '.npas');
     fs.writeFileSync(file, gen(model), 'utf8');
@@ -391,10 +392,23 @@ async function jarSmoke() {
       p.on('close', () => { clearTimeout(timer); resolve(out); });
       p.on('error', () => { clearTimeout(timer); resolve('SPAWN_ERROR'); });
     });
-    const parseErr = /mismatched input|missing |extraneous input|no viable alternative|Cannot access|Exception in thread/.test(err);
+    const parseErr = /erros? de sintaxe|^Erro: |mismatched input|missing |extraneous input|no viable alternative|Cannot access|Exception in thread|SPAWN_ERROR/m.test(err);
     t(label + ' parseia/executa no JAR', () => { if (parseErr) throw new Error('erro de parse/execução:\n' + err.slice(0, 400)); });
   }
 }
+
+t('Capacidades DAP do adaptador batem com as do DAPServer (Java)', () => {
+  const adapter = fs.readFileSync(path.join(__dirname, '..', 'debugAdapter.js'), 'utf8');
+  const java = path.join(__dirname, '..', '..', 'NeoObjectPascal', 'src', 'main', 'java', 'com', 'neoobjectpascal', 'DAPServer.java');
+  if (!fs.existsSync(java)) return; // packaged extension without the interpreter sources
+  const server = fs.readFileSync(java, 'utf8');
+  for (const cap of ['supportsConfigurationDoneRequest', 'supportsEvaluateForHovers', 'supportsSetVariable']) {
+    const a = new RegExp(cap + ':\\s*(true|false)').exec(adapter);
+    const j = new RegExp('"' + cap + '",\\s*(true|false)').exec(server);
+    if (!a || !j) throw new Error('capacidade ausente: ' + cap);
+    if (a[1] !== j[1]) throw new Error(cap + ': adaptador=' + a[1] + ' java=' + j[1]);
+  }
+});
 
 (async () => {
   if (process.env.RUN_JAR === '1') await jarSmoke();

@@ -20,8 +20,10 @@ function eq(actual, expected, what) {
 // ── stub of the VS Code host API ─────────────────────────────────────────────
 const config = { 'uiBuilder.sync': 'bidirectional', 'uiBuilder.language': 'pt' };
 const warnings = [];
+const updates = [];
 const vscode = {
   env: { language: 'pt' },
+  ConfigurationTarget: { Global: 1 },
   Uri: { file: (p) => ({ fsPath: p, toString: () => 'file://' + p }) },
   Range: function () {},
   WorkspaceEdit: function () {
@@ -30,7 +32,10 @@ const vscode = {
   window: { showWarningMessage: (m) => { warnings.push(m); return Promise.resolve(undefined); } },
   workspace: {
     textDocuments: [],
-    getConfiguration: () => ({ get: (k, d) => (k in config ? config[k] : d) }),
+    getConfiguration: () => ({
+      get: (k, d) => (k in config ? config[k] : d),
+      update: async (k, v, target) => { updates.push({ k, v, target }); },
+    }),
     fs: {
       stat: async (u) => ({ mtime: fs.statSync(u.fsPath).mtimeMs }),
       readFile: async (u) => fs.readFileSync(u.fsPath),
@@ -171,6 +176,18 @@ const textOf = (m) => m.screens[0].root.children[0].props.text;
     const imported = JSON.parse(read(desktopXnpas));
     if (imported.target !== 'desktopink' || imported.title !== 'Desktop Novo') throw new Error(JSON.stringify(imported));
     if (imported.screens[0].modals[0].name !== 'ajuda') throw new Error('modal não preservado');
+  });
+
+  await sync.saveLanguage('en-US');
+  t('saveLanguage grava o idioma normalizado nas configurações globais', () => {
+    const last = updates[updates.length - 1];
+    eq(last && last.k, 'uiBuilder.language', 'chave');
+    eq(last.v, 'en', 'valor');
+    eq(last.target, vscode.ConfigurationTarget.Global, 'escopo');
+  });
+  t('uiBuilder.js só usa identificadores importados para o idioma', () => {
+    const src = fs.readFileSync(path.join(__dirname, '..', 'uiBuilder.js'), 'utf8');
+    if (/\bNpI18n\b/.test(src) && !/require\(['"]\.\/media\/i18n/.test(src)) throw new Error('NpI18n usado sem require');
   });
 
   fs.rmSync(dir, { recursive: true, force: true });

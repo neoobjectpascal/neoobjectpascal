@@ -24,6 +24,12 @@ function resolveLang() {
 }
 const t = (s) => NpI18n.tr(s, resolveLang());
 
+// Persists the language picked in the builder toolbar (normalized: 'pt', 'en', ...).
+function saveLanguage(lang) {
+  return vscode.workspace.getConfiguration('neoobjectpascal')
+    .update('uiBuilder.language', NpI18n.normalize(lang), vscode.ConfigurationTarget.Global);
+}
+
 function syncMode() {
   return vscode.workspace.getConfiguration('neoobjectpascal').get('uiBuilder.sync', 'bidirectional');
 }
@@ -178,5 +184,5 @@ async function arbitrate(xnpasUri) {
 
 module.exports = {
   arbitrate, writeNpas, writeXnpas, npasOf, xnpasOf, syncMode,
-  resolveLang, t, MTIME_TOLERANCE_MS,
+  resolveLang, saveLanguage, t, MTIME_TOLERANCE_MS,
 };
