@@ -94,8 +94,29 @@ end.
 ```
 
 ::: info Gli errori integrati sono catturabili
-Fallimenti come la **divisione per zero** e l'**indice di array fuori dall'intervallo** generano errori che puoi catturare con `try/catch` come qualsiasi altro.
+Fallimenti come la **divisione per zero**, l'**indice di array fuori dall'intervallo**, la chiamata a una **funzione inesistente** (`Função 'nome' não encontrada`) e l'assegnazione a una **variabile non dichiarata** (`Variável 'nome' não declarada`) generano errori che puoi catturare con `try/catch` come qualsiasi altro.
 :::
+
+## Errori non catturati
+
+Se un errore di esecuzione non viene catturato da nessun `try/catch`, il programma si ferma, stampa `Erro: <messaggio>` e termina con codice di uscita 1:
+
+```npas
+begin
+    WriteLn("antes");
+    WriteLn(10 div 0);
+    WriteLn("depois");
+end.
+```
+
+<Output>
+antes
+Erro: Division by zero
+</Output>
+
+La riga `"depois"` non viene mai eseguita.
+
+Gli errori di sintassi sono diversi: vengono rilevati prima dell'esecuzione e impediscono l'avvio del programma. Vedi [Errori di sintassi](../getting-started/program-structure#errori-di-sintassi).
 
 ## Il blocco `finally`
 

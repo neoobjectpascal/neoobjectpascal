@@ -4,7 +4,7 @@ Gli operatori combinano i valori nelle espressioni. NeoObjectPascal dispone di o
 
 ## Aritmetici
 
-I quattro operatori aritmetici sono `+`, `-`, `*` e `/`:
+Gli operatori aritmetici sono `+`, `-`, `*`, `/`, `div` e `mod`:
 
 ```npas
 begin
@@ -12,6 +12,7 @@ begin
     WriteLn(7 - 3);
     WriteLn(7 * 3);
     WriteLn(10 / 4);
+    WriteLn(10 / 2);
 end.
 ```
 
@@ -20,12 +21,57 @@ end.
 4
 21
 2.5
+5.0
 </Output>
 
-L'operatore `/` è la **divisione**. Quando gli operandi producono un risultato frazionario, esso è `Real`.
+L'operatore `/` è la **divisione reale**: restituisce sempre un `Real`, anche quando la divisione è esatta. Per questo `10 / 2` stampa `5.0` e `7 / 2` vale `3.5`.
+
+## Divisione intera: `div` e `mod`
+
+Quando ti serve il risultato intero, usa `div` (quoziente) e `mod` (resto):
+
+```npas
+begin
+    WriteLn(7 / 2);
+    WriteLn(7 div 2);
+    WriteLn(-7 div 2);
+    WriteLn(7 mod 3);
+end.
+```
+
+<Output>
+3.5
+3
+-3
+1
+</Output>
+
+- `div` restituisce il quoziente intero, troncato verso lo zero: `7 div 2` è `3` e `-7 div 2` è `-3`.
+- `mod` restituisce il resto della divisione: `7 mod 3` è `1`.
+- Entrambi richiedono operandi interi. Con un `Real` (per esempio `7.5 mod 2`) si ottiene un errore in fase di esecuzione.
+- `div` e `mod` sono parole riservate e hanno la stessa precedenza di `*` e `/`.
 
 ::: warning Divisione per zero
-Dividere per zero **genera un errore** in fase di esecuzione. Puoi catturarlo con `try/catch` — vedi [Gestione degli errori](./error-handling).
+Dividere per zero, con `/`, `div` o `mod`, **genera l'errore** `Division by zero` in fase di esecuzione. Puoi catturarlo con `try/catch` (vedi [Gestione degli errori](./error-handling)):
+
+```npas
+var erro: String;
+
+begin
+    try
+    begin
+        WriteLn(10 div 0);
+    end
+    catch (erro)
+    begin
+        WriteLn("Capturado: ", erro);
+    end;
+end.
+```
+
+<Output>
+Capturado: Division by zero
+</Output>
 :::
 
 ## Concatenazione di stringhe
@@ -164,7 +210,7 @@ Dalla precedenza maggiore alla minore (gli operatori dello stesso livello vengon
 | Livello | Operatori                      |
 | ------- | ------------------------------ |
 | 1       | `a[i]` (indice), chiamate      |
-| 2       | `*`, `/`                       |
+| 2       | `*`, `/`, `div`, `mod`         |
 | 3       | `+`, `-`                       |
 | 4       | `=`, `<>`, `<`, `>`, `<=`, `>=`|
 | 5       | `and`                          |

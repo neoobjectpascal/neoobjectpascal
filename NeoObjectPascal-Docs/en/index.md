@@ -35,6 +35,9 @@ features:
   - icon: 📦
     title: Internal libraries
     details: Ready-made modules for string, math, datetime, file and collections via the uses clause.
+  - icon: 🖥️
+    title: User interfaces
+    details: TerminalInk for the terminal, WebInk for the browser and DesktopInk for native windows, all with the same reactive model.
   - icon: ⚡
     title: Modern features
     details: Native arrays, for..in, Real arithmetic, boolean operators and the pipe operator |> for functional composition.

@@ -3,7 +3,7 @@
 Esta página reúne, de forma condensada, as **palavras-chave**, os **tipos**, os **operadores** (com precedência) e um **resumo gramatical** do NeoObjectPascal. Ela serve como consulta rápida — para explicações passo a passo, siga os links para as páginas de guia.
 
 ::: info Fonte da verdade
-Todo o conteúdo desta página é derivado diretamente da gramática ANTLR (`NeoObjectPascalLexer.g4` e `NeoObjectPascalParser.g4`) e do interpretador. Onde a gramática e a documentação antiga divergem, a gramática vence.
+Todo o conteúdo desta página é derivado diretamente da gramática ANTLR (ANother Tool for Language Recognition), nos arquivos `NeoObjectPascalLexer.g4` e `NeoObjectPascalParser.g4`, e do interpretador. Onde a gramática e a documentação antiga divergem, a gramática vence.
 :::
 
 ## Palavras-chave
@@ -18,6 +18,7 @@ As palavras-chave abaixo são reservadas pelo lexer. Estão agrupadas por finali
 | Controle de fluxo | `if`, `then`, `else`, `while`, `do`, `for`, `to`, `in` |
 | E/S | `WriteLn`, `ReadLn`, `showMenu` |
 | Booleanos / lógicos | `and`, `or`, `not` |
+| Aritméticos | `div`, `mod` |
 | Tratamento de erros | `try`, `catch`, `finally`, `raise` |
 | Coleções | `array` |
 | Orientação a objetos | `class`, `interface`, `extends`, `implements`, `public`, `private`, `protected`, `virtual`, `override`, `self`, `new` |
@@ -56,7 +57,7 @@ A tabela lista os operadores da **maior** para a **menor** precedência. Operado
 | Precedência | Operador(es) | Descrição |
 | --- | --- | --- |
 | 1 (mais alta) | `a[i]` | Indexação de array (base 0) |
-| 2 | `*`  `/` | Multiplicação, divisão |
+| 2 | `*`  `/`  `div`  `mod` | Multiplicação; divisão real (`/` sempre devolve `Real`); quociente inteiro truncado em direção a zero; resto. `div` e `mod` exigem inteiros |
 | 3 | `+`  `-` | Adição/subtração; `+` também concatena strings |
 | 4 | `=`  `<>`  `<`  `>`  `<=`  `>=` | Comparações |
 | 5 | `and` | E lógico |
@@ -71,10 +72,15 @@ Diferente de C e derivados, a igualdade usa um **único** `=`. A atribuição us
 Exemplos:
 
 ```npas
+uses internal.math;   // traz square
+
 begin
   WriteLn(10 = 10);          // true  (igualdade)
   WriteLn(10 <> 5);          // true  (diferente)
   WriteLn(2 + 3 * 4);        // 14    (* antes de +)
+  WriteLn(7 / 2);            // 3.5   (divisão real)
+  WriteLn(7 div 2);          // 3     (quociente inteiro)
+  WriteLn(7 mod 3);          // 1     (resto)
   WriteLn("Neo" + "Pascal"); // NeoPascal (concatenação)
   WriteLn(5 |> square);      // 25    (pipe)
 end.
@@ -99,7 +105,7 @@ O NeoObjectPascal **não** tem cabeçalho `program Nome;` — o arquivo começa 
 
 ## Resumo da gramática
 
-Os blocos abaixo descrevem, em notação EBNF-like, as principais construções da linguagem, fiéis à gramática do parser. `?` = opcional, `*` = zero ou mais, `|` = alternativa.
+Os blocos abaixo descrevem, em notação inspirada na EBNF (Extended Backus-Naur Form), as principais construções da linguagem, fiéis à gramática do parser. `?` = opcional, `*` = zero ou mais, `|` = alternativa.
 
 ### Programa e blocos
 
@@ -184,7 +190,7 @@ expression ::= javaBlock
              | arrayLiteral
              | primary
              | expression "[" expression "]"
-             | expression ("*" | "/") expression
+             | expression ("*" | "/" | "div" | "mod") expression
              | expression ("+" | "-") expression
              | expression ("=" | "<>" | "<" | ">" | "<=" | ">=") expression
              | expression "and" expression
@@ -240,7 +246,7 @@ interfaceDeclaration ::= "interface" IDENT (methodSignature ";")* "end"
 methodSignature      ::= "function" IDENT "(" parameterList? ")" ":" type
 ```
 
-Campos são privados por padrão; os modificadores de visibilidade são analisados e documentam a intenção, mas não são estritamente impostos em tempo de execução. Ver [Classes](../oop/classes) e [Interfaces](../oop/interfaces).
+Os modificadores de visibilidade valem para métodos e procedimentos: um membro `private` só pode ser chamado por código da própria classe, e um `protected`, pela classe e pelas subclasses. Campos não têm sintaxe de visibilidade e são sempre acessíveis (`obj.campo`). Ver [Classes](../oop/classes) e [Interfaces](../oop/interfaces).
 
 ### Testes e mocking
 
@@ -256,9 +262,11 @@ expectStatement ::= "expect" "(" expression ")" "."
 
 mockStatement   ::= "mock" IDENT IDENT "thenReturn" expression
                   | "mock" IDENT "." IDENT "thenReturn" expression
+                  | "mock" IDENT "thenReturn" expression          // função isolada
 
 verifyStatement ::= "verify" IDENT IDENT
                   | "verify" IDENT "." IDENT
+                  | "verify" IDENT                                // função isolada
 ```
 
 Ver [Testes unitários](../testing/unit-testing).

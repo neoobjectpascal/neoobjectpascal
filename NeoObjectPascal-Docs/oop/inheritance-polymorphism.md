@@ -35,8 +35,48 @@ end;
 Aqui `Cachorro` herda o campo `nome` e o método `descrever` de `Animal`, e adiciona o campo `raca`.
 
 ::: warning Não existe `inherited`
-O NeoObjectPascal **não** possui a palavra-chave `inherited`. Para reaproveitar o estado da superclasse, o construtor da subclasse atribui diretamente os campos herdados via `self` (como `self.nome := n;` acima). Não há chamada implícita ao construtor ou método do pai.
+O NeoObjectPascal **não** possui a palavra-chave `inherited`. Para reaproveitar o estado da superclasse, o construtor da subclasse atribui diretamente os campos herdados via `self` (como `self.nome := n;` acima). Quando a subclasse declara o próprio construtor, o construtor do pai não é chamado.
 :::
+
+## Construtor herdado
+
+Uma subclasse que **não declara construtor** herda o construtor do ancestral mais próximo que tenha um. Assim, `new Passaro("Piu")` usa o `Create` de `Animal`:
+
+```npas
+class Animal
+    var nome: String;
+
+    constructor Create(n: String)
+    begin
+        self.nome := n;
+    end;
+
+    public function descrever(): String
+    begin
+        return "Sou um animal chamado " + self.nome;
+    end;
+end;
+
+class Passaro extends Animal
+    public function voar(): String
+    begin
+        return self.nome + " está voando";
+    end;
+end;
+
+var p: Passaro;
+
+begin
+    p := new Passaro("Piu");
+    WriteLn(p.descrever());
+    WriteLn(p.voar());
+end.
+```
+
+<Output>
+Sou um animal chamado Piu
+Piu está voando
+</Output>
 
 ## Métodos `virtual` e `override`
 

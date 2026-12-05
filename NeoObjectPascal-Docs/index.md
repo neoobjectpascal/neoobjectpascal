@@ -31,10 +31,13 @@ features:
     details: try / catch / finally e raise para um fluxo de erros robusto e previsível.
   - icon: 🔗
     title: Integração com Java
-    details: Incorpore código Java diretamente com blocos java:( ) { } e aproveite todo o ecossistema da JVM.
+    details: Incorpore código Java diretamente com blocos java:( ) { } e aproveite todo o ecossistema da JVM (Java Virtual Machine).
   - icon: 📦
     title: Bibliotecas internas
     details: Módulos prontos para string, math, datetime, file e collections via a cláusula uses.
+  - icon: 🖥️
+    title: Interfaces de usuário
+    details: TerminalInk para o terminal, WebInk para o navegador e DesktopInk para janelas nativas, todos com o mesmo modelo reativo.
   - icon: ⚡
     title: Recursos modernos
     details: Arrays nativos, for..in, aritmética Real, operadores booleanos e o operador pipe |> para composição funcional.

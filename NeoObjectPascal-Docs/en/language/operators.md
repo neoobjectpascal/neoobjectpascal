@@ -4,7 +4,7 @@ Operators combine values into expressions. NeoObjectPascal has arithmetic, conca
 
 ## Arithmetic
 
-The four arithmetic operators are `+`, `-`, `*`, and `/`:
+The arithmetic operators are `+`, `-`, `*`, `/`, `div`, and `mod`:
 
 ```npas
 begin
@@ -12,6 +12,10 @@ begin
     WriteLn(7 - 3);
     WriteLn(7 * 3);
     WriteLn(10 / 4);
+    WriteLn(10 / 2);
+    WriteLn(7 div 2);
+    WriteLn(-7 div 2);
+    WriteLn(7 mod 3);
 end.
 ```
 
@@ -20,12 +24,24 @@ end.
 4
 21
 2.5
+5.0
+3
+-3
+1
 </Output>
 
-The `/` operator is **division**. When the operands produce a fractional result, it is a `Real`.
+- `/` is **real division** and always returns a `Real`, even when the division is exact: `10 / 2` is `5.0`, and `7 / 2` is `3.5`.
+- `div` is **integer division**: it returns the quotient as an `Integer`, truncated toward zero (`7 div 2` is `3`, `-7 div 2` is `-3`).
+- `mod` returns the **remainder** of the integer division (`7 mod 3` is `1`).
+
+`div` and `mod` only accept `Integer` operands; using them with a `Real` raises a runtime error. They are reserved words, so you cannot use `div` or `mod` as a variable or function name.
+
+::: tip Integer result from a division
+When you need an `Integer`, use `div` instead of `/`. A typical case is checking whether a number is even: `n mod 2 = 0`.
+:::
 
 ::: warning Division by zero
-Dividing by zero **throws an error** at runtime. You can catch it with `try/catch` — see [Error handling](./error-handling).
+Dividing by zero with `/`, `div`, or `mod` **throws an error** at runtime (`Division by zero`). You can catch it with `try/catch`; see [Error handling](./error-handling).
 :::
 
 ## String concatenation
@@ -164,7 +180,7 @@ From highest to lowest precedence (operators at the same level evaluate left to 
 | Level | Operators                      |
 | ----- | ------------------------------ |
 | 1     | `a[i]` (indexing), calls       |
-| 2     | `*`, `/`                       |
+| 2     | `*`, `/`, `div`, `mod`         |
 | 3     | `+`, `-`                       |
 | 4     | `=`, `<>`, `<`, `>`, `<=`, `>=`|
 | 5     | `and`                          |

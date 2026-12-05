@@ -1,9 +1,9 @@
 # Sprachreferenz
 
-Diese Seite fasst in kompakter Form die **Schlüsselwörter**, die **Typen**, die **Operatoren** (mit Vorrangregeln) und eine **grammatikalische Übersicht** von NeoObjectPascal zusammen. Sie dient als Schnellreferenz — für Schritt-für-Schritt-Erklärungen folgen Sie den Links zu den Handbuchseiten.
+Diese Seite fasst in kompakter Form die **Schlüsselwörter**, die **Typen**, die **Operatoren** (mit Vorrangregeln) und eine **grammatikalische Übersicht** von NeoObjectPascal zusammen. Sie dient als Schnellreferenz; für Schritt-für-Schritt-Erklärungen folgen Sie den Links zu den Handbuchseiten.
 
 ::: info Quelle der Wahrheit
-Der gesamte Inhalt dieser Seite ist direkt aus der ANTLR-Grammatik (`NeoObjectPascalLexer.g4` und `NeoObjectPascalParser.g4`) und dem Interpreter abgeleitet. Wo Grammatik und alte Dokumentation voneinander abweichen, gewinnt die Grammatik.
+Der gesamte Inhalt dieser Seite ist direkt aus der Grammatik für ANTLR (ANother Tool for Language Recognition) (`NeoObjectPascalLexer.g4` und `NeoObjectPascalParser.g4`) und dem Interpreter abgeleitet. Wo Grammatik und alte Dokumentation voneinander abweichen, gewinnt die Grammatik.
 :::
 
 ## Schlüsselwörter
@@ -18,6 +18,7 @@ Die folgenden Schlüsselwörter sind vom Lexer reserviert. Sie sind nach Verwend
 | Ablaufsteuerung | `if`, `then`, `else`, `while`, `do`, `for`, `to`, `in` |
 | Ein-/Ausgabe | `WriteLn`, `ReadLn`, `showMenu` |
 | Boolesch / logisch | `and`, `or`, `not` |
+| Arithmetik | `div`, `mod` |
 | Fehlerbehandlung | `try`, `catch`, `finally`, `raise` |
 | Sammlungen | `array` |
 | Objektorientierung | `class`, `interface`, `extends`, `implements`, `public`, `private`, `protected`, `virtual`, `override`, `self`, `new` |
@@ -56,7 +57,7 @@ Die Tabelle listet die Operatoren vom **höchsten** zum **niedrigsten** Vorrang 
 | Vorrang | Operator(en) | Beschreibung |
 | --- | --- | --- |
 | 1 (höchster) | `a[i]` | Array-Indizierung (nullbasiert) |
-| 2 | `*`  `/` | Multiplikation, Division |
+| 2 | `*`  `/`  `div`  `mod` | Multiplikation, Division (`/` liefert immer `Real`), ganzzahliger Quotient, Rest |
 | 3 | `+`  `-` | Addition/Subtraktion; `+` verkettet auch Strings |
 | 4 | `=`  `<>`  `<`  `>`  `<=`  `>=` | Vergleiche |
 | 5 | `and` | Logisches UND |
@@ -75,6 +76,9 @@ begin
   WriteLn(10 = 10);          // true  (igualdade)
   WriteLn(10 <> 5);          // true  (diferente)
   WriteLn(2 + 3 * 4);        // 14    (* antes de +)
+  WriteLn(7 / 2);            // 3.5   (/ sempre Real)
+  WriteLn(7 div 2);          // 3     (quociente inteiro)
+  WriteLn(7 mod 3);          // 1     (resto)
   WriteLn("Neo" + "Pascal"); // NeoPascal (concatenação)
   WriteLn(5 |> square);      // 25    (pipe)
 end.
@@ -99,7 +103,7 @@ NeoObjectPascal hat **keinen** `program Name;`-Header — die Datei beginnt dire
 
 ## Grammatikübersicht
 
-Die folgenden Blöcke beschreiben in EBNF-ähnlicher Notation die wichtigsten Konstrukte der Sprache, getreu der Parser-Grammatik. `?` = optional, `*` = null oder mehr, `|` = Alternative.
+Die folgenden Blöcke beschreiben in einer Notation ähnlich der EBNF (Extended Backus-Naur Form) die wichtigsten Konstrukte der Sprache, getreu der Parser-Grammatik. `?` = optional, `*` = null oder mehr, `|` = Alternative.
 
 ### Programm und Blöcke
 
@@ -184,7 +188,7 @@ expression ::= javaBlock
              | arrayLiteral
              | primary
              | expression "[" expression "]"
-             | expression ("*" | "/") expression
+             | expression ("*" | "/" | "div" | "mod") expression
              | expression ("+" | "-") expression
              | expression ("=" | "<>" | "<" | ">" | "<=" | ">=") expression
              | expression "and" expression
@@ -240,7 +244,7 @@ interfaceDeclaration ::= "interface" IDENT (methodSignature ";")* "end"
 methodSignature      ::= "function" IDENT "(" parameterList? ")" ":" type
 ```
 
-Felder sind standardmäßig privat; die Sichtbarkeitsmodifikatoren werden geparst und dokumentieren die Absicht, werden aber zur Laufzeit nicht streng durchgesetzt. Siehe [Klassen](../oop/classes) und [Interfaces](../oop/interfaces).
+Die Sichtbarkeitsmodifikatoren `private` und `protected` werden für Methoden und Prozeduren zur Laufzeit durchgesetzt; Felder haben keine Sichtbarkeitssyntax und sind immer zugänglich. Siehe [Klassen](../oop/classes) und [Interfaces](../oop/interfaces).
 
 ### Tests und Mocking
 
@@ -256,9 +260,11 @@ expectStatement ::= "expect" "(" expression ")" "."
 
 mockStatement   ::= "mock" IDENT IDENT "thenReturn" expression
                   | "mock" IDENT "." IDENT "thenReturn" expression
+                  | "mock" IDENT "thenReturn" expression
 
 verifyStatement ::= "verify" IDENT IDENT
                   | "verify" IDENT "." IDENT
+                  | "verify" IDENT
 ```
 
 Siehe [Unit-Tests](../testing/unit-testing).

@@ -38,6 +38,39 @@ Ici, `Cachorro` hérite du champ `nome` et de la méthode `descrever` d'`Animal`
 NeoObjectPascal **ne** possède **pas** le mot-clé `inherited`. Pour réutiliser l'état de la superclasse, le constructeur de la sous-classe affecte directement les champs hérités via `self` (comme `self.nome := n;` ci-dessus). Il n'y a aucun appel implicite au constructeur ou à la méthode du parent.
 :::
 
+### Constructeur hérité
+
+Une sous-classe qui ne déclare pas son propre constructeur hérite de celui de l'ancêtre le plus proche qui en a un. Ici, `Gato` n'a pas de `Create` et utilise celui d'`Animal` :
+
+```npas
+class Animal
+    var nome: String;
+
+    constructor Create(n: String)
+    begin
+        self.nome := n;
+    end;
+end;
+
+class Gato extends Animal
+    public function miar(): String
+    begin
+        return self.nome + " diz miau";
+    end;
+end;
+
+var g: Gato;
+
+begin
+    g := new Gato("Mimi");
+    WriteLn(g.miar());
+end.
+```
+
+<Output>
+Mimi diz miau
+</Output>
+
 ## Méthodes `virtual` et `override`
 
 Pour qu'une sous-classe puisse **remplacer** le comportement d'une méthode, la superclasse la déclare comme `virtual` et la sous-classe la redéfinit avec `override`, en conservant la même signature :

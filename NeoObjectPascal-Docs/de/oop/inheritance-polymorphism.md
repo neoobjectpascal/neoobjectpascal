@@ -38,6 +38,40 @@ Hier erbt `Cachorro` das Feld `nome` und die Methode `descrever` von `Animal` un
 NeoObjectPascal besitzt **nicht** das Schlüsselwort `inherited`. Um den Zustand der Oberklasse wiederzuverwenden, weist der Konstruktor der Unterklasse die geerbten Felder direkt über `self` zu (wie `self.nome := n;` oben). Es gibt keinen impliziten Aufruf des Konstruktors oder der Methode der Elternklasse.
 :::
 
+### Geerbter Konstruktor
+
+Eine Klasse ohne eigenen Konstruktor erbt den Konstruktor des nächstgelegenen Vorfahren, der einen definiert:
+
+```npas
+class Animal
+    var nome: String;
+
+    constructor Create(n: String)
+    begin
+        self.nome := n;
+    end;
+
+    public function descrever(): String
+    begin
+        return "Sou um animal chamado " + self.nome;
+    end;
+end;
+
+class Gato extends Animal
+end;
+
+var gato: Gato;
+
+begin
+    gato := new Gato("Mimi");
+    WriteLn(gato.descrever());
+end.
+```
+
+<Output>
+Sou um animal chamado Mimi
+</Output>
+
 ## `virtual`- und `override`-Methoden
 
 Damit eine Unterklasse das Verhalten einer Methode **ersetzen** kann, deklariert die Oberklasse sie als `virtual` und die Unterklasse definiert sie mit `override` neu, wobei dieselbe Signatur beibehalten wird:

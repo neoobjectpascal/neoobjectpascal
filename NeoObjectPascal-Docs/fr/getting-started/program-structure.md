@@ -43,6 +43,10 @@ end.
 
 Notez le **point final** après le `end` qui ferme le programme — il est obligatoire. Les blocs internes (de fonctions, de boucles, etc.) se terminent uniquement par `end` (sans point).
 
+::: warning Une erreur de syntaxe empêche toute exécution
+Un `;` oublié ou un `end` en trop n'est pas ignoré : l'interpréteur affiche chaque erreur sous la forme `fichier:ligne:colonne: message`, puis `N erros de sintaxe.`, et termine avec le code de sortie 1 sans exécuter aucune ligne. Voir [Erreurs de syntaxe](../language/error-handling#erreurs-de-syntaxe).
+:::
+
 ## Commentaires
 
 NeoObjectPascal ne dispose **que de commentaires sur une seule ligne**, introduits par `//` :

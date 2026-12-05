@@ -39,8 +39,8 @@ class ContaBancaria
 end;
 ```
 
-::: warning Les champs sont privés par défaut
-Tout champ est **privé** par défaut — l'intention est qu'il ne soit accessible que par les méthodes de la classe elle-même. Exposez l'état à travers des méthodes publiques plutôt que de laisser le champ directement accessible.
+::: warning Les champs sont toujours accessibles
+Les champs n'acceptent pas de modificateur de visibilité : tout champ est accessible de l'extérieur avec `obj.campo`. Pour protéger l'état, passez par des méthodes publiques et gardez les détails internes dans des méthodes `private`.
 :::
 
 ## Le constructeur `Create`
@@ -83,27 +83,88 @@ end;
 
 ## Visibilité : `public`, `private`, `protected`
 
-Les modificateurs de visibilité documentent l'**intention** d'accès de chaque membre :
+Les modificateurs de visibilité s'appliquent aux méthodes (fonctions et procédures) et sont **vérifiés à l'exécution** :
 
-- `public` — fait partie de l'interface publique ; peut être appelé depuis l'extérieur de l'objet.
-- `private` — détail interne, pensé pour un usage uniquement à l'intérieur de la classe.
-- `protected` — interne, mais partagé avec les sous-classes.
+- `public` : fait partie de l'interface publique ; peut être appelé depuis n'importe où.
+- `private` : seul le code déclaré dans la même classe peut l'appeler.
+- `protected` : la classe et ses sous-classes peuvent l'appeler.
+
+Un appel interdit lève une erreur d'exécution, `Método privado 'Classe.metodo' não pode ser chamado deste contexto` (ou `Método protegido ...`), que vous pouvez capturer avec `try/catch` :
 
 ```npas
-public function saldoAtual(): Real
-begin
-    return self.saldo;
+class Conta
+    var saldo: Real;
+
+    constructor Create(inicial: Real)
+    begin
+        self.saldo := inicial;
+    end;
+
+    public procedure depositar(valor: Real)
+    begin
+        self.registrar("depósito de " + valor);
+        self.saldo := self.saldo + valor;
+    end;
+
+    private procedure registrar(msg: String)
+    begin
+        WriteLn("[LOG] " + msg);
+    end;
+
+    protected function taxa(): Real
+    begin
+        return 2.5;
+    end;
 end;
 
-private procedure registrarLog(mensagem: String)
-begin
-    WriteLn("[LOG] " + mensagem);
+class ContaPremium extends Conta
+    public function taxaComDesconto(): Real
+    begin
+        return self.taxa() / 2;
+    end;
 end;
+
+var c: Conta;
+var p: ContaPremium;
+var erro: String;
+
+begin
+    c := new Conta(100.0);
+    c.depositar(50.0);
+    WriteLn(c.saldo);
+
+    p := new ContaPremium(10.0);
+    WriteLn(p.taxaComDesconto());
+
+    try
+    begin
+        c.registrar("de fora");
+    end
+    catch (erro)
+    begin
+        WriteLn("Capturé : ", erro);
+    end;
+
+    try
+    begin
+        WriteLn(c.taxa());
+    end
+    catch (erro)
+    begin
+        WriteLn("Capturé : ", erro);
+    end;
+end.
 ```
 
-::: info La visibilité comme intention
-Les modificateurs sont reconnus par le langage et communiquent le contrat de la classe. Traitez-les comme une documentation de conception : les champs et méthodes privés décrivent des détails internes dont les autres parties du code ne devraient pas dépendre.
-:::
+<Output>
+[LOG] depósito de 50.0
+150.0
+1.25
+Capturé : Método privado 'Conta.registrar' não pode ser chamado deste contexto
+Capturé : Método protegido 'Conta.taxa' não pode ser chamado deste contexto
+</Output>
+
+`depositar` peut appeler `registrar`, car les deux sont déclarées dans `Conta`. `ContaPremium` hérite de `Conta` et peut donc appeler `taxa`. Depuis le bloc principal, en revanche, les deux appels sont refusés. Le champ `saldo`, lui, se lit directement avec `c.saldo`.
 
 ## Instancier avec `new`
 
@@ -119,7 +180,7 @@ end.
 
 ## Accéder aux champs et aux méthodes
 
-Utilisez le point pour appeler des méthodes et (lorsque cela est permis) lire les champs d'un objet : `obj.metodo(args)` et `obj.campo`.
+Utilisez le point pour appeler des méthodes (selon leur visibilité) et lire les champs d'un objet : `obj.metodo(args)` et `obj.campo`.
 
 ```npas
 conta.depositar(50.0);
@@ -128,7 +189,7 @@ WriteLn(conta.saldoAtual());
 
 ## Exemple complet : compte bancaire
 
-L'exemple ci-dessous réunit des champs privés, un constructeur, des méthodes publiques, `self` et l'instanciation :
+L'exemple ci-dessous réunit des champs, un constructeur, des méthodes publiques, `self` et l'instanciation :
 
 ```npas
 class ContaBancaria

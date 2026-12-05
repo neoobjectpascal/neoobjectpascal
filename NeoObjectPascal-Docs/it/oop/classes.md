@@ -39,8 +39,8 @@ class ContaBancaria
 end;
 ```
 
-::: warning I campi sono privati per impostazione predefinita
-Ogni campo è **privato** per impostazione predefinita — l'intenzione è che venga acceduto solo dai metodi della classe stessa. Esponi lo stato attraverso metodi pubblici invece di lasciare il campo accessibile direttamente.
+::: warning I campi non hanno visibilità
+I campi non hanno sintassi di visibilità e sono sempre accessibili dall'esterno con `obj.campo`. Per convenzione, esponi lo stato attraverso metodi pubblici invece di leggere e scrivere i campi direttamente.
 :::
 
 ## Il costruttore `Create`
@@ -83,27 +83,61 @@ end;
 
 ## Visibilità: `public`, `private`, `protected`
 
-I modificatori di visibilità documentano l'**intenzione** di accesso di ciascun membro:
+I modificatori di visibilità definiscono chi può chiamare ciascun metodo o procedura, e l'interprete li **applica** in fase di esecuzione:
 
-- `public` — parte dell'interfaccia pubblica; può essere chiamato dall'esterno dell'oggetto.
-- `private` — dettaglio interno, pensato per l'uso solo all'interno della classe.
-- `protected` — interno, ma condiviso con le sottoclassi.
+- `public`: parte dell'interfaccia pubblica; può essere chiamato da qualsiasi punto.
+- `private`: solo il codice dichiarato nella stessa classe può chiamarlo.
+- `protected`: la classe e le sue sottoclassi possono chiamarlo.
+
+Una chiamata non consentita genera un errore catturabile con `try/catch`, `Método privado 'Classe.metodo' não pode ser chamado deste contexto` (oppure `Método protegido ...` per un membro `protected`):
 
 ```npas
-public function saldoAtual(): Real
-begin
-    return self.saldo;
+class Conta
+    var saldo: Real;
+
+    constructor Create(inicial: Real)
+    begin
+        self.saldo := inicial;
+    end;
+
+    public procedure depositar(valor: Real)
+    begin
+        self.saldo := self.saldo + valor;
+        self.registrar("depósito de " + valor);
+    end;
+
+    private procedure registrar(msg: String)
+    begin
+        WriteLn("[LOG] " + msg);
+    end;
 end;
 
-private procedure registrarLog(mensagem: String)
+var c: Conta;
+var erro: String;
+
 begin
-    WriteLn("[LOG] " + mensagem);
-end;
+    c := new Conta(100.0);
+    c.depositar(50.0);
+    WriteLn("Saldo: ", c.saldo);
+
+    try
+    begin
+        c.registrar("de fora");
+    end
+    catch (erro)
+    begin
+        WriteLn("Capturado: ", erro);
+    end;
+end.
 ```
 
-::: info La visibilità come intenzione
-I modificatori sono riconosciuti dal linguaggio e comunicano il contratto della classe. Trattali come documentazione di progettazione: i campi e i metodi privati descrivono dettagli interni da cui altre parti del codice non dovrebbero dipendere.
-:::
+<Output>
+[LOG] depósito de 50.0
+Saldo: 150.0
+Capturado: Método privado 'Conta.registrar' não pode ser chamado deste contexto
+</Output>
+
+`depositar` può chiamare `registrar` perché entrambi appartengono a `Conta`; la chiamata dal blocco principale invece viene rifiutata. Il campo `saldo`, al contrario, si legge liberamente con `c.saldo`.
 
 ## Istanziare con `new`
 
@@ -119,7 +153,7 @@ end.
 
 ## Accedere a campi e metodi
 
-Usa il punto per chiamare i metodi e (quando consentito) leggere i campi di un oggetto: `obj.metodo(args)` e `obj.campo`.
+Usa il punto per chiamare i metodi (quando la visibilità lo consente) e leggere i campi di un oggetto: `obj.metodo(args)` e `obj.campo`.
 
 ```npas
 conta.depositar(50.0);
@@ -128,7 +162,7 @@ WriteLn(conta.saldoAtual());
 
 ## Esempio completo: conto bancario
 
-L'esempio seguente riunisce campi privati, costruttore, metodi pubblici, `self` e istanziazione:
+L'esempio seguente riunisce campi, costruttore, metodi pubblici, `self` e istanziazione:
 
 ```npas
 class ContaBancaria
@@ -181,7 +215,7 @@ Titular: Ana | Saldo: 120.0
 </Output>
 
 ::: tip Oggetti come `Object`
-Puoi anche dichiarare la variabile come `var conta: Object;`. Il tipo `Object` è generico e accetta qualsiasi istanza — utile quando lo stesso codice deve lavorare con oggetti di classi diverse.
+Puoi anche dichiarare la variabile come `var conta: Object;`. Il tipo `Object` è generico e accetta qualsiasi istanza, utile quando lo stesso codice deve lavorare con oggetti di classi diverse.
 :::
 
 Una volta pronta una classe, il passo successivo è riutilizzare e specializzare il comportamento. Prosegui verso [Ereditarietà e polimorfismo](./inheritance-polymorphism).

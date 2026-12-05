@@ -4,7 +4,7 @@ Operatoren kombinieren Werte in Ausdrücken. NeoObjectPascal hat arithmetische O
 
 ## Arithmetische Operatoren
 
-Die vier arithmetischen Operatoren sind `+`, `-`, `*` und `/`:
+Die arithmetischen Operatoren sind `+`, `-`, `*`, `/`, `div` und `mod`:
 
 ```npas
 begin
@@ -12,6 +12,7 @@ begin
     WriteLn(7 - 3);
     WriteLn(7 * 3);
     WriteLn(10 / 4);
+    WriteLn(10 / 2);
 end.
 ```
 
@@ -20,12 +21,66 @@ end.
 4
 21
 2.5
+5.0
 </Output>
 
-Der Operator `/` ist die **Division**. Wenn die Operanden ein gebrochenes Ergebnis erzeugen, ist es `Real`.
+Der Operator `/` ist die **Division** und liefert **immer** einen `Real`, auch wenn die Division aufgeht: `10 / 2` ergibt `5.0`, nicht `5`.
 
-::: warning Division durch Null
-Die Division durch Null **löst einen Fehler** zur Laufzeit aus. Sie können ihn mit `try/catch` abfangen — siehe [Fehlerbehandlung](./error-handling).
+### Ganzzahlige Division: `div` und `mod`
+
+Für ganzzahlige Arithmetik gibt es zwei Operatoren nach Art von Pascal:
+
+- `div` liefert den ganzzahligen Quotienten, in Richtung null abgeschnitten (`7 div 2` ergibt `3`, `-7 div 2` ergibt `-3`).
+- `mod` liefert den Rest der Division (`7 mod 3` ergibt `1`).
+
+```npas
+begin
+    WriteLn(7 / 2);
+    WriteLn(7 div 2);
+    WriteLn(-7 div 2);
+    WriteLn(7 mod 3);
+    WriteLn(2 + 7 mod 3 * 2);
+end.
+```
+
+<Output>
+3.5
+3
+-3
+1
+4
+</Output>
+
+`div` und `mod` haben denselben Vorrang wie `*` und `/`. Deshalb wird `2 + 7 mod 3 * 2` als `2 + ((7 mod 3) * 2)` ausgewertet. Beide sind reservierte Wörter und können nicht als Namen von Variablen oder Funktionen verwendet werden.
+
+::: warning Nur ganze Zahlen, nie durch Null
+`div` und `mod` verlangen ganzzahlige Operanden; mit einem `Real` lösen sie einen Laufzeitfehler aus. Die Division durch Null (mit `/`, `div` oder `mod`) **löst ebenfalls einen Fehler** zur Laufzeit aus. Beide Fehler können Sie mit `try/catch` abfangen (siehe [Fehlerbehandlung](./error-handling)):
+
+```npas
+begin
+    try
+    begin
+        WriteLn(7 div 0);
+    end
+    catch (e)
+    begin
+        WriteLn("Fehler: ", e);
+    end;
+    try
+    begin
+        WriteLn(7.5 mod 2);
+    end
+    catch (e)
+    begin
+        WriteLn("Fehler: ", e);
+    end;
+end.
+```
+
+<Output>
+Fehler: Division by zero
+Fehler: O operador mod exige valores inteiros
+</Output>
 :::
 
 ## String-Verkettung
@@ -164,7 +219,7 @@ Vom höchsten zum niedrigsten Vorrang (Operatoren auf derselben Ebene werden von
 | Ebene | Operatoren                     |
 | ----- | ------------------------------ |
 | 1     | `a[i]` (Index), Aufrufe        |
-| 2     | `*`, `/`                       |
+| 2     | `*`, `/`, `div`, `mod`         |
 | 3     | `+`, `-`                       |
 | 4     | `=`, `<>`, `<`, `>`, `<=`, `>=`|
 | 5     | `and`                          |

@@ -205,8 +205,9 @@ verify calcularDesconto;
 verify EmailService enviarEmail;
 ```
 
-- `mock Alvo metodo thenReturn valor;` — geben Sie bei Klassenmethoden die Klasse und die Methode an. Bei eigenständigen Funktionen geben Sie nur den Namen an. Die Punktschreibweise (`mock EmailService.enviarEmail thenReturn true;`) wird ebenfalls akzeptiert.
-- `verify Alvo metodo;` — lässt den Test fehlschlagen, wenn das gemockte Ziel nie aufgerufen wurde.
+- `mock Classe metodo thenReturn valor;`: Bei Klassenmethoden geben Sie die Klasse und die Methode an. Die Punktschreibweise (`mock EmailService.enviarEmail thenReturn true;`) wird ebenfalls akzeptiert.
+- `mock funcao thenReturn valor;`: Bei eigenständigen Funktionen (auf oberster Ebene deklariert) geben Sie nur den Namen an, zum Beispiel `mock calcularDesconto thenReturn 50;`.
+- `verify Classe metodo;` bzw. `verify funcao;`: lässt den Test fehlschlagen, wenn das gemockte Ziel nie aufgerufen wurde (Meldung `Expected function calcularDesconto to be called`).
 
 Die Konvention ist, **die Mocks im GIVEN-Block zu deklarieren** und **die `verify`-Aufrufe im THEN-Block durchzuführen**.
 
@@ -266,7 +267,7 @@ end;
 
 ### Beispiel: eine eigenständige Funktion mocken
 
-Derselbe Mechanismus funktioniert für Funktionen auf oberster Ebene. Hier ersetzen wir eine Berechnung durch einen festen Wert:
+Derselbe Mechanismus funktioniert für Funktionen auf oberster Ebene: `mock` ersetzt den Rückgabewert der Funktion, und `verify` prüft, ob sie aufgerufen wurde. Hier ersetzen wir eine Berechnung durch einen festen Wert:
 
 ```npas
 function calcularDesconto(valor: Integer): Integer
@@ -298,6 +299,6 @@ Das aktuelle Mocking ersetzt den vollständigen Rückgabewert des Ziels und prü
 
 ## Nächste Schritte
 
-Mit automatisierten Tests an Ort und Stelle ist der nächste natürliche Schritt, das Verhalten zur Laufzeit zu untersuchen. Weiter geht es mit [Debugger, VS Code und Ausführung in der Cloud](./debugging-tools).
+Mit automatisierten Tests an Ort und Stelle ist der nächste natürliche Schritt, das Verhalten zur Laufzeit zu untersuchen. Weiter geht es mit [Debugger und VS-Code-Erweiterung](./debugging-tools).
 
 Um die in den Beispielen verwendete Klassenmodellierung noch einmal durchzugehen, siehe [Klassen und Objekte](../oop/classes). Eine Sammlung vollständiger Programme finden Sie unter [Beispiele](../reference/examples).

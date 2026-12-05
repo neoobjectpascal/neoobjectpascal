@@ -34,13 +34,38 @@ var total: Integer;   // declaração no topo
 begin
     total := 100;
     var imposto: Integer;   // declaração dentro do bloco
-    imposto := total / 10;
+    imposto := total div 10;
     WriteLn("Imposto: ", imposto);
 end.
 ```
 
 <Output>
 Imposto: 10
+</Output>
+
+`div` est la division entière. L'opérateur `/` produit toujours un `Real` ; voir [Opérateurs](./operators).
+
+### Déclarer avant d'affecter
+
+Affecter une valeur à une variable jamais déclarée est une erreur d'exécution : `Variável 'nom' não declarada`. Une faute de frappe dans un nom de variable arrête donc le programme au lieu de créer en silence une nouvelle variable. Comme toute erreur d'exécution, elle peut être capturée avec `try/catch` :
+
+```npas
+var erro: String;
+
+begin
+    try
+    begin
+        contador := 10;
+    end
+    catch (erro)
+    begin
+        WriteLn("Capturé : ", erro);
+    end;
+end.
+```
+
+<Output>
+Capturé : Variável 'contador' não declarada
 </Output>
 
 ## Les dix types
@@ -54,8 +79,8 @@ NeoObjectPascal dispose de dix types intégrés :
 | `String`  | Texte                                                 | `"olá"`, `'mundo'`           |
 | `Boolean` | Valeur logique                                        | `true`, `false`              |
 | `Array`   | Collection ordonnée de valeurs                        | `[1, 2, 3]`, `["a", "b"]`    |
-| `Object`  | Type générique (instances, JSON/CSV, valeurs diverses)| `new Pessoa("Ana")`          |
-| `Date`    | Date calendaire (ISO `yyyy-MM-dd`)                   | `today()`, `date(2026,12,25)`|
+| `Object`  | Type générique (instances, données lues, valeurs diverses)| `new Pessoa("Ana")`          |
+| `Date`    | Date calendaire (format `yyyy-MM-dd`)                | `today()`, `date(2026,12,25)`|
 | `Time`    | Heure de la journée (`HH:mm:ss`)                     | `currentTime()`, `time(10,30,0)`|
 | `DateTime`| Date et heure combinées                               | `now()`                      |
 | `Currency`| Montant décimal exact (sans erreur de virgule flottante)| `currency(199.90)`         |

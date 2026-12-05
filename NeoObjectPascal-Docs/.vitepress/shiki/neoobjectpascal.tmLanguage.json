@@ -30,6 +30,9 @@
       "include": "#label"
     },
     {
+      "include": "#class-declaration"
+    },
+    {
       "include": "#function-declaration"
     },
     {
@@ -54,10 +57,13 @@
       "include": "#type-declaration"
     },
     {
-      "include": "#declaration"
+      "include": "#keywords"
     },
     {
-      "include": "#keywords"
+      "include": "#strings"
+    },
+    {
+      "include": "#declaration"
     }
   ],
   "repository": {
@@ -272,7 +278,7 @@
           "name": "storage.type.objectpascal"
         }
       },
-      "end": "(?=;)",
+      "end": "(?i)(?=;|\\bbegin\\b)",
       "patterns": [
         {
           "include": "#comment"
@@ -413,7 +419,7 @@
         },
         {
           "name": "meta.declaration.objectpascal",
-          "begin": "(?i)\\b([_a-z][0-9_a-z]*)\\b",
+          "begin": "(?i)\\b(?!(?:begin|end|class|record|test|describe|it|mock|whenCall|thenReturn|verify|assert|expect|toBe|toEqual|toBeTrue|toBeFalse|toBeNull|try|catch|finally|raise|do|else|for|if|in|then|while|to|return|new|and|or|not|div|mod|var|type|uses|function|procedure|constructor|destructor|public|private|protected|virtual|override|extends|implements|true|false|result|into|java|interface|implementation|unit|program|array|case|self|inherited|nil)\\b)([_a-z][0-9_a-z]*)\\b",
           "beginCaptures": {
             "1": {
               "name": "variable.other.objectpascal"
@@ -562,12 +568,15 @@
       ]
     },
     "class-declaration": {
-      "begin": "(?i)\\b(class)\\b(?:\\s*\\((.*?)\\))?",
+      "begin": "(?i)\\b(class)\\b(?:\\s+([A-Za-z_][0-9A-Za-z_]*))?(?:\\s*\\(\\s*([A-Za-z_][0-9A-Za-z_]*)\\s*\\))?",
       "beginCaptures": {
         "1": {
           "name": "keyword.control.objectpascal"
         },
         "2": {
+          "name": "entity.name.class.objectpascal"
+        },
+        "3": {
           "name": "entity.name.type.objectpascal"
         }
       },
@@ -579,17 +588,31 @@
       },
       "patterns": [
         {
+          "match": "(?i)\\b(extends|implements)\\b\\s*([A-Za-z_][0-9A-Za-z_]*)?",
+          "captures": {
+            "1": {
+              "name": "keyword.control.oo.neoobjectpascal"
+            },
+            "2": {
+              "name": "entity.name.type.objectpascal"
+            }
+          }
+        },
+        {
           "include": "#comment"
         },
         {
           "name": "storage.type.method.objectpascal",
-          "match": "(?i)(private|public|protected|virtual|override|constructor|destructor|function|procedure|var)\\b"
+          "match": "(?i)\\b(private|public|protected|virtual|override|var)\\b"
         },
         {
           "include": "#function-declaration"
         },
         {
           "include": "#property"
+        },
+        {
+          "include": "#function-body"
         },
         {
           "include": "#declaration"
@@ -822,7 +845,7 @@
         },
         {
           "name": "keyword.operator.boolean.neoobjectpascal",
-          "match": "(?i)\\b(and|or|not)\\b"
+          "match": "(?i)\\b(and|or|not|div|mod)\\b"
         },
         {
           "name": "keyword.control.oo.neoobjectpascal",

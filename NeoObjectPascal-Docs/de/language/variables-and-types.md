@@ -34,7 +34,7 @@ var total: Integer;   // declaração no topo
 begin
     total := 100;
     var imposto: Integer;   // declaração dentro do bloco
-    imposto := total / 10;
+    imposto := total div 10;
     WriteLn("Imposto: ", imposto);
 end.
 ```
@@ -42,6 +42,29 @@ end.
 <Output>
 Imposto: 10
 </Output>
+
+`div` ist die ganzzahlige Division. Der Operator `/` liefert immer einen `Real`; siehe [Operatoren](./operators).
+
+::: warning Nicht deklarierte Variablen
+Die Zuweisung an eine Variable, die nie mit `var` deklariert wurde, löst den Laufzeitfehler `Variável 'nome' não declarada` aus. Der Fehler lässt sich mit `try/catch` abfangen:
+
+```npas
+begin
+    try
+    begin
+        contador := 5;
+    end
+    catch (e)
+    begin
+        WriteLn("Capturado: ", e);
+    end;
+end.
+```
+
+<Output>
+Capturado: Variável 'contador' não declarada
+</Output>
+:::
 
 ## Die zehn Typen
 

@@ -150,23 +150,26 @@ end.
 
 ### 4. **internal.collections** - Coleções e Arrays
 
-Biblioteca com funções para trabalhar com arrays e listas (implementação conceitual).
+Funções sobre os arrays nativos da linguagem. Os índices começam em 0, como em `a[0]`, e toda função devolve um array novo: o array recebido nunca é alterado. A biblioteca é implementada em Java (`CollectionsLibrary`) e carregada por `uses internal.collections`.
 
 #### Funções Básicas:
-- `createArray(): Object` - Cria array vazio
-- `arraySize(arr: Object): Integer` - Tamanho do array
-- `arrayIsEmpty(arr: Object): Boolean` - Verifica se está vazio
-- `arrayFirst(arr: Object): Object` - Primeiro elemento
-- `arrayLast(arr: Object): Object` - Último elemento
+- `createArray()`, `arraySize(arr)`, `arrayIsEmpty(arr)`, `arrayIsNotEmpty(arr)`
+- `arrayFirst(arr)`, `arrayLast(arr)`: devolvem `nil` se o array estiver vazio
 
 #### Funções de Busca:
-- `arrayContains(arr: Object, value: Object): Boolean` - Verifica se contém valor
-- `arrayIndexOf(arr: Object, value: Object): Integer` - Índice do valor
+- `arrayContains(arr, valor)`, `arrayIndexOf(arr, valor)` (devolve -1 se não achar), `arrayCount(arr, valor)`
 
 #### Funções de Transformação:
-- `arrayReverse(arr: Object): Object` - Inverte array
-- `arraySort(arr: Object): Object` - Ordena array
-- `arrayUnique(arr: Object): Object` - Remove duplicatas
+- `arrayReverse`, `arraySort`, `arraySortDesc`, `arrayUnique`
+- `arraySlice(arr, inicio, fim)`: `fim` não entra
+- `arrayConcat(a, b)`, `arrayAppend(arr, valor)`
+- `arrayRange(inicio, fim)` (inclui `fim`), `arrayFill(tamanho, valor)`, `arrayZip(a, b)`, `arrayPartition(arr, tamanho)`
+
+#### Agregação e funções de ordem superior:
+- `arraySum` (Integer se todos forem inteiros), `arrayAverage` (Real), `arrayMax`, `arrayMin`, `arrayJoin(arr, separador)`
+- `arrayMap(arr, f)`, `arrayFilter(arr, f)`, `arrayReduce(arr, f, inicial)`, `arrayForEach(arr, f)`
+
+Argumentos de tipo errado (por exemplo, um número no lugar do array) geram um erro que pode ser capturado com `try`/`catch`.
 
 ### 5. **internal.file** - Operações com Arquivos
 
@@ -194,7 +197,7 @@ src/main/resources/internal/
 ├── math.npas
 ├── string.npas
 ├── datetime.npas
-├── collections.npas
+├── (collections: nativa, em CollectionsLibrary.java)
 └── file.npas
 ```
 

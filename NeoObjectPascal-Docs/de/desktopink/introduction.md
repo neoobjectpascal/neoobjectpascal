@@ -1,64 +1,90 @@
-# DesktopInk — Einführung
+# DesktopInk: Einführung
 
-**DesktopInk** ist das native Desktop-Anwendungs-Framework von NeoObjectPascal. Mit `uses desktopink;` erstellen Sie native Fenster mit deklarativen visuellen Komponenten, hellem/dunklem Design und demselben reaktiven Modell wie die anderen Laufzeiten.
+**DesktopInk** erzeugt native Desktop-Fenster aus einem NeoObjectPascal-Programm. Es ist neben TerminalInk (Terminal) und WebInk (Browser) das dritte Oberflächen-Framework der Sprache und folgt demselben Modell: Der Zustand liegt in globalen Variablen, die Handler sind gewöhnliche Funktionen, und ein Bildschirm ist eine Funktion, die einen Komponentenbaum zurückgibt.
 
-Anders als TerminalInk (Terminal) und WebInk (Webserver) öffnet DesktopInk ein **echtes Swing/Java2D-Fenster** — ohne externe Abhängigkeiten. Jede Komponente wird vom Framework mit abgerundeten Ecken, Systemtypografie und einem professionellen, von [shadcn/ui](https://ui.shadcn.com) inspirierten Erscheinungsbild gezeichnet.
+Anders als TerminalInk und WebInk öffnet DesktopInk ein **echtes Swing-Fenster**, ohne externe Abhängigkeiten. Jede Komponente wird vom Framework gezeichnet, in einem hellen oder dunklen Design.
 
 ```npas
 uses desktopink;
 
-function haupt(): Object
+var cliques: Integer;
+
+function contar(): Boolean
 begin
-    return Window(#{ padding: 24 }, [
-        Heading(#{ level: 1, text: "Hallo, DesktopInk!" }),
-        Text(#{}, "Dies ist ein natives Fenster.")
+    cliques := cliques + 1;
+    return true;
+end;
+
+function tela(): Object
+begin
+    return Window(#{}, [
+        Heading(#{ level: 1 }, "Contador"),
+        Text(#{}, "Cliques: " + cliques),
+        Button(#{ onClick: contar }, "Somar")
     ]);
 end;
 
 begin
-    render(#{ haupt: haupt }, #{
-        title: "Meine App",
-        width: 800,
-        height: 600,
-        centered: true,
-        theme: "auto"
-    });
+    cliques := 0;
+    render(#{ principal: tela }, #{ title: "Contador", width: 480, height: 320, centered: true });
 end.
 ```
 
-:::tip TerminalInk, WebInk und DesktopInk mischen sich nicht
-Ein Programm ist **entweder vollständig TerminalInk, WebInk oder DesktopInk**. Die Verwendung zweier verschiedener UI-`uses` im selben Programm erzeugt einen klaren Fehler.
+- `uses desktopink;` registriert die Komponenten und `render`.
+- `render(telas, opcoes)` öffnet das Fenster und blockiert, bis es geschlossen wird. Die erste Funktion in `telas` ist der angezeigte Bildschirm.
+- In einer Umgebung ohne Bildschirm (zum Beispiel auf einem Server für CI (Continuous Integration)) öffnet `render` nichts, gibt im Terminal einen Hinweis aus und kehrt zurück.
+
+::: tip TerminalInk, WebInk und DesktopInk mischen sich nicht
+Ein Programm verwendet nur ein Oberflächen-Framework. Werden `desktopink` und `terminalink` oder `webink` im selben Programm geladen, gibt es einen Fehler.
 :::
 
-## Optionen für render
+## Optionen für `render`
 
 Das zweite Argument von `render` akzeptiert diese Optionen:
 
-| Option     | Typ     | Standard | Beschreibung                          |
-|------------|---------|----------|---------------------------------------|
-| `title`    | String  | App-Name | Fenstertitel                          |
-| `width`    | Integer | 960      | Anfangsbreite                         |
-| `height`   | Integer | 720      | Anfangshöhe                           |
-| `centered` | Boolean | `true`   | Fenster zentrieren                    |
-| `maximized`| Boolean | `false`  | Fenster maximiert öffnen              |
-| `theme`    | String  | `"auto"` | `"light"`, `"dark"` oder `"auto"` (System) |
+| Option | Standard | Wirkung |
+| --- | --- | --- |
+| `title` | `"DesktopInk"` | Fenstertitel |
+| `width`, `height` | `960`, `720` | Anfangsgröße in Pixeln |
+| `centered` | `true` | Zentriert das Fenster auf dem Bildschirm (wird bei `maximized` ignoriert) |
+| `maximized` | `false` | Öffnet das Fenster maximiert |
+| `theme` | `"auto"` | `"light"`, `"dark"`, `"system"` oder `"auto"` (die beiden letzten folgen dem Erscheinungsbild des Systems) |
+
+```npas
+render(#{ principal: tela }, #{
+    title: "Dashboard",
+    width: 1100,
+    height: 720,
+    centered: true,
+    maximized: false,
+    theme: "dark"
+});
+```
 
 ## Design
 
-DesktopInk bietet zwei vollständige Designs — hell und dunkel — plus den Modus `auto`, der der Systemeinstellung folgt. Die visuellen Tokens werden mit WebInk geteilt, sodass beide Laufzeiten wie dasselbe Produkt aussehen.
+DesktopInk hat ein helles und ein dunkles Design mit jeweils 13 semantischen Farben (Hintergrund, Text, Primär- und Sekundärfarbe, Rahmen, Warnfarbe für destruktive Aktionen und weitere). `"system"` und `"auto"` sind gleichwertig: Sie wählen zwischen hell und dunkel anhand der Helligkeit des Hintergrunds im aktiven Swing-Look-and-Feel. `"auto"` ist der Standard, wenn Sie `theme` weglassen.
 
-Wechseln Sie das Design mit:
+Das Design wird beim Öffnen des Fensters festgelegt. Ein Wechsel zur Laufzeit ist nicht möglich; die Funktion `setTheme` von TerminalInk und WebInk gibt es in DesktopInk nicht.
 
-```npas
-setTheme("dark");
-setTheme("light");
-setTheme("auto");
-```
+## Aktualisierungszyklus
 
-## Komponenten
+1. Der Benutzer interagiert mit einer Komponente.
+2. Swing ruft den passenden NeoObjectPascal-Handler auf, der den globalen Zustand ändert.
+3. Die Laufzeit zeichnet das Fenster neu: Sie ruft die Bildschirmfunktion erneut auf und ersetzt den Inhalt des Fensters durch den neuen Baum.
 
-DesktopInk bietet über 25 Komponenten, von Layout bis zu Formularen, Tabellen, Diagrammen und Modalen. Siehe die [vollständige Komponentenliste](./components).
+Neu gezeichnet wird nach `onClick` von `Button`, nach `onChange` von `Select`, `Checkbox` und einer Zelle von `Table`, nach `onRowClick`, nach `onSave` und nach dem `onClose` eines Modals.
 
-## Nächste Schritte
+::: info Textfelder behalten Fokus und Cursor
+Das `onChange` von `TextInput`, `PasswordInput` und `TextArea` zeichnet das Fenster absichtlich **nicht** neu: Würde das Feld bei jedem Tastendruck ersetzt, verlöre es Fokus und Cursor. Der neue Wert steht bereits im Zustand und erscheint beim nächsten Ereignis, das neu zeichnet.
+:::
 
-Erkunden Sie alle [DesktopInk-Komponenten](./components).
+Die Handler laufen im EDT (Event Dispatch Thread), dem Ereignis-Thread von Swing. Ein langsamer Handler friert das Fenster ein, bis er fertig ist.
+
+## Bekannte Einschränkungen
+
+- Es gibt keine Navigation zwischen Bildschirmen (`navigate`) und keinen Designwechsel zur Laufzeit (`setTheme`); beides existiert in TerminalInk und WebInk.
+- Es gibt keine Diagramme (`Chart`); diese existieren in WebInk.
+- Jedes Ereignis baut den gesamten Komponentenbaum neu auf. Sehr große Bildschirme können dadurch langsam werden.
+
+Sehen Sie sich als Nächstes alle [DesktopInk-Komponenten](./components) an.

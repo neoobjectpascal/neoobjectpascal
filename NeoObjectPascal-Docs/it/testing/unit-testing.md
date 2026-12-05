@@ -186,12 +186,12 @@ Punta a mantenere la copertura all'**80% o più** dei metodi pubblici delle tue 
 :::
 
 ::: info Codice di uscita
-L'esecutore restituisce un codice di uscita diverso da zero quando ci sono fallimenti, il che permette di usarlo direttamente nelle pipeline di CI/CD.
+L'esecutore restituisce un codice di uscita diverso da zero quando ci sono fallimenti, il che permette di usarlo direttamente nelle pipeline di CI/CD (Continuous Integration/Continuous Delivery).
 :::
 
 ## Mocking
 
-I test unitari devono essere veloci e prevedibili. Quando l'unità che stai testando dipende da qualcosa di esterno — un servizio di posta elettronica, un'API, un database — non vuoi far scattare la chiamata reale. È qui che entra in gioco il **mocking**: sostituisci una funzione o un metodo con una versione che restituisce un valore fisso, e poi verifichi che sia stata chiamata.
+I test unitari devono essere veloci e prevedibili. Quando l'unità che stai testando dipende da qualcosa di esterno, come un servizio di posta elettronica, un'API (Application Programming Interface) o un database, non vuoi far scattare la chiamata reale. È qui che entra in gioco il **mocking**: sostituisci una funzione o un metodo con una versione che restituisce un valore fisso, e poi verifichi che sia stata chiamata.
 
 ### Sintassi
 
@@ -205,8 +205,9 @@ verify calcularDesconto;
 verify EmailService enviarEmail;
 ```
 
-- `mock Alvo metodo thenReturn valor;` — per i metodi di classe, indica la classe e il metodo. Per le funzioni isolate, indica solo il nome. È accettata anche la forma con punto (`mock EmailService.enviarEmail thenReturn true;`).
-- `verify Alvo metodo;` — fa fallire il test se il target mockato non è mai stato chiamato.
+- `mock Classe metodo thenReturn valor;`: per i metodi di classe, indica la classe e il metodo. È accettata anche la forma con punto (`mock EmailService.enviarEmail thenReturn true;`).
+- `mock funzione thenReturn valor;`: per le funzioni isolate (dichiarate fuori da una classe), indica solo il nome, come in `mock calcularDesconto thenReturn 50;`.
+- `verify Classe metodo;` oppure `verify funzione;`: fa fallire il test se il target mockato non è mai stato chiamato.
 
 La convenzione è **dichiarare i mock nel blocco GIVEN** ed **eseguire i `verify` nel blocco THEN**.
 
@@ -266,7 +267,7 @@ end;
 
 ### Esempio: mockare una funzione isolata
 
-Lo stesso meccanismo funziona per le funzioni di primo livello. Qui sostituiamo un calcolo con un valore fisso:
+Lo stesso meccanismo funziona per le funzioni di primo livello: `mock` sostituisce la funzione e `verify` controlla che sia stata chiamata. Qui sostituiamo un calcolo con un valore fisso:
 
 ```npas
 function calcularDesconto(valor: Integer): Integer
@@ -298,6 +299,6 @@ Il mocking attuale sostituisce l'intero valore di ritorno del target e verifica 
 
 ## Prossimi passi
 
-Con i test automatizzati al loro posto, il passo naturale è imparare a investigare i comportamenti a runtime. Continua in [Debugger, VS Code e esecuzione nel cloud](./debugging-tools).
+Con i test automatizzati al loro posto, il passo naturale è imparare a investigare i comportamenti a runtime. Continua in [Debugger ed estensione di VS Code](./debugging-tools).
 
 Per rivedere la modellazione delle classi usata negli esempi, consulta [Classi e oggetti](../oop/classes). Una raccolta di programmi completi si trova in [Esempi](../reference/examples).

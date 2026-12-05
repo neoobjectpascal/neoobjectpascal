@@ -1,6 +1,6 @@
 # Installation und erstes Programm
 
-Der NeoObjectPascal-Interpreter wird als **ausführbare JAR-Datei** ausgeliefert, sodass Sie lediglich **Java 11 oder höher** installiert haben müssen.
+Der NeoObjectPascal-Interpreter wird als **ausführbare JAR-Datei** (Java Archive) ausgeliefert, sodass Sie lediglich **Java 11 oder höher** installiert haben müssen.
 
 ## Voraussetzungen
 
@@ -53,11 +53,11 @@ Der Interpreter akzeptiert mehrere Flags:
 | Flag | Beschreibung |
 |------|-----------|
 | _(keine)_ | Führt die `.npas`-Datei aus |
-| `-q`, `--no-warnings` | Unterdrückt Analysewarnungen |
+| `-q`, `--no-warnings` | Unterdrückt Analysewarnungen (Syntaxfehler werden immer angezeigt) |
 | `-t`, `--test` | Testmodus (führt eine `.test.npas` aus) |
 | `-ta`, `--test-all <dir>` | Führt alle Tests rekursiv aus, mit Abdeckung |
 | `-d`, `--debug` | Interaktiver Debugger-Modus |
-| `--dap` | DAP-Modus (Integration mit VS Code) |
+| `--dap` | Modus für DAP (Debug Adapter Protocol), zur Integration mit VS Code |
 | `--build <Datei> [--icon png] [--name] [--output] [--target]` | Erzeugt eine native ausführbare Datei (exe/app/bin) |
 | `--execute-on-cloud <url> <proj> <user> <pass>` | Führt in der NeoObjectPascalCloud aus |
 | `-h`, `--help` | Zeigt die Hilfe an |
@@ -71,7 +71,7 @@ java -jar neoobjectpascal.jar --test-all ./examples
 ```
 
 ::: tip Empfohlener Editor
-Installieren Sie die **VS-Code-Erweiterung** für NeoObjectPascal und erhalten Sie Syntaxhervorhebung, Ausführung, Tests und integriertes Debugging. Siehe [Debugger, VS Code und Cloud](../testing/debugging-tools).
+Installieren Sie die **VS-Code-Erweiterung** für NeoObjectPascal und erhalten Sie Syntaxhervorhebung, Ausführung, Tests und integriertes Debugging. Siehe [Debugger und VS-Code-Erweiterung](../testing/debugging-tools).
 :::
 
 Jetzt, da Sie Code ausführen können, wollen wir die [Struktur eines Programms](./program-structure) verstehen.

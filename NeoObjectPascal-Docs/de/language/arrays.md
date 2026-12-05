@@ -144,7 +144,7 @@ Ein Zugriff außerhalb der Grenzen erzeugt einen Fehler, den Sie in `try/catch` 
 
 ## Hilfsfunktionen
 
-Für fortgeschrittenere Operationen — sortieren, filtern, abbilden, summieren, verketten — importieren Sie die Bibliothek `internal.collections`:
+Für fortgeschrittenere Operationen (sortieren, filtern, abbilden, summieren, verketten) importieren Sie die Bibliothek `internal.collections`:
 
 ```npas
 uses internal.collections;
@@ -164,7 +164,7 @@ Soma: 6
 </Output>
 
 ::: tip Vollständige Sammlungen
-`internal.collections` bietet `arraySort`, `arrayFilter`, `arrayMap`, `arrayReduce`, `arrayReverse`, `arrayContains` und vieles mehr. Siehe [Interne Bibliotheken](../features/internal-libraries).
+`internal.collections` bietet `arraySort`, `arrayFilter`, `arrayMap`, `arrayReduce`, `arrayReverse`, `arrayContains` und vieles mehr. Die Funktionen arbeiten direkt auf nativen Arrays, verwenden nullbasierte Indizes wie `a[0]` und geben immer ein **neues** Array zurück, ohne das Original zu verändern. Siehe [Interne Bibliotheken](../features/internal-libraries#internal-collections).
 :::
 
 Als Nächstes lernen Sie, mit Ausführungsfehlern in [Fehlerbehandlung](./error-handling) umzugehen.

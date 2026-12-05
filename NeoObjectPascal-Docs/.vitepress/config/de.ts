@@ -54,7 +54,7 @@ export const deConfig: LocaleSpecificConfig<DefaultTheme.Config> = {
       desktopinkIntro: 'Einführung',
       desktopinkComponents: 'Komponenten',
       unitTesting: 'Unit-Tests und Mocking',
-      debuggingTools: 'Debugger, VS Code & Cloud',
+      debuggingTools: 'Debugger und VS Code',
       buildingExecutables: 'Native ausführbare Dateien erstellen',
       languageReference: 'Sprachreferenz',
       examples: 'Beispielgalerie'

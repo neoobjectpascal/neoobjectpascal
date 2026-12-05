@@ -18,7 +18,7 @@ NEO
 Julho
 </Output>
 
-Comme elles sont chargées depuis l'intérieur du JAR, elles sont toujours disponibles, quel que soit le répertoire du projet. Consultez [Modules et uses](./modules) pour la mécanique de `uses`.
+Comme elles sont chargées depuis l'intérieur du JAR (Java ARchive) de l'interpréteur, elles sont toujours disponibles, quel que soit le répertoire du projet. Consultez [Modules et uses](./modules) pour la mécanique de `uses`.
 
 ## `internal.string`
 
@@ -148,7 +148,7 @@ end.
 ```
 
 <Output>
-pdf
+.pdf
 notas.txt
 docs/notas.txt
 true
@@ -156,32 +156,95 @@ true
 
 ## `internal.collections`
 
-Fonctions pour manipuler les tableaux et les listes.
+Fonctions pour manipuler les tableaux natifs du langage. Les indices commencent à 0, comme dans `a[0]`, et aucune fonction ne modifie le tableau reçu : celles qui transforment renvoient toujours un **nouveau** tableau. Un argument du mauvais type (par exemple un nombre à la place d'un tableau) lève une erreur que vous pouvez capturer avec `try/catch`.
 
-| Catégorie | Fonctions |
-| --------- | ------- |
-| Basiques | `createArray`, `arraySize`, `arrayIsEmpty`, `arrayFirst`, `arrayLast` |
-| Recherche | `arrayContains`, `arrayIndexOf` |
-| Transformation | `arrayReverse`, `arraySlice`, `arraySort`, `arraySortDesc`, `arrayUnique`, `arrayConcat` |
-| Agrégation | `arraySum`, `arrayMax`, `arrayMin`, `arrayJoin`, `arrayReduce` |
-| Ordre supérieur | `arrayMap`, `arrayFilter`, `arrayRange` |
+| Fonction | Description |
+| ------ | --------- |
+| `createArray()` | Crée un tableau vide |
+| `arraySize(arr)` | Nombre d'éléments |
+| `arrayIsEmpty(arr)` / `arrayIsNotEmpty(arr)` | Si le tableau est (ou non) vide |
+| `arrayFirst(arr)` / `arrayLast(arr)` | Premier / dernier élément (valeur nulle, affichée `null`, si le tableau est vide) |
+| `arrayContains(arr, v)` | Si `v` est présent |
+| `arrayIndexOf(arr, v)` | Indice de la première occurrence de `v` (`-1` si absent) |
+| `arrayCount(arr, v)` | Nombre d'occurrences de `v` |
+| `arrayReverse(arr)` | Éléments en ordre inverse |
+| `arraySlice(arr, start, end)` | Éléments de `start` jusqu'à `end` exclu |
+| `arraySort(arr)` / `arraySortDesc(arr)` | Tri croissant / décroissant |
+| `arrayUnique(arr)` | Retire les doublons en gardant la première occurrence |
+| `arrayConcat(a, b)` | Éléments de `a` suivis de ceux de `b` |
+| `arrayAppend(arr, v)` | Copie de `arr` avec `v` ajouté à la fin |
+| `arraySum(arr)` | Somme (`Integer` si tous les éléments sont entiers, sinon `Real`) |
+| `arrayAverage(arr)` | Moyenne en `Real` (erreur si le tableau est vide) |
+| `arrayMax(arr)` / `arrayMin(arr)` | Plus grand / plus petit élément |
+| `arrayJoin(arr, sep)` | Chaîne avec les éléments séparés par `sep` |
+| `arrayMap(arr, f)` | Applique `f` à chaque élément |
+| `arrayFilter(arr, f)` | Garde les éléments pour lesquels `f` renvoie `true` |
+| `arrayReduce(arr, f, initial)` | Accumule avec `f(acc, item)` à partir de `initial` |
+| `arrayForEach(arr, f)` | Appelle `f` pour chaque élément |
+| `arrayRange(start, end)` | Entiers de `start` à `end`, bornes incluses |
+| `arrayFill(size, value)` | Tableau de `size` éléments valant `value` |
+| `arrayZip(a, b)` | Paires `[a[i], b[i]]` |
+| `arrayPartition(arr, size)` | Découpe en blocs de `size` éléments |
+
+Les fonctions passées à `arrayMap`, `arrayFilter`, `arrayReduce` et `arrayForEach` sont des fonctions ordinaires, désignées par leur nom sans parenthèses :
 
 ```npas
 uses internal.collections;
 
-var lista: Object;
+function dobro(n: Integer): Integer
+begin
+    return n * 2;
+end;
+
+function ehPar(n: Integer): Boolean
+begin
+    return n mod 2 = 0;
+end;
+
+function somar(acc: Integer, item: Integer): Integer
+begin
+    return acc + item;
+end;
+
+var notas: Array;
+var ordenadas: Array;
 
 begin
-    lista := createArray();
-    WriteLn("Vazio? ", arrayIsEmpty(lista));
-    WriteLn("Tamanho: ", arraySize(lista));
+    notas := [7, 3, 9, 3, 5];
+    ordenadas := arraySort(notas);
+    WriteLn("Original: ", arrayJoin(notas, ", "));
+    WriteLn("Ordenadas: ", arrayJoin(ordenadas, ", "));
+    WriteLn("Sem repetição: ", arrayJoin(arrayUnique(notas), ", "));
+    WriteLn("Primeira e última: ", arrayFirst(notas), " e ", arrayLast(notas));
+    WriteLn("Posição do 9: ", arrayIndexOf(notas, 9));
+    WriteLn("Quantos 3: ", arrayCount(notas, 3));
+    WriteLn("Fatia [1, 3): ", arrayJoin(arraySlice(notas, 1, 3), ", "));
+    WriteLn("Dobros: ", arrayJoin(arrayMap(notas, dobro), ", "));
+    WriteLn("Pares de 1 a 10: ", arrayJoin(arrayFilter(arrayRange(1, 10), ehPar), ", "));
+    WriteLn("Soma: ", arraySum(notas), " | Média: ", arrayAverage(notas));
+    WriteLn("Reduce: ", arrayReduce(notas, somar, 0));
+    WriteLn("Máximo: ", arrayMax(notas), " | Mínimo: ", arrayMin(notas));
+    WriteLn("Blocos de 2: ", arraySize(arrayPartition(notas, 2)));
 end.
 ```
 
 <Output>
-Vazio? true
-Tamanho: 0
+Original: 7, 3, 9, 3, 5
+Ordenadas: 3, 3, 5, 7, 9
+Sem repetição: 7, 3, 9, 5
+Primeira e última: 7 e 5
+Posição do 9: 2
+Quantos 3: 2
+Fatia [1, 3): 3, 9
+Dobros: 14, 6, 18, 6, 10
+Pares de 1 a 10: 2, 4, 6, 8, 10
+Soma: 27 | Média: 5.4
+Reduce: 27
+Máximo: 9 | Mínimo: 3
+Blocos de 2: 3
 </Output>
+
+Remarquez que `notas` garde son ordre d'origine après `arraySort` : le tableau trié est un nouveau tableau.
 
 ::: tip Tableaux natifs
 Dans la plupart des cas, les tableaux natifs du langage (`[10, 20, 30]`, index `a[0]`, `for x in a do`) suffisent. Voir [Tableaux](../language/arrays). La bibliothèque `internal.collections` les complète avec des utilitaires nommés.

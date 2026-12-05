@@ -1,35 +1,36 @@
 # Visueller UI-Builder (.xnpas)
 
-Die VS-Code-Erweiterung enthält einen **visuellen (WYSIWYG-)Editor**, um Oberflächen **ohne Code** zu erstellen — sowohl für das Terminal (**TerminalInk**) als auch für das Web (**WebInk**). Sie bauen den Bildschirm per Drag-and-drop zusammen, passen Eigenschaften und Ereignisse an, und der Editor erzeugt automatisch die passende `.npas`-Datei.
+Die VS-Code-Erweiterung enthält einen **visuellen Editor** nach dem Prinzip WYSIWYG (What You See Is What You Get), um Oberflächen **ohne Code** zu erstellen: für das Web (**WebInk**), für das Terminal (**TerminalInk**) und für native Desktop-Fenster (**DesktopInk**). Sie bauen den Bildschirm per Drag-and-drop zusammen, passen Eigenschaften und Ereignisse an, und der Editor erzeugt automatisch die passende `.npas`-Datei.
 
 ## Die `.xnpas`-Datei
 
-Der Editor arbeitet mit **`.xnpas`**-Dateien — ein JSON, das das Bildschirmdesign enthält. Beim Speichern von `test.xnpas` **(re)generiert** der Editor die zugehörige `test.npas`. Die Synchronisierung läuft **in beide Richtungen**: Beim Speichern aktualisiert die neuere Datei die andere. Die generierte `.npas` trägt einen Hinweis, der sie als Datei des visuellen Editors kennzeichnet.
+Der Editor arbeitet mit **`.xnpas`**-Dateien. Eine solche Datei ist ein JSON-Dokument (JavaScript Object Notation), das das Bildschirmdesign enthält. Beim Speichern von `test.xnpas` **(re)generiert** der Editor die zugehörige `test.npas`. Die Synchronisierung läuft **in beide Richtungen**: Beim Speichern aktualisiert die neuere Datei die andere. Die generierte `.npas` trägt einen Hinweis, der sie als Datei des visuellen Editors kennzeichnet.
 
 ## Einen Bildschirm erstellen
 
 1. Öffnen Sie die Befehlspalette (`Cmd/Strg+Umschalt+P`) und führen Sie **„New UI Builder File (.xnpas)"** aus.
-2. Wählen Sie eine Vorlage: *WebInk — leer*, *WebInk — Dashboard*, *TerminalInk — leer* oder *TerminalInk — Formular*.
+2. Wählen Sie eine Vorlage: *WebInk - leer*, *WebInk - Dashboard*, *TerminalInk - leer*, *TerminalInk - Formular* oder *DesktopInk - leer* (ein natives Fenster mit Titel und Text).
 3. Die Datei öffnet sich direkt im visuellen Editor.
 
 ## Aufbau des Editors
 
-- **Palette** (links) — die Komponenten des gewählten Ziels, gruppiert. Ziehen Sie eine auf die Arbeitsfläche.
-- **Arbeitsfläche** (Mitte) — eine originalgetreue Vorschau. Klicken zum Auswählen; eine platzierte Komponente ziehen, um sie **neu anzuordnen** (oder in einen anderen Container zu verschieben). Leere Container (etwa ein frisch eingefügtes `Grid`) zeigen eine gestrichelte Fläche mit dem Hinweis *Komponente hier ablegen*, breit genug zum Ablegen.
-- **Inspektor** (rechts) — Reiter **Eigenschaften**, **Zustand** und **Ereignisse**.
-- **Symbolleiste** — der Umschalter **WebInk / TerminalInk**, die Bildschirm-/Routenauswahl und **Live ausführen** (erzeugt und startet die `.npas`).
+- **Palette** (links): die Komponenten des gewählten Ziels, gruppiert. Ziehen Sie eine auf die Arbeitsfläche.
+- **Arbeitsfläche** (Mitte): eine originalgetreue Vorschau. Klicken zum Auswählen; eine platzierte Komponente ziehen, um sie **neu anzuordnen** (oder in einen anderen Container zu verschieben). Leere Container (etwa ein frisch eingefügtes `Grid`) zeigen eine gestrichelte Fläche mit dem Hinweis *Komponente hier ablegen*, breit genug zum Ablegen.
+- **Inspektor** (rechts): Reiter **Eigenschaften**, **Zustand** und **Ereignisse**.
+- **Symbolleiste**: der Umschalter zwischen **WebInk**, **TerminalInk** und **DesktopInk**, die Bildschirm-/Routenauswahl und **Live ausführen** (erzeugt und startet die `.npas`).
 
 ## Zustand und Ereignisse
 
 - **Zustand** — deklarieren Sie globale Variablen (Name, Typ und Anfangswert), die von Bildschirmen und Ereignissen gemeinsam genutzt werden.
 - **Ereignisse** — für Props wie `onClick`, `onChange`, `onSubmit`, `onConfirm` und `onCancel` nutzen Sie den **hybriden Editor**: eine **No-Code-Aktion** (Variable erhöhen, Variable setzen, zu einem Bildschirm navigieren, den eingegebenen Wert verwenden) **oder** wechseln Sie zu **Code** und schreiben Sie NeoObjectPascal frei. Die generierte Funktion wird dort als Vorschau angezeigt.
 
-## Ziele: WebInk oder TerminalInk
+## Ziele: WebInk, TerminalInk oder DesktopInk
 
-Eine `.xnpas` ist vollständig **WebInk** oder **TerminalInk**. Der Umschalter wechselt das Ziel (setzt den Baum zurück, da sich die Komponentensätze unterscheiden).
+Eine `.xnpas` ist vollständig **WebInk**, **TerminalInk** oder **DesktopInk**. Der Umschalter wechselt das Ziel (setzt den Baum zurück, da sich die Komponentensätze unterscheiden).
 
-- **WebInk** — `Page`, `Container`, `Grid`, `Card`, `Navbar`, `Heading`, `Text`, `Badge`, `StatCard`, `Button`, `TextInput`, `Select`, `Checkbox`, `Table`, `List`, `Chart`, `Alert`, `ProgressBar` …
-- **TerminalInk** — `VBox`, `HBox`, `Box`, `Text`, `Badge`, `TextInput`, `Select`, `MultiSelect`, `ConfirmInput`, `ProgressBar`, `StatusMessage`, `Alert`, Listen …
+- **WebInk**: `Page`, `Container`, `Grid`, `Card`, `Navbar`, `Heading`, `Text`, `Badge`, `StatCard`, `Button`, `TextInput`, `Select`, `Checkbox`, `Table`, `List`, `Chart`, `Alert`, `ProgressBar` …
+- **TerminalInk**: `VBox`, `HBox`, `Box`, `Text`, `Badge`, `TextInput`, `Select`, `MultiSelect`, `ConfirmInput`, `ProgressBar`, `StatusMessage`, `Alert`, Listen …
+- **DesktopInk**: `Window`, `Container`, `Sidebar`, `Section`, `Grid`, `Row`, `Col`, `Card`, `Modal`, `Heading`, `Text`, `Badge`, `StatCard`, `Alert`, `Button`, `TextInput`, `PasswordInput`, `TextArea`, `Select`, `Checkbox`, `Form`, `Table`, `List`, `ProgressBar`, `Spinner` … (siehe [DesktopInk-Komponenten](../desktopink/components))
 
 ## Synchronisierung zwischen `.xnpas` und `.npas`
 

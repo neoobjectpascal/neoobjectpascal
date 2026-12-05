@@ -34,7 +34,7 @@ var total: Integer;   // declaração no topo
 begin
     total := 100;
     var imposto: Integer;   // declaração dentro do bloco
-    imposto := total / 10;
+    imposto := total div 10;   // div: divisão inteira
     WriteLn("Imposto: ", imposto);
 end.
 ```
@@ -42,6 +42,10 @@ end.
 <Output>
 Imposto: 10
 </Output>
+
+::: warning Declare antes de atribuir
+Atribuir a uma variável que nunca foi declarada lança o erro `Variável 'nome' não declarada`. Um nome digitado errado (`totl := 10;` em vez de `total := 10;`) não cria uma variável nova em silêncio: o programa para nesse ponto, a menos que o erro seja capturado com `try/catch`. Veja [Tratamento de erros](./error-handling#funcao-inexistente-e-variavel-nao-declarada).
+:::
 
 ## Os dez tipos
 
@@ -54,8 +58,8 @@ O NeoObjectPascal tem dez tipos embutidos:
 | `String`  | Texto                                                 | `"olá"`, `'mundo'`           |
 | `Boolean` | Valor lógico                                          | `true`, `false`              |
 | `Array`   | Coleção ordenada de valores                           | `[1, 2, 3]`, `["a", "b"]`    |
-| `Object`  | Tipo genérico (instâncias, JSON/CSV, valores diversos)| `new Pessoa("Ana")`          |
-| `Date`    | Data de calendário (ISO `yyyy-MM-dd`)                 | `today()`, `date(2026,12,25)`|
+| `Object`  | Tipo genérico (instâncias, `JSON.parse`/`CSV.parse`, valores diversos)| `new Pessoa("Ana")`          |
+| `Date`    | Data de calendário (formato `yyyy-MM-dd`)             | `today()`, `date(2026,12,25)`|
 | `Time`    | Hora do dia (`HH:mm:ss`)                              | `currentTime()`, `time(10,30,0)`|
 | `DateTime`| Data e hora combinadas                                | `now()`                      |
 | `Currency`| Valor monetário decimal exato (sem erro de ponto flutuante)| `currency(199.90)`      |
@@ -84,7 +88,7 @@ end.
 Escreva `5.0`, nunca `5.` — a segunda forma é inválida. Da mesma forma, use `0.5` e não `.5`.
 :::
 
-Quando você mistura `Integer` e `Real` em uma expressão, o inteiro é **promovido automaticamente** para `Real`. O mesmo ocorre ao atribuir um inteiro a uma variável `Real`:
+Quando você mistura `Integer` e `Real` em uma expressão, o inteiro é **promovido automaticamente** para `Real`. O mesmo ocorre ao atribuir um inteiro a uma variável `Real`. A divisão com `/` também sempre resulta em `Real`; para o quociente inteiro, use `div` (veja [Operadores](./operators#divisao-inteira-com-div-e-resto-com-mod)):
 
 ```npas
 begin

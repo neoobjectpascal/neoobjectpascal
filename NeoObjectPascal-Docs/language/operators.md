@@ -4,7 +4,7 @@ Operadores combinam valores em expressões. O NeoObjectPascal tem operadores ari
 
 ## Aritméticos
 
-Os quatro operadores aritméticos são `+`, `-`, `*` e `/`:
+Os operadores aritméticos são `+`, `-`, `*`, `/`, `div` e `mod`:
 
 ```npas
 begin
@@ -22,10 +22,50 @@ end.
 2.5
 </Output>
 
-O operador `/` é a **divisão**. Quando os operandos produzem um resultado fracionário, ele é `Real`.
+### Divisão real com `/`
+
+O operador `/` **sempre devolve um `Real`**, mesmo quando os dois operandos são inteiros e a conta é exata:
+
+```npas
+begin
+    WriteLn(7 / 2);
+    WriteLn(10 / 2);
+end.
+```
+
+<Output>
+3.5
+5.0
+</Output>
+
+### Divisão inteira com `div` e resto com `mod`
+
+Para ficar no mundo dos inteiros, use `div` (quociente inteiro) e `mod` (resto da divisão). O `div` descarta a parte fracionária, truncando em direção a zero; por isso `-7 div 2` dá `-3`, e não `-4`:
+
+```npas
+begin
+    WriteLn(7 div 2);
+    WriteLn(-7 div 2);
+    WriteLn(7 mod 3);
+    WriteLn(-7 mod 3);
+end.
+```
+
+<Output>
+3
+-3
+1
+-1
+</Output>
+
+`div` e `mod` exigem operandos inteiros: usá-los com um `Real` gera um erro em tempo de execução. Os dois são palavras reservadas, então não podem ser usados como nomes de variáveis ou funções. Eles têm a mesma precedência de `*` e `/`, de modo que `2 + 7 div 2 * 3` vale `11` (primeiro `7 div 2`, depois `* 3`, por último `2 +`).
+
+::: tip `mod` para par e ímpar
+`n mod 2 = 0` é o jeito clássico de testar se um número é par.
+:::
 
 ::: warning Divisão por zero
-Dividir por zero **lança um erro** em tempo de execução. Você pode capturá-lo com `try/catch` — veja [Tratamento de erros](./error-handling).
+Dividir por zero com `/`, `div` ou `mod` **lança o erro** `Division by zero` em tempo de execução. Você pode capturá-lo com `try/catch`; veja [Tratamento de erros](./error-handling).
 :::
 
 ## Concatenação de strings
@@ -164,7 +204,7 @@ Da maior para a menor precedência (operadores no mesmo nível avaliam da esquer
 | Nível | Operadores                     |
 | ----- | ------------------------------ |
 | 1     | `a[i]` (índice), chamadas      |
-| 2     | `*`, `/`                       |
+| 2     | `*`, `/`, `div`, `mod`         |
 | 3     | `+`, `-`                       |
 | 4     | `=`, `<>`, `<`, `>`, `<=`, `>=`|
 | 5     | `and`                          |

@@ -155,4 +155,49 @@ Dans le premier `try`, il n'y a pas d'erreur : le `try` s'exécute puis le `fina
 Si vous effectuez un retour depuis l'intérieur d'un `try`, le bloc `finally` s'exécute quand même avant que la fonction ne retourne réellement. Utilisez cela pour garantir le nettoyage même lors des sorties anticipées.
 :::
 
+## Erreurs non capturées
+
+Une erreur d'exécution qu'aucun `catch` ne capture arrête le programme : l'interpréteur affiche `Erro: <message>` et termine avec le code de sortie 1. Ce qui a déjà été affiché reste à l'écran, mais rien ne s'exécute après l'erreur :
+
+```npas
+begin
+    WriteLn("avant");
+    WriteLn(1 div 0);
+    WriteLn("après");
+end.
+```
+
+<Output>
+avant
+Erro: Division by zero
+</Output>
+
+Outre la division par zéro et l'indice hors intervalle, deux erreurs courantes entrent dans cette catégorie, et toutes deux se capturent avec `try/catch` :
+
+- appeler une fonction qui n'existe pas : `Função 'nom' não encontrada` (voir [Fonctions](./functions#appeler-une-fonction-qui-n-existe-pas)) ;
+- affecter une valeur à une variable jamais déclarée : `Variável 'nom' não declarada` (voir [Variables et types](./variables-and-types#declarer-avant-d-affecter)).
+
+## Erreurs de syntaxe
+
+Les erreurs de syntaxe sont détectées **avant** l'exécution, et un programme qui en contient ne s'exécute pas du tout : aucune ligne n'est exécutée, pas même celles qui précèdent l'erreur. L'interpréteur affiche chaque erreur sous la forme `fichier:ligne:colonne: message`, puis le total (`1 erro de sintaxe.` ou `N erros de sintaxe.`), et termine avec le code de sortie 1. Par exemple, si le fichier `calc.npas` contient :
+
+```npas
+begin
+    WriteLn("Início")
+    WriteLn(10 / 4);
+    var x: Integer
+    x := 3;
+end.
+```
+
+l'exécution affiche seulement :
+
+<Output>
+calc.npas:3:5: missing ';' at 'WriteLn'
+calc.npas:5:5: missing ';' at 'x'
+2 erros de sintaxe.
+</Output>
+
+Les modules chargés avec `uses` sont vérifiés de la même manière : une erreur de syntaxe dans un module empêche le programme de démarrer, et le message indique le fichier du module. L'option `--no-warnings` (ou `-q`) masque seulement les avertissements ; elle ne masque jamais les erreurs de syntaxe.
+
 Une fois la gestion des erreurs maîtrisée, passez à l'orientation objet dans [Classes](../oop/classes).

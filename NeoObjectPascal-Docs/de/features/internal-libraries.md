@@ -18,7 +18,7 @@ NEO
 Julho
 </Output>
 
-Da sie aus dem JAR heraus geladen werden, sind sie unabhängig vom Projektverzeichnis immer verfügbar. Siehe [Module und uses](./modules) für die Funktionsweise von `uses`.
+Da sie aus dem JAR (Java Archive) heraus geladen werden, sind sie unabhängig vom Projektverzeichnis immer verfügbar. Siehe [Module und uses](./modules) für die Funktionsweise von `uses`.
 
 ## `internal.string`
 
@@ -148,7 +148,7 @@ end.
 ```
 
 <Output>
-pdf
+.pdf
 notas.txt
 docs/notas.txt
 true
@@ -156,35 +156,90 @@ true
 
 ## `internal.collections`
 
-Funktionen zum Bearbeiten von Arrays und Listen.
+Funktionen zum Bearbeiten der nativen Arrays der Sprache. Die Indizes sind nullbasiert wie bei `a[0]`, und jede Funktion, die ein Array liefert, gibt ein **neues** Array zurück: Das übergebene Array wird nie verändert.
 
-| Kategorie | Funktionen |
-| --------- | ------- |
-| Grundlegend | `createArray`, `arraySize`, `arrayIsEmpty`, `arrayFirst`, `arrayLast` |
-| Suche | `arrayContains`, `arrayIndexOf` |
-| Transformation | `arrayReverse`, `arraySlice`, `arraySort`, `arraySortDesc`, `arrayUnique`, `arrayConcat` |
-| Aggregation | `arraySum`, `arrayMax`, `arrayMin`, `arrayJoin`, `arrayReduce` |
-| Höhere Ordnung | `arrayMap`, `arrayFilter`, `arrayRange` |
+| Kategorie | Funktion | Beschreibung |
+| --------- | -------- | ------------ |
+| Grundlegend | `createArray()` | Erzeugt ein leeres Array |
+| | `arraySize(arr)` | Anzahl der Elemente |
+| | `arrayIsEmpty(arr)` / `arrayIsNotEmpty(arr)` | Ob das Array (nicht) leer ist |
+| | `arrayFirst(arr)` / `arrayLast(arr)` | Erstes / letztes Element (leerer Wert `null`, wenn das Array leer ist) |
+| Suche | `arrayContains(arr, v)` | Ob `v` vorkommt |
+| | `arrayIndexOf(arr, v)` | Index des ersten Vorkommens (`-1`, wenn nicht vorhanden) |
+| | `arrayCount(arr, v)` | Wie oft `v` vorkommt |
+| Transformation | `arrayReverse(arr)` | Umgekehrte Reihenfolge |
+| | `arraySlice(arr, start, end)` | Ausschnitt von `start` bis `end` (`end` exklusiv) |
+| | `arraySort(arr)` / `arraySortDesc(arr)` | Aufsteigend / absteigend sortiert |
+| | `arrayUnique(arr)` | Ohne Wiederholungen, in der Reihenfolge des ersten Auftretens |
+| | `arrayConcat(a, b)` | Verbindet zwei Arrays |
+| | `arrayAppend(arr, v)` | Neues Array mit `v` am Ende |
+| Aggregation | `arraySum(arr)` | Summe (`Integer`, wenn alle Elemente ganze Zahlen sind, sonst `Real`) |
+| | `arrayAverage(arr)` | Mittelwert als `Real` (Fehler bei leerem Array) |
+| | `arrayMax(arr)` / `arrayMin(arr)` | Größtes / kleinstes Element |
+| | `arrayJoin(arr, sep)` | Verbindet die Elemente zu einem String mit Trennzeichen `sep` |
+| Höhere Ordnung | `arrayMap(arr, f)` | Wendet `f` auf jedes Element an |
+| | `arrayFilter(arr, f)` | Behält die Elemente, für die `f` `true` liefert |
+| | `arrayReduce(arr, f, inicial)` | Faltet das Array mit `f(acc, item)`, beginnend bei `inicial` |
+| | `arrayForEach(arr, f)` | Ruft `f` für jedes Element auf |
+| Erzeugung | `arrayRange(start, end)` | Ganze Zahlen von `start` bis `end` (inklusive) |
+| | `arrayFill(size, value)` | Array der Länge `size`, gefüllt mit `value` |
+| | `arrayZip(a, b)` | Paare `[a[i], b[i]]` |
+| | `arrayPartition(arr, size)` | Teilt das Array in Blöcke der Länge `size` |
+
+Die Funktionen für `f` sind gewöhnliche Funktionen, die Sie über ihren Namen übergeben (siehe [Funktionsreferenzen](../language/functions#funktionsreferenzen)):
 
 ```npas
 uses internal.collections;
 
-var lista: Object;
+function dobro(n: Integer): Integer
+begin
+    return n * 2;
+end;
+
+function ehPar(n: Integer): Boolean
+begin
+    return n mod 2 = 0;
+end;
+
+function somar(acc: Integer, item: Integer): Integer
+begin
+    return acc + item;
+end;
+
+var notas: Array;
+var ordenadas: Array;
 
 begin
-    lista := createArray();
-    WriteLn("Vazio? ", arrayIsEmpty(lista));
-    WriteLn("Tamanho: ", arraySize(lista));
+    notas := [7, 3, 9, 3, 5];
+    ordenadas := arraySort(notas);
+    WriteLn("Original: ", arrayJoin(notas, ", "));
+    WriteLn("Ordenada: ", arrayJoin(ordenadas, ", "));
+    WriteLn("Sem repetição: ", arrayJoin(arrayUnique(notas), ", "));
+    WriteLn("Índice de 9: ", arrayIndexOf(notas, 9));
+    WriteLn("Fatia [1, 3): ", arrayJoin(arraySlice(notas, 1, 3), ", "));
+    WriteLn("Soma: ", arraySum(notas), " | Média: ", arrayAverage(notas));
+    WriteLn("Dobro: ", arrayJoin(arrayMap(notas, dobro), ", "));
+    WriteLn("Pares de 1 a 10: ", arrayJoin(arrayFilter(arrayRange(1, 10), ehPar), ", "));
+    WriteLn("Reduce: ", arrayReduce(notas, somar, 0));
 end.
 ```
 
 <Output>
-Vazio? true
-Tamanho: 0
+Original: 7, 3, 9, 3, 5
+Ordenada: 3, 3, 5, 7, 9
+Sem repetição: 7, 3, 9, 5
+Índice de 9: 2
+Fatia [1, 3): 3, 9
+Soma: 27 | Média: 5.4
+Dobro: 14, 6, 18, 6, 10
+Pares de 1 a 10: 2, 4, 6, 8, 10
+Reduce: 27
 </Output>
 
+Beachten Sie, dass `notas` nach `arraySort` unverändert bleibt. Argumente vom falschen Typ lösen einen Fehler aus, den Sie mit `try/catch` abfangen können, zum Beispiel `Esperava um array no argumento 1, recebeu Integer` bei `arraySize(5)`.
+
 ::: tip Native Arrays
-Für die meisten Fälle reichen die nativen Arrays der Sprache (`[10, 20, 30]`, Index `a[0]`, `for x in a do`) bereits aus. Siehe [Arrays](../language/arrays). Die Bibliothek `internal.collections` ergänzt sie um benannte Hilfsfunktionen.
+Für einfache Fälle reichen die nativen Arrays der Sprache (`[10, 20, 30]`, Index `a[0]`, `for x in a do`) bereits aus. Siehe [Arrays](../language/arrays). Die Bibliothek `internal.collections` ergänzt sie um benannte Hilfsfunktionen.
 :::
 
 ## Bibliotheken kombinieren

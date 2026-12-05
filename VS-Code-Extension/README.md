@@ -1,8 +1,7 @@
 # NeoObjectPascal Extension for Visual Studio Code
 
-Complete IDE support for NeoObjectPascal with syntax highlighting, interactive debugging, and unit testing.
+Complete IDE support for NeoObjectPascal: syntax highlighting, interactive debugging, unit testing, native builds and a visual UI Builder for TerminalInk, WebInk and DesktopInk interfaces.
 
-**Version:** 2.5.0  
 **Author:** Álvaro Brito
 
 ## ✨ Features
@@ -28,6 +27,21 @@ Complete IDE support for NeoObjectPascal with syntax highlighting, interactive d
 - **Run Single Test**: Execute individual `.test.npas` files
 - **Run All Tests**: Execute all test files in workspace
 - Integrated test output
+
+### 🖼️ Visual UI Builder (`.xnpas`)
+- **New UI Builder File (.xnpas)** creates a design from a template: WebInk (blank or dashboard), TerminalInk (blank or form) or DesktopInk (blank)
+- Drag components onto the canvas, edit their props, state and events in the inspector
+- **Events tab**: pick or create a handler for each event and jump to its code
+- The design (`.xnpas`) and the generated program (`.npas`) stay in sync both ways; the newer file wins (setting `neoobjectpascal.uiBuilder.sync`)
+- Run and Debug work on a `.xnpas` file: they run the generated `.npas`
+
+### 🪟 Interface frameworks
+- **TerminalInk**: terminal interfaces (`uses terminalink;`), debugged in an integrated terminal
+- **WebInk**: local web interfaces served to the browser (`uses webink;`)
+- **DesktopInk**: native desktop windows (`uses desktopink;`)
+
+### 📦 Native Build
+- **Build Native Executable** packages a program as an app for the current OS (`.app`, `.exe` folder or Linux `bin/`), with an optional PNG icon
 
 ## 📦 Installation
 
@@ -96,11 +110,20 @@ Open VS Code settings (`Ctrl+,` or `Cmd+,`) and search for **"NeoObjectPascal"**
 - **Default**: `""` (uses bundled JAR)
 - **Description**: Path to directory containing `neoobjectpascal.jar`
 
+#### `neoobjectpascal.uiBuilder.language`
+- **Default**: `"auto"` (follows the VS Code display language)
+- **Description**: Language of the UI Builder: `pt`, `en`, `de`, `fr` or `it`
+
+#### `neoobjectpascal.uiBuilder.sync`
+- **Default**: `"bidirectional"`
+- **Description**: `bidirectional` syncs `.xnpas` and `.npas` both ways; `xnpasFirst` only regenerates the `.npas` from the design
+
 ### Example settings.json
 
 ```json
 {
-  "neoobjectpascal.jarPath": "/path/to/jar/directory"
+  "neoobjectpascal.jarPath": "/path/to/jar/directory",
+  "neoobjectpascal.uiBuilder.sync": "bidirectional"
 }
 ```
 
@@ -283,40 +306,7 @@ end;
 
 ## 📜 Release Notes
 
-### 2.4.0 (Latest)
-
-**New Features:**
-- ✅ Record literals `#{ }`, plus highlighting for boolean/error-handling/OO/testing keywords
-- ✅ TerminalInk highlighting + snippets (terminal UI framework)
-- ✅ HTTP/API function highlighting + snippets (`httpGet`/`httpPost`/…/`httpForm`)
-- ✅ Named java-block arguments (access args by name, not only `param0`)
-- ✅ New extension icon
-- ✅ Bundled interpreter JAR refreshed to the current build (`neoobjectpascal.jar`)
-
-See `CHANGELOG.md` for the full history.
-
-### 2.1.0
-
-**New Features:**
-- ✅ Interactive debugging with breakpoints
-- ✅ Variable inspection and modification
-- ✅ Call stack view
-- ✅ Debug console with REPL
-- ✅ Unit testing support (`.test.npas` files)
-- ✅ Context menus for all actions
-- ✅ Bundled JAR (v2.4)
-
-**Improvements:**
-- Enhanced syntax highlighting for OO features
-- Better error messages
-- Improved terminal integration
-- Separate menus for test files
-
-### 1.0.0
-
-- Initial release
-- Basic syntax highlighting
-- Run command
+See [CHANGELOG.md](CHANGELOG.md) for every release. Version 2.17.7 bundles an interpreter with stricter semantics (syntax errors stop the program, `/` is real division with new `div` and `mod`, unknown functions and undeclared variables are errors): read its "Breaking changes" section before updating.
 
 ## 🤝 Contributing
 

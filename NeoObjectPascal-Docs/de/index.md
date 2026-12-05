@@ -38,4 +38,7 @@ features:
   - icon: ⚡
     title: Moderne Funktionen
     details: Native Arrays, for..in, Real-Arithmetik, boolesche Operatoren und der Pipe-Operator |> für funktionale Komposition.
+  - icon: 🖥️
+    title: Oberflächen
+    details: Deklarative Oberflächen mit TerminalInk (Terminal), WebInk (Web) und DesktopInk (native Desktop-Fenster).
 ---

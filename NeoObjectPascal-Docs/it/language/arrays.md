@@ -144,7 +144,7 @@ Un accesso fuori dai limiti genera un errore che puoi racchiudere in `try/catch`
 
 ## Funzioni ausiliarie
 
-Per operazioni più avanzate — ordinare, filtrare, mappare, sommare, concatenare — importa la libreria `internal.collections`:
+Per operazioni più avanzate (ordinare, filtrare, mappare, sommare, concatenare) importa la libreria `internal.collections`:
 
 ```npas
 uses internal.collections;
@@ -164,7 +164,7 @@ Soma: 6
 </Output>
 
 ::: tip Collezioni complete
-`internal.collections` offre `arraySort`, `arrayFilter`, `arrayMap`, `arrayReduce`, `arrayReverse`, `arrayContains` e molto altro. Vedi [Librerie interne](../features/internal-libraries).
+`internal.collections` offre `arraySort`, `arrayFilter`, `arrayMap`, `arrayReduce`, `arrayReverse`, `arrayContains` e molto altro. Le funzioni lavorano sugli array nativi, usano indici in base 0 come `a[0]` e restituiscono sempre un **nuovo** array: l'array originale non viene mai modificato. Vedi [Librerie interne](../features/internal-libraries#internal-collections).
 :::
 
 Ora impara a gestire i fallimenti in fase di esecuzione in [Gestione degli errori](./error-handling).

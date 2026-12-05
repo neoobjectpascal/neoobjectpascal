@@ -3,7 +3,7 @@
 This page gathers, in condensed form, the **keywords**, the **types**, the **operators** (with precedence) and a **grammar summary** of NeoObjectPascal. It serves as a quick reference — for step-by-step explanations, follow the links to the guide pages.
 
 ::: info Source of truth
-All content on this page is derived directly from the ANTLR grammar (`NeoObjectPascalLexer.g4` and `NeoObjectPascalParser.g4`) and from the interpreter. Where the grammar and the older documentation diverge, the grammar wins.
+All content on this page is derived directly from the ANTLR (ANother Tool for Language Recognition) grammar (`NeoObjectPascalLexer.g4` and `NeoObjectPascalParser.g4`) and from the interpreter. Where the grammar and the older documentation diverge, the grammar wins.
 :::
 
 ## Keywords
@@ -16,7 +16,8 @@ The keywords below are reserved by the lexer. They are grouped by purpose.
 | Blocks and variables | `begin`, `end`, `var` |
 | Subroutines | `function`, `procedure`, `return`, `constructor` |
 | Control flow | `if`, `then`, `else`, `while`, `do`, `for`, `to`, `in` |
-| I/O | `WriteLn`, `ReadLn`, `showMenu` |
+| I/O (Input/Output) | `WriteLn`, `ReadLn`, `showMenu` |
+| Arithmetic | `div`, `mod` |
 | Boolean / logical | `and`, `or`, `not` |
 | Error handling | `try`, `catch`, `finally`, `raise` |
 | Collections | `array` |
@@ -56,7 +57,7 @@ The table lists operators from **highest** to **lowest** precedence. Operators o
 | Precedence | Operator(s) | Description |
 | --- | --- | --- |
 | 1 (highest) | `a[i]` | Array indexing (0-based) |
-| 2 | `*`  `/` | Multiplication, division |
+| 2 | `*`  `/`  `div`  `mod` | Multiplication, real division (always `Real`), integer division (truncated toward zero), remainder |
 | 3 | `+`  `-` | Addition/subtraction; `+` also concatenates strings |
 | 4 | `=`  `<>`  `<`  `>`  `<=`  `>=` | Comparisons |
 | 5 | `and` | Logical AND |
@@ -75,10 +76,15 @@ begin
   WriteLn(10 = 10);          // true  (igualdade)
   WriteLn(10 <> 5);          // true  (diferente)
   WriteLn(2 + 3 * 4);        // 14    (* antes de +)
+  WriteLn(7 / 2);            // 3.5   (divisão real)
+  WriteLn(7 div 2);          // 3     (divisão inteira)
+  WriteLn(7 mod 2);          // 1     (resto)
   WriteLn("Neo" + "Pascal"); // NeoPascal (concatenação)
   WriteLn(5 |> square);      // 25    (pipe)
 end.
 ```
+
+`div` and `mod` require `Integer` operands, and all three division operators raise `Division by zero` when the divisor is zero.
 
 Full details and examples in [Operators](../language/operators) and [Functional programming](../features/functional).
 
@@ -99,7 +105,7 @@ NeoObjectPascal does **not** have a `program Name;` header — the file starts d
 
 ## Grammar summary
 
-The blocks below describe, in EBNF-like notation, the language's main constructs, faithful to the parser grammar. `?` = optional, `*` = zero or more, `|` = alternative.
+The blocks below describe, in a notation similar to EBNF (Extended Backus-Naur Form), the language's main constructs, faithful to the parser grammar. `?` = optional, `*` = zero or more, `|` = alternative.
 
 ### Program and blocks
 
@@ -184,7 +190,7 @@ expression ::= javaBlock
              | arrayLiteral
              | primary
              | expression "[" expression "]"
-             | expression ("*" | "/") expression
+             | expression ("*" | "/" | "div" | "mod") expression
              | expression ("+" | "-") expression
              | expression ("=" | "<>" | "<" | ">" | "<=" | ">=") expression
              | expression "and" expression
@@ -240,7 +246,7 @@ interfaceDeclaration ::= "interface" IDENT (methodSignature ";")* "end"
 methodSignature      ::= "function" IDENT "(" parameterList? ")" ":" type
 ```
 
-Fields are private by default; the visibility modifiers are parsed and document intent, but are not strictly enforced at runtime. See [Classes](../oop/classes) and [Interfaces](../oop/interfaces).
+Visibility applies to methods and procedures and is enforced at runtime: a `private` method can only be called by code of its own class, and a `protected` one by the class and its subclasses. Fields take no modifier and are always accessible as `obj.field`. A class without its own constructor inherits the constructor of the nearest ancestor. See [Classes](../oop/classes) and [Interfaces](../oop/interfaces).
 
 ### Testing and mocking
 
@@ -256,9 +262,11 @@ expectStatement ::= "expect" "(" expression ")" "."
 
 mockStatement   ::= "mock" IDENT IDENT "thenReturn" expression
                   | "mock" IDENT "." IDENT "thenReturn" expression
+                  | "mock" IDENT "thenReturn" expression       // standalone function
 
 verifyStatement ::= "verify" IDENT IDENT
                   | "verify" IDENT "." IDENT
+                  | "verify" IDENT                             // standalone function
 ```
 
 See [Unit testing](../testing/unit-testing).

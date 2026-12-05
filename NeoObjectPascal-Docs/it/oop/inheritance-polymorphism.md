@@ -38,6 +38,45 @@ Qui `Cachorro` eredita il campo `nome` e il metodo `descrever` da `Animal`, e ag
 NeoObjectPascal **non** possiede la parola chiave `inherited`. Per riutilizzare lo stato della superclasse, il costruttore della sottoclasse assegna direttamente i campi ereditati tramite `self` (come `self.nome := n;` sopra). Non c'è alcuna chiamata implicita al costruttore o al metodo del genitore.
 :::
 
+### Costruttore ereditato
+
+Una classe che non dichiara un proprio costruttore eredita quello dell'antenato più vicino che ne ha uno:
+
+```npas
+class Animal
+    var nome: String;
+
+    constructor Create(n: String)
+    begin
+        self.nome := n;
+    end;
+
+    public function descrever(): String
+    begin
+        return "Sou um animal chamado " + self.nome;
+    end;
+end;
+
+class Gato extends Animal
+end;
+
+class Filhote extends Gato
+end;
+
+var f: Filhote;
+
+begin
+    f := new Filhote("Mimi");
+    WriteLn(f.descrever());
+end.
+```
+
+<Output>
+Sou um animal chamado Mimi
+</Output>
+
+`Filhote` e `Gato` non hanno un costruttore, quindi `new Filhote("Mimi")` usa quello di `Animal`.
+
 ## Metodi `virtual` e `override`
 
 Affinché una sottoclasse possa **sostituire** il comportamento di un metodo, la superclasse lo dichiara come `virtual` e la sottoclasse lo ridefinisce con `override`, mantenendo la stessa firma:

@@ -18,7 +18,7 @@ NEO
 Julho
 </Output>
 
-Because they are loaded from inside the JAR, they are always available, regardless of the project directory. See [Modules and uses](./modules) for the mechanics of `uses`.
+Because they are loaded from inside the JAR (Java ARchive), they are always available, regardless of the project directory. See [Modules and uses](./modules) for the mechanics of `uses`.
 
 ## `internal.string`
 
@@ -148,7 +148,7 @@ end.
 ```
 
 <Output>
-pdf
+.pdf
 notas.txt
 docs/notas.txt
 true
@@ -156,32 +156,88 @@ true
 
 ## `internal.collections`
 
-Functions to manipulate arrays and lists.
+Functions to work with the language's native arrays. Indexes are 0-based, as in `a[0]`, and the functions that transform an array always return a **new array**: the original is never changed.
 
 | Category | Functions |
 | --------- | ------- |
-| Basic | `createArray`, `arraySize`, `arrayIsEmpty`, `arrayFirst`, `arrayLast` |
-| Search | `arrayContains`, `arrayIndexOf` |
-| Transformation | `arrayReverse`, `arraySlice`, `arraySort`, `arraySortDesc`, `arrayUnique`, `arrayConcat` |
-| Aggregation | `arraySum`, `arrayMax`, `arrayMin`, `arrayJoin`, `arrayReduce` |
-| Higher-order | `arrayMap`, `arrayFilter`, `arrayRange` |
+| Basic | `createArray()`, `arraySize(arr)`, `arrayIsEmpty(arr)`, `arrayIsNotEmpty(arr)`, `arrayFirst(arr)`, `arrayLast(arr)` (both return `nil` for an empty array) |
+| Search | `arrayContains(arr, v)`, `arrayIndexOf(arr, v)` (`-1` if absent), `arrayCount(arr, v)` |
+| Transformation | `arrayReverse(arr)`, `arraySlice(arr, start, end)` (`end` exclusive), `arraySort(arr)`, `arraySortDesc(arr)`, `arrayUnique(arr)`, `arrayConcat(a, b)`, `arrayAppend(arr, v)` |
+| Aggregation | `arraySum(arr)` (`Integer` if every item is an integer, otherwise `Real`), `arrayAverage(arr)` (`Real`; error on an empty array), `arrayMax(arr)`, `arrayMin(arr)`, `arrayJoin(arr, sep)` |
+| Higher-order | `arrayMap(arr, f)`, `arrayFilter(arr, f)` (`f` returns `Boolean`), `arrayReduce(arr, f, initial)` (`f(acc, item)`), `arrayForEach(arr, f)` |
+| Construction | `arrayRange(start, end)` (inclusive), `arrayFill(size, value)`, `arrayZip(a, b)` (pairs), `arrayPartition(arr, size)` (chunks) |
 
 ```npas
 uses internal.collections;
 
-var lista: Object;
+function dobro(x: Integer): Integer
+begin
+    return x * 2;
+end;
+
+function ehPar(x: Integer): Boolean
+begin
+    return x mod 2 = 0;
+end;
+
+function somar(acc: Integer, item: Integer): Integer
+begin
+    return acc + item;
+end;
+
+var notas: Array;
+var ordenadas: Array;
 
 begin
-    lista := createArray();
-    WriteLn("Vazio? ", arrayIsEmpty(lista));
-    WriteLn("Tamanho: ", arraySize(lista));
+    notas := [7, 3, 9, 3, 5];
+    ordenadas := arraySort(notas);
+    WriteLn("Original: ", arrayJoin(notas, ", "));
+    WriteLn("Ordenadas: ", arrayJoin(ordenadas, ", "));
+    WriteLn("Sem repetição: ", arrayJoin(arrayUnique(notas), ", "));
+    WriteLn("Primeira: ", arrayFirst(notas), " | Última: ", arrayLast(notas));
+    WriteLn("Índice do 9: ", arrayIndexOf(notas, 9));
+    WriteLn("Quantos 3: ", arrayCount(notas, 3));
+    WriteLn("Soma: ", arraySum(notas), " | Média: ", arrayAverage(notas));
+    WriteLn("Dobro: ", arrayJoin(arrayMap(notas, dobro), ", "));
+    WriteLn("Pares de 1 a 10: ", arrayJoin(arrayFilter(arrayRange(1, 10), ehPar), ", "));
+    WriteLn("Total via reduce: ", arrayReduce(notas, somar, 0));
+    WriteLn("Fatia [1, 3): ", arrayJoin(arraySlice(notas, 1, 3), ", "));
 end.
 ```
 
 <Output>
-Vazio? true
-Tamanho: 0
+Original: 7, 3, 9, 3, 5
+Ordenadas: 3, 3, 5, 7, 9
+Sem repetição: 7, 3, 9, 5
+Primeira: 7 | Última: 5
+Índice do 9: 2
+Quantos 3: 2
+Soma: 27 | Média: 5.4
+Dobro: 14, 6, 18, 6, 10
+Pares de 1 a 10: 2, 4, 6, 8, 10
+Total via reduce: 27
+Fatia [1, 3): 3, 9
 </Output>
+
+Notice that `arraySort` did not change `notas`: the first line still shows the original order. The structural functions return nested arrays:
+
+```npas
+uses internal.collections;
+
+begin
+    WriteLn(arrayZip([1, 2], ["a", "b"]));
+    WriteLn(arrayPartition([1, 2, 3, 4, 5], 2));
+    WriteLn(arrayFill(3, 0));
+end.
+```
+
+<Output>
+[[1, a], [2, b]]
+[[1, 2], [3, 4], [5]]
+[0, 0, 0]
+</Output>
+
+Passing an argument of the wrong type raises an error that can be caught with `try/catch`. For example, `arraySize("abc")` fails with `Esperava um array no argumento 1, recebeu String`, and `arrayAverage([])` fails with `arrayAverage: array vazio`.
 
 ::: tip Native arrays
 For most cases, the language's native arrays (`[10, 20, 30]`, indexing `a[0]`, `for x in a do`) already do the job. See [Arrays](../language/arrays). The `internal.collections` library complements them with named utilities.

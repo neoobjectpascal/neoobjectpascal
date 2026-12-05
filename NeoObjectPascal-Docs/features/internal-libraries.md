@@ -18,7 +18,7 @@ NEO
 Julho
 </Output>
 
-Como são carregadas de dentro do JAR, estão sempre disponíveis, independentemente do diretório do projeto. Consulte [Módulos e uses](./modules) para a mecânica do `uses`.
+Como são carregadas de dentro do JAR (Java ARchive) do interpretador, estão sempre disponíveis, independentemente do diretório do projeto. Consulte [Módulos e uses](./modules) para a mecânica do `uses`.
 
 ## `internal.string`
 
@@ -148,7 +148,7 @@ end.
 ```
 
 <Output>
-pdf
+.pdf
 notas.txt
 docs/notas.txt
 true
@@ -156,35 +156,96 @@ true
 
 ## `internal.collections`
 
-Funções para manipular arrays e listas.
+Funções para manipular os arrays nativos da linguagem. Os índices começam em `0`, como em `a[0]`, e nenhuma função altera o array recebido: as que transformam sempre devolvem um **array novo**.
 
-| Categoria | Funções |
-| --------- | ------- |
-| Básicas | `createArray`, `arraySize`, `arrayIsEmpty`, `arrayFirst`, `arrayLast` |
-| Busca | `arrayContains`, `arrayIndexOf` |
-| Transformação | `arrayReverse`, `arraySlice`, `arraySort`, `arraySortDesc`, `arrayUnique`, `arrayConcat` |
-| Agregação | `arraySum`, `arrayMax`, `arrayMin`, `arrayJoin`, `arrayReduce` |
-| Ordem superior | `arrayMap`, `arrayFilter`, `arrayRange` |
+| Categoria | Função | Descrição |
+| --------- | ------ | --------- |
+| Básicas | `createArray()` | Cria um array vazio |
+| | `arraySize(arr)` | Quantidade de elementos |
+| | `arrayIsEmpty(arr)` / `arrayIsNotEmpty(arr)` | Se está (ou não) vazio |
+| | `arrayFirst(arr)` / `arrayLast(arr)` | Primeiro / último elemento (nulo se o array estiver vazio) |
+| Busca | `arrayContains(arr, v)` | Se `v` está no array |
+| | `arrayIndexOf(arr, v)` | Índice de `v` (`-1` se ausente) |
+| | `arrayCount(arr, v)` | Quantas vezes `v` aparece |
+| Transformação | `arrayReverse(arr)` | Ordem invertida |
+| | `arraySlice(arr, inicio, fim)` | Trecho de `inicio` até `fim` (o `fim` não entra) |
+| | `arraySort(arr)` / `arraySortDesc(arr)` | Ordem crescente / decrescente |
+| | `arrayUnique(arr)` | Sem repetições, na ordem da primeira ocorrência |
+| | `arrayConcat(a, b)` | `a` seguido de `b` |
+| | `arrayAppend(arr, v)` | Cópia de `arr` com `v` no fim |
+| Agregação | `arraySum(arr)` | Soma (`Integer` se todos forem inteiros; senão, `Real`) |
+| | `arrayAverage(arr)` | Média, sempre `Real` (erro se o array estiver vazio) |
+| | `arrayMax(arr)` / `arrayMin(arr)` | Maior / menor elemento |
+| | `arrayJoin(arr, sep)` | Junta os elementos num texto, separados por `sep` |
+| Ordem superior | `arrayMap(arr, f)` | Aplica `f` a cada elemento |
+| | `arrayFilter(arr, f)` | Mantém os elementos em que `f` devolve `true` |
+| | `arrayReduce(arr, f, inicial)` | Acumula com `f(acumulado, item)`, a partir de `inicial` |
+| | `arrayForEach(arr, f)` | Chama `f` para cada elemento |
+| Geração | `arrayRange(inicio, fim)` | Inteiros de `inicio` a `fim`, inclusive |
+| | `arrayFill(tamanho, valor)` | Array com `tamanho` cópias de `valor` |
+| | `arrayZip(a, b)` | Pares `[a[i], b[i]]` |
+| | `arrayPartition(arr, tamanho)` | Divide em blocos de `tamanho` elementos |
+
+As funções de ordem superior recebem o **nome de uma função** sua, sem parênteses (veja [Funções como valores](../language/functions#funcoes-como-valores)):
 
 ```npas
 uses internal.collections;
 
-var lista: Object;
+function comImposto(valor: Integer): Real
+begin
+    return valor * 1.1;
+end;
+
+function acimaDeCem(valor: Integer): Boolean
+begin
+    return valor > 100;
+end;
+
+function somar(total: Integer, valor: Integer): Integer
+begin
+    return total + valor;
+end;
+
+var vendas: Array;
+var grandes: Array;
 
 begin
-    lista := createArray();
-    WriteLn("Vazio? ", arrayIsEmpty(lista));
-    WriteLn("Tamanho: ", arraySize(lista));
+    vendas := [120, 45, 300, 45, 80];
+
+    WriteLn("Ordenadas: ", arraySort(vendas));
+    WriteLn("Sem repetição: ", arrayUnique(vendas));
+    WriteLn("Primeiras duas: ", arraySlice(vendas, 0, 2));
+
+    grandes := arrayFilter(vendas, acimaDeCem);
+    WriteLn("Acima de 100: ", grandes);
+    WriteLn("Com imposto: ", arrayMap(grandes, comImposto));
+
+    WriteLn("Total: ", arrayReduce(vendas, somar, 0));
+    WriteLn("Média: ", arrayAverage(vendas));
+    WriteLn("Em lotes: ", arrayPartition(vendas, 2));
+
+    WriteLn("Original intacto: ", vendas);
 end.
 ```
 
 <Output>
-Vazio? true
-Tamanho: 0
+Ordenadas: [45, 45, 80, 120, 300]
+Sem repetição: [120, 45, 300, 80]
+Primeiras duas: [120, 45]
+Acima de 100: [120, 300]
+Com imposto: [132.0, 330.0]
+Total: 590
+Média: 118.0
+Em lotes: [[120, 45], [300, 45], [80]]
+Original intacto: [120, 45, 300, 45, 80]
 </Output>
 
+::: warning Argumentos do tipo certo
+Argumentos do tipo errado lançam erros capturáveis com `try/catch`. Por exemplo, `arraySize("texto")` lança `Esperava um array no argumento 1, recebeu String`, e `arrayMap([1, 2], 5)` lança `arrayMap: o argumento 2 deve ser uma função`.
+:::
+
 ::: tip Arrays nativos
-Para a maioria dos casos, os arrays nativos da linguagem (`[10, 20, 30]`, índice `a[0]`, `for x in a do`) já resolvem. Veja [Arrays](../language/arrays). A biblioteca `internal.collections` complementa com utilitários nomeados.
+Para o básico, a própria linguagem já resolve: literais (`[10, 20, 30]`), índice `a[0]` e `for x in a do`. Veja [Arrays](../language/arrays). A biblioteca `internal.collections` complementa com operações prontas sobre esses mesmos arrays.
 :::
 
 ## Combinando bibliotecas

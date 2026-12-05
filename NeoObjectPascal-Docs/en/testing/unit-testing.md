@@ -186,12 +186,12 @@ Aim to keep coverage at **80% or more** of your classes' public methods. Every p
 :::
 
 ::: info Exit code
-The runner returns a non-zero exit code when there are failures, which lets you use it directly in CI/CD pipelines.
+The runner returns a non-zero exit code when there are failures, which lets you use it directly in CI/CD (Continuous Integration and Continuous Delivery) pipelines.
 :::
 
 ## Mocking
 
-Unit tests should be fast and predictable. When the unit you are testing depends on something external — an email service, an API, a database — you do not want to fire off the real call. That is where **mocking** comes in: you replace a function or method with a version that returns a fixed value, and then verify that it was called.
+Unit tests should be fast and predictable. When the unit you are testing depends on something external, such as an email service, an API (Application Programming Interface) or a database, you do not want to fire off the real call. That is where **mocking** comes in: you replace a function or method with a version that returns a fixed value, and then verify that it was called.
 
 ### Syntax
 
@@ -266,7 +266,7 @@ end;
 
 ### Example: mocking a standalone function
 
-The same mechanism works for top-level functions. Here we replace a computation with a fixed value:
+The same mechanism works for top-level functions: `mock calcularDesconto thenReturn 50;` replaces the function, and `verify calcularDesconto;` checks that it was called. Just give the function name, with no class. The mock is also used when the function is called indirectly, by another function under test:
 
 ```npas
 function calcularDesconto(valor: Integer): Integer
@@ -290,7 +290,21 @@ begin
     // E a função deve ter sido chamada
     verify calcularDesconto;
 end;
+
+function precoFinal(valor: Integer): Integer
+begin
+    return valor - calcularDesconto(valor);
+end;
+
+test "precoFinal usa o desconto mockado"
+begin
+    mock calcularDesconto thenReturn 50;
+    expect(precoFinal(200)).toBe(150);
+    verify calcularDesconto;
+end;
 ```
+
+If `verify` runs and the mocked function was never called, the test fails with the message `Expected function calcularDesconto to be called`.
 
 ::: warning Mocking scope
 The current mocking replaces the target's entire return value and verifies **whether** it was called. There is not yet matching by specific parameters, call counting, or order verification. Mock only the external dependencies and keep the internal logic under real test.
@@ -298,6 +312,6 @@ The current mocking replaces the target's entire return value and verifies **whe
 
 ## Next steps
 
-With automated tests in place, the natural next step is learning to investigate behavior at run time. Continue to [Debugger, VS Code, and cloud execution](./debugging-tools).
+With automated tests in place, the natural next step is learning to investigate behavior at run time. Continue to [Debugger and VS Code extension](./debugging-tools).
 
 To review the class modeling used in the examples, see [Classes and objects](../oop/classes). A collection of complete programs is available in [Examples](../reference/examples).

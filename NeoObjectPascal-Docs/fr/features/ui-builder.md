@@ -1,15 +1,15 @@
 # Éditeur visuel d'interfaces (.xnpas)
 
-L'extension VS Code inclut un **éditeur visuel (WYSIWYG)** pour créer des interfaces **sans écrire de code** — à la fois pour le terminal (**TerminalInk**) et pour le web (**WebInk**). Vous assemblez l'écran en glissant-déposant des composants, ajustez les propriétés et les événements, et l'éditeur génère automatiquement le fichier `.npas` correspondant.
+L'extension VS Code inclut un **éditeur visuel WYSIWYG (What You See Is What You Get)** pour créer des interfaces **sans écrire de code**, pour le terminal (**TerminalInk**), pour le web (**WebInk**) et pour le bureau (**DesktopInk**). Vous assemblez l'écran en glissant-déposant des composants, ajustez les propriétés et les événements, et l'éditeur génère automatiquement le fichier `.npas` correspondant.
 
 ## Le fichier `.xnpas`
 
-L'éditeur travaille avec des fichiers **`.xnpas`** — un JSON contenant la conception de l'écran. Lorsque vous enregistrez `test.xnpas`, l'éditeur **(re)génère** le `test.npas` associé. La synchronisation est **bidirectionnelle** : à l'enregistrement, le fichier le plus récent met à jour l'autre. Le `.npas` généré porte un en-tête qui l'identifie comme un fichier de l'éditeur visuel.
+L'éditeur travaille avec des fichiers **`.xnpas`**, un document JSON (JavaScript Object Notation) qui contient la conception de l'écran. Lorsque vous enregistrez `test.xnpas`, l'éditeur **(re)génère** le `test.npas` associé. La synchronisation est **bidirectionnelle** : à l'enregistrement, le fichier le plus récent met à jour l'autre. Le `.npas` généré porte un en-tête qui l'identifie comme un fichier de l'éditeur visuel.
 
 ## Créer un écran
 
 1. Ouvrez la palette de commandes (`Cmd/Ctrl+Maj+P`) et exécutez **« New UI Builder File (.xnpas) »**.
-2. Choisissez un modèle : *WebInk — vide*, *WebInk — Tableau de bord*, *TerminalInk — vide* ou *TerminalInk — Formulaire*.
+2. Choisissez un modèle : *WebInk - vierge*, *WebInk - Dashboard*, *TerminalInk - vierge*, *TerminalInk - Formulaire* ou *DesktopInk - vierge* (une fenêtre native avec un titre et un texte).
 3. Le fichier s'ouvre directement dans l'éditeur visuel.
 
 ## La disposition de l'éditeur
@@ -17,19 +17,20 @@ L'éditeur travaille avec des fichiers **`.xnpas`** — un JSON contenant la con
 - **Palette** (à gauche) — les composants de la cible choisie, groupés. Glissez-en un sur le canevas.
 - **Canevas** (au centre) — un aperçu fidèle. Cliquez pour sélectionner ; faites glisser un composant placé pour le **réordonner** (ou le déplacer dans un autre conteneur). Les conteneurs vides (une `Grid` fraîchement ajoutée, par exemple) affichent une zone en pointillés portant la mention *Déposez un composant ici*, assez large pour recevoir le glisser-déposer.
 - **Inspecteur** (à droite) — onglets **Propriétés**, **État** et **Événements**.
-- **Barre d'outils** — le sélecteur **WebInk / TerminalInk**, le choix d'écran/route, et **Exécuter en direct** (génère et lance le `.npas`).
+- **Barre d'outils** : le sélecteur **WebInk / TerminalInk / DesktopInk**, le choix d'écran ou de route, et **Exécuter en direct** (génère et lance le `.npas`).
 
 ## État et événements
 
 - **État** — déclarez des variables globales (nom, type et valeur initiale) partagées entre les écrans et les événements.
 - **Événements** — pour les props comme `onClick`, `onChange`, `onSubmit`, `onConfirm` et `onCancel`, utilisez l'**éditeur hybride** : une **action sans code** (incrémenter une variable, définir une variable, naviguer vers un écran, utiliser la valeur saisie) **ou** passez en mode **Code** et écrivez du NeoObjectPascal librement. La fonction générée est prévisualisée sur place.
 
-## Cibles : WebInk ou TerminalInk
+## Cibles : WebInk, TerminalInk ou DesktopInk
 
-Un `.xnpas` est entièrement **WebInk** ou **TerminalInk**. Le sélecteur change la cible (réinitialise l'arbre, car les jeux de composants diffèrent).
+Un `.xnpas` est entièrement **WebInk**, **TerminalInk** ou **DesktopInk**. Le sélecteur change la cible et réinitialise l'arbre, car les jeux de composants diffèrent.
 
-- **WebInk** — `Page`, `Container`, `Grid`, `Card`, `Navbar`, `Heading`, `Text`, `Badge`, `StatCard`, `Button`, `TextInput`, `Select`, `Checkbox`, `Table`, `List`, `Chart`, `Alert`, `ProgressBar`…
-- **TerminalInk** — `VBox`, `HBox`, `Box`, `Text`, `Badge`, `TextInput`, `Select`, `MultiSelect`, `ConfirmInput`, `ProgressBar`, `StatusMessage`, `Alert`, listes…
+- **WebInk** : `Page`, `Container`, `Grid`, `Card`, `Navbar`, `Heading`, `Text`, `Badge`, `StatCard`, `Button`, `TextInput`, `Select`, `Checkbox`, `Table`, `List`, `Chart`, `Alert`, `ProgressBar`…
+- **TerminalInk** : `VBox`, `HBox`, `Box`, `Text`, `Badge`, `TextInput`, `Select`, `MultiSelect`, `ConfirmInput`, `ProgressBar`, `StatusMessage`, `Alert`, listes…
+- **DesktopInk** : `Window`, `Container`, `Sidebar`, `Section`, `Grid`, `Row`, `Col`, `Card`, `Modal`, `Heading`, `Text`, `Badge`, `StatCard`, `Alert`, `Button`, `TextInput`, `Select`, `Checkbox`, `Table`, `List`, `ProgressBar`… Une cible DesktopInk a un seul écran (la fenêtre), et ses options (`centered`, `maximized`, `width`, `height`, `theme`) sont reprises dans l'appel `render` généré. Voir [DesktopInk](../desktopink/introduction).
 
 ## Synchronisation entre le `.xnpas` et le `.npas`
 
@@ -68,7 +69,7 @@ Chaque composant dispose, dans l'Inspecteur, du contrôle **Visible** : *Toujour
 
 ### Données issues de variables (fx)
 
-Les champs de données — `options` (Select/MultiSelect), `columns`/`rows` (Table), le graphique (Chart), `value` (ProgressBar), `items` (List) et les champs de valeur — comportent un bouton **fx**. Activé, le champ n'accepte plus une valeur fixe mais se lie au nom d'une **variable ou expression**. Vous pouvez ainsi alimenter un composant avec des données d'une API, par exemple, plutôt qu'avec des valeurs saisies à la main.
+Les champs de données (`options` de Select/MultiSelect, `columns`/`rows` de Table, le graphique de Chart, `value` de ProgressBar, `items` de List et les champs de valeur) comportent un bouton **fx**. Activé, le champ n'accepte plus une valeur fixe mais se lie au nom d'une **variable ou expression**. Vous pouvez ainsi alimenter un composant avec des données d'une API (Application Programming Interface), par exemple, plutôt qu'avec des valeurs saisies à la main.
 
 ### Focus dans TerminalInk
 

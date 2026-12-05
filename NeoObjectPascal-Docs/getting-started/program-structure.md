@@ -77,4 +77,31 @@ end.
 30
 </Output>
 
+## Erros de sintaxe
+
+Antes de executar qualquer linha, o interpretador analisa o arquivo inteiro. Se encontrar erros de sintaxe, ele lista **todos** no formato `arquivo:linha:coluna: mensagem`, informa o total e encerra com código de saída 1. Nada do programa roda, nem as linhas anteriores ao erro. Veja este arquivo `sintaxe.npas`:
+
+```npas
+begin
+    WriteLn("início");
+    var x: Integer
+    x := 10;
+    WriteLn(x +);
+end.
+```
+
+<Output>
+sintaxe.npas:4:5: missing ';' at 'x'
+sintaxe.npas:5:16: mismatched input ')' expecting {'java', 'not', 'self', 'new', '(', '[', '#{', '-', REAL_NUM, INTEGER, STRING, IDENTIFIER}
+2 erros de sintaxe.
+</Output>
+
+Repare que `"início"` não foi impresso. Com um único problema, a última linha diz `1 erro de sintaxe.`. Os módulos carregados com `uses` passam pela mesma verificação: um erro de sintaxe dentro de um módulo também impede o programa de rodar, e a mensagem aponta o arquivo do módulo.
+
+::: info `-q` não esconde erros de sintaxe
+A flag `-q` (ou `--no-warnings`) silencia apenas os avisos. Erros de sintaxe sempre aparecem.
+:::
+
+Erros que só acontecem durante a execução (divisão por zero, função inexistente) seguem outro caminho; veja [Tratamento de erros](../language/error-handling).
+
 Com a estrutura no lugar, siga para [Variáveis e tipos](../language/variables-and-types).
