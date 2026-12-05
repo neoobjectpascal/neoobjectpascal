@@ -80,7 +80,11 @@ public class Interpreter extends NeoObjectPascalParserBaseVisitor<Object> {
         SymbolTable newScope = new SymbolTable(parent);
         TypeCoercion.bindParameters(newScope, function.getParameters(), function.getParameterTypes(), args);
         SymbolTable oldScope = state.symbolTable;
+        ObjectInstance oldInstance = state.currentInstance;
+        ClassDefinition oldClass = state.currentClass;
         state.symbolTable = newScope;
+        state.currentInstance = function.getBoundInstance();
+        state.currentClass = function.getBoundClass();
         boolean framed = enterDebugFrame(function.getName(), newScope, null);
         try {
             visit(function.getBody());
@@ -89,6 +93,8 @@ public class Interpreter extends NeoObjectPascalParserBaseVisitor<Object> {
             return rv.value;
         } finally {
             state.symbolTable = oldScope;
+            state.currentInstance = oldInstance;
+            state.currentClass = oldClass;
             if (framed) state.debugger.exitFrame();
         }
     }
@@ -103,14 +109,14 @@ public class Interpreter extends NeoObjectPascalParserBaseVisitor<Object> {
         if (state.mockManager.isFunctionMocked(name)) {
             return state.mockManager.getMockedFunctionReturn(name, args);
         }
+        Symbol symbol = state.symbolTable.get(name);
+        if (symbol != null && symbol.getValue() instanceof Function) {
+            return callFunction((Function) symbol.getValue(), args);
+        }
         Function function = state.functions.get(name);
         if (function != null) {
             state.mockManager.recordFunctionCallForVerify(name, args);
             return callFunction(function, args);
-        }
-        Symbol symbol = state.symbolTable.get(name);
-        if (symbol != null && symbol.getValue() instanceof Function) {
-            return callFunction((Function) symbol.getValue(), args);
         }
         NativeFunction nativeFn = state.nativeFunctions.get(name);
         if (nativeFn != null) {

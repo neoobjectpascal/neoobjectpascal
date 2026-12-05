@@ -96,11 +96,11 @@ final class WebServer {
         try {
             JsonNode body = readJson(ex);
             String route = body.has("route") ? body.get("route").asText() : "/";
-            String html = runtime.renderRoute(route);
+            WebRuntime.EventResult result = runtime.render(route);
             ObjectNode resp = JSON.createObjectNode();
-            resp.put("html", html);
-            resp.put("theme", runtime.getTheme());
-            resp.put("version", runtime.getRenderVersion());
+            resp.put("html", result.html);
+            resp.put("theme", result.theme);
+            resp.put("version", result.version);
             sendJson(ex, resp);
         } catch (Exception e) {
             sendError(ex, e);
@@ -119,7 +119,7 @@ final class WebServer {
             resp.put("html", result.html);
             if (result.navigate != null) resp.put("navigate", result.navigate);
             resp.put("theme", result.theme);
-            resp.put("version", runtime.getRenderVersion());
+            resp.put("version", result.version);
             sendJson(ex, resp);
         } catch (Exception e) {
             sendError(ex, e);

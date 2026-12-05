@@ -179,6 +179,35 @@ class LanguageSemanticsTest {
     }
 
     @Test
+    @DisplayName("a nested function closes over its own call, even when the outer function recurses")
+    void nestedFunctionPerCall() {
+        String code = "var r: Integer;\n"
+                + "function outer(n): Integer\n"
+                + "begin\n"
+                + "  var x: Integer;\n"
+                + "  function inner(): Integer begin return x; end;\n"
+                + "  x := n;\n"
+                + "  if n > 0 then outer(n - 1);\n"
+                + "  return inner();\n"
+                + "end;\n"
+                + "begin r := outer(2); end.";
+        assertEquals(2, valueOf(code, "r"));
+    }
+
+    @Test
+    @DisplayName("a plain function called from a method does not inherit the method's class rights")
+    void functionDoesNotInheritClassContext() {
+        String code = "class Cofre\n"
+                + "  private function segredo(): Integer begin return 42; end;\n"
+                + "  public function abrir(outro: Cofre): Integer begin return espiar(outro); end;\n"
+                + "end;\n"
+                + "function espiar(c: Cofre): Integer begin return c.segredo(); end;\n"
+                + "var a: Cofre; var r: Integer;\n"
+                + "begin a := new Cofre(); r := a.abrir(a); end.";
+        assertThrows(NeoException.class, () -> run(code));
+    }
+
+    @Test
     @DisplayName("functions still read and write globals")
     void globalsVisible() {
         String code = "var contador: Integer;\n"

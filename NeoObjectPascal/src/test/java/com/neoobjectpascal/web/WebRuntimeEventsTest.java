@@ -61,6 +61,18 @@ class WebRuntimeEventsTest {
     }
 
     @Test
+    void renderAndEventReportTheVersionOfTheirOwnHtml() {
+        FakeInterpreter interp = new FakeInterpreter();
+        WebRuntime rt = runtime(interp);
+        WebRuntime.EventResult first = rt.render("/");
+        rt.renderRoute("/"); // another request renders before the client reads the version
+
+        assertEquals(first.version + 1, rt.getRenderVersion());
+        WebRuntime.EventResult event = rt.dispatch("h1", null, rt.getRenderVersion(), "/");
+        assertEquals(rt.getRenderVersion(), event.version);
+    }
+
+    @Test
     void integralJsonNumbersArriveAsIntegers() throws Exception {
         ObjectMapper json = new ObjectMapper();
         assertEquals(3, WebServer.jsonValue(json.readTree("3")));

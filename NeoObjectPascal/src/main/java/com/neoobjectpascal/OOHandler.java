@@ -17,10 +17,17 @@ class OOHandler {
         String name = ctx.identifier().getText();
         // Capture the declaring scope: a top-level function sees globals, a nested one also sees
         // the locals of the call that declared it. Never the caller's locals.
-        state.functions.put(name, new Function(name,
+        Function function = new Function(name,
                 InterpreterState.parameterNames(ctx.parameterList()),
                 InterpreterState.parameterTypes(ctx.parameterList()),
-                ctx.block(), state.symbolTable));
+                ctx.block(), state.symbolTable, state.currentInstance, state.currentClass);
+        if (state.symbolTable == state.globalScope) {
+            state.functions.put(name, function);
+        } else {
+            // Nested: bind it in the declaring call's own scope, so each call (recursion
+            // included) has its own copy that sees its own locals.
+            state.symbolTable.put(name, new Symbol(name, Type.OBJECT, function));
+        }
         return null;
     }
 
