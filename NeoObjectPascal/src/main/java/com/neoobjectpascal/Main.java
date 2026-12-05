@@ -19,7 +19,7 @@ public class Main {
         if (args.length == 0) {
             System.out.println("Usage: java com.neoobjectpascal.Main [options] <file.npas>");
             System.out.println("Options:");
-            System.out.println("  --no-warnings, -q    Suppress parsing warnings");
+            System.out.println("  --no-warnings, -q    Suppress warnings (syntax errors are always shown)");
             System.out.println("  --help, -h           Show this help message");
             return;
         }
@@ -57,7 +57,7 @@ public class Main {
             System.out.println("Usage: java com.neoobjectpascal.Main [options] <file.npas>");
             System.out.println();
             System.out.println("Options:");
-            System.out.println("  --no-warnings, -q                        Suppress parsing warnings and errors");
+            System.out.println("  --no-warnings, -q                        Suppress warnings (syntax errors are always shown)");
             System.out.println("  --test, -t                               Run in test mode (execute .test.npas files)");
             System.out.println("  --test-all, -ta                          Run all tests recursively with coverage report");
             System.out.println("  --debug, -d                              Run in debug mode (interactive debugger)");

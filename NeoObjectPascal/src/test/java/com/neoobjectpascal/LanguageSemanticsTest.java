@@ -86,6 +86,19 @@ class LanguageSemanticsTest {
         assertTrue(results.get(0).isPassed(), results.get(0).getErrorMessage());
     }
 
+    @Test
+    @DisplayName("mocks and recorded calls do not leak from one test into the next")
+    void mocksAreIsolatedPerTest() {
+        Interpreter interp = run("function f(): Integer begin return 1; end;\n"
+                + "test \"primeiro\" begin var x: Integer; mock f thenReturn 9; x := f(); expect(x).toBe(9); end;\n"
+                + "test \"segundo\" begin var y: Integer; y := f(); expect(y).toBe(1); end;\n"
+                + "test \"terceiro\" begin verify f; end;");
+        List<TestResult> results = interp.getTestResults();
+        assertTrue(results.get(0).isPassed(), results.get(0).getErrorMessage());
+        assertTrue(results.get(1).isPassed(), results.get(1).getErrorMessage());
+        assertFalse(results.get(2).isPassed(), "verify must not see calls made by earlier tests");
+    }
+
     // ---- A1: pipe restores the caller scope ----
 
     @Test
