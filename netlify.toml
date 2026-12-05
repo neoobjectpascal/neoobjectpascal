@@ -4,9 +4,13 @@
   base = "NeoObjectPascal-Docs"
   command = "npm run docs:build"
   publish = ".vitepress/dist"
-  # Skip the build unless the base directory (the docs) changed in this push.
-  # (exit 0 = "ignore this build")
-  ignore = "git diff --quiet $CACHED_COMMIT_REF $COMMIT_REF ."
+  # Skip the build only when the docs did not change since the last deploy.
+  # Netlify skips on ANY exit code other than 1, so a git error must not leak out:
+  # the clone is shallow, and the last deployed commit ($CACHED_COMMIT_REF) is often
+  # missing from it (or was rewritten by a force-push), which made `git diff` exit 128
+  # and silently cancel every production deploy. If that commit is not available,
+  # build (exit 1). Exit 0 = "ignore this build", exit 1 = "build".
+  ignore = "git cat-file -e $CACHED_COMMIT_REF^{commit} 2>/dev/null || exit 1; git diff --quiet $CACHED_COMMIT_REF $COMMIT_REF -- ."
 
 [build.environment]
   NODE_VERSION = "20"
