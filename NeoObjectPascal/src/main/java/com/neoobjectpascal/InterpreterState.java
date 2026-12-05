@@ -4,7 +4,9 @@ import java.util.*;
 
 class InterpreterState {
 
-    SymbolTable symbolTable = new SymbolTable();
+    // Program-level scope. Methods run in a child of it, and top-level functions close over it.
+    final SymbolTable globalScope = new SymbolTable();
+    SymbolTable symbolTable = globalScope;
     final Map<String, Function> functions = new HashMap<>();
     final Map<String, ClassDefinition> classes = new HashMap<>();
     final Map<String, InterfaceDefinition> interfaces = new HashMap<>();
@@ -13,6 +15,9 @@ class InterpreterState {
     // Names of native modules already registered via `uses` (avoid double registration).
     final Set<String> loadedNativeModules = new HashSet<>();
     ObjectInstance currentInstance = null;
+    // Class that declares the method currently running (lexical, not the runtime class of self).
+    // Used to enforce private/protected method visibility.
+    ClassDefinition currentClass = null;
     final List<TestResult> testResults = new ArrayList<>();
     final MockManager mockManager = new MockManager();
     Debugger debugger = new Debugger();
@@ -35,5 +40,26 @@ class InterpreterState {
         if (ctx.TYPE_OBJECT() != null) return Type.OBJECT;
         if (ctx.ARRAY() != null) return Type.ARRAY;
         return Type.OBJECT;
+    }
+
+    /** Declared types of a parameter list, with null for parameters that have no annotation. */
+    static List<Type> parameterTypes(NeoObjectPascalParser.ParameterListContext ctx) {
+        List<Type> types = new ArrayList<>();
+        if (ctx != null) {
+            for (NeoObjectPascalParser.ParameterContext p : ctx.parameter()) {
+                types.add(p.type() != null ? resolveType(p.type()) : null);
+            }
+        }
+        return types;
+    }
+
+    static List<String> parameterNames(NeoObjectPascalParser.ParameterListContext ctx) {
+        List<String> names = new ArrayList<>();
+        if (ctx != null) {
+            for (NeoObjectPascalParser.ParameterContext p : ctx.parameter()) {
+                names.add(p.identifier().getText());
+            }
+        }
+        return names;
     }
 }

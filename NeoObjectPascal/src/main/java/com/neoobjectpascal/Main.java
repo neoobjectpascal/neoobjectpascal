@@ -155,22 +155,15 @@ public class Main {
             }
         }
 
-        CharStream input = CharStreams.fromFileName(filePath);
-        NeoObjectPascalLexer lexer = new NeoObjectPascalLexer(input);
-        CommonTokenStream tokens = new CommonTokenStream(lexer);
-        NeoObjectPascalParser parser = new NeoObjectPascalParser(tokens);
-        
-        // Suppress warnings if requested
-        if (suppressWarnings) {
-            lexer.removeErrorListeners();
-            parser.removeErrorListeners();
-            // Add a silent error listener that does nothing
-            BaseErrorListener silentListener = new BaseErrorListener();
-            lexer.addErrorListener(silentListener);
-            parser.addErrorListener(silentListener);
+        // Syntax errors are always reported and stop the run; --no-warnings only silences warnings.
+        ParseTree tree;
+        try {
+            tree = SourceParser.parse(CharStreams.fromFileName(filePath));
+        } catch (NeoSyntaxException e) {
+            reportSyntaxErrors(e);
+            System.exit(1);
+            return;
         }
-        
-        ParseTree tree = parser.program();
 
         // Obter o diretório base do arquivo
         String baseDirectory = getBaseDirectory(filePath);
@@ -184,7 +177,15 @@ public class Main {
             visitor.enableDebugger();
         }
         
-        visitor.visit(tree);
+        try {
+            visitor.visit(tree);
+        } catch (NeoSyntaxException e) {
+            reportSyntaxErrors(e); // a module loaded with `uses` has invalid syntax
+            System.exit(1);
+        } catch (NeoException e) {
+            System.err.println("Erro: " + e.getMessage());
+            System.exit(1);
+        }
         
         // If in test mode, print test results
         if (testMode) {
@@ -192,6 +193,13 @@ public class Main {
         }
     }
     
+    private static void reportSyntaxErrors(NeoSyntaxException e) {
+        for (String error : e.getErrors()) {
+            System.err.println(error);
+        }
+        System.err.println(e.getErrors().size() == 1 ? "1 erro de sintaxe." : e.getErrors().size() + " erros de sintaxe.");
+    }
+
     private static void printTestResults(List<TestResult> results) {
         // ANSI color codes (work on Windows 10+, Mac, Linux)
         final String RESET = "\u001B[0m";
@@ -312,17 +320,7 @@ public class Main {
             System.out.println(CYAN + "─────────────────────────────────────────────────────────" + RESET);
             
             try {
-                CharStream input = CharStreams.fromFileName(testFile);
-                NeoObjectPascalLexer lexer = new NeoObjectPascalLexer(input);
-                CommonTokenStream tokens = new CommonTokenStream(lexer);
-                NeoObjectPascalParser parser = new NeoObjectPascalParser(tokens);
-                
-                if (suppressWarnings) {
-                    lexer.removeErrorListeners();
-                    parser.removeErrorListeners();
-                }
-                
-                ParseTree tree = parser.program();
+                ParseTree tree = SourceParser.parse(CharStreams.fromFileName(testFile));
                 String testBaseDir = getBaseDirectory(testFile);
                 Interpreter visitor = new Interpreter(testBaseDir, suppressWarnings);
                 visitor.setTestMode(true);
@@ -345,6 +343,10 @@ public class Main {
                     }
                 }
                 
+            } catch (NeoSyntaxException e) {
+                System.out.println(RED + "  ✗ Syntax errors:" + RESET);
+                for (String error : e.getErrors()) System.out.println(RED + "    " + error + RESET);
+                totalFailed++;
             } catch (Exception e) {
                 System.out.println(RED + "  ✗ Error executing test file: " + e.getMessage() + RESET);
                 totalFailed++;

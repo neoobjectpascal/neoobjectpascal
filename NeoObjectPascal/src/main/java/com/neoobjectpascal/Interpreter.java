@@ -2,8 +2,6 @@ package com.neoobjectpascal;
 
 import org.antlr.v4.runtime.CharStream;
 import org.antlr.v4.runtime.CharStreams;
-import org.antlr.v4.runtime.CommonTokenStream;
-import org.antlr.v4.runtime.tree.ParseTree;
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -78,11 +76,9 @@ public class Interpreter extends NeoObjectPascalParserBaseVisitor<Object> {
      * user-defined callbacks passed as function references.
      */
     public Object callFunction(Function function, List<Object> args) {
-        SymbolTable newScope = new SymbolTable(state.symbolTable);
-        for (int i = 0; i < function.getParameters().size() && i < args.size(); i++) {
-            String param = function.getParameters().get(i);
-            newScope.put(param, new Symbol(param, null, args.get(i)));
-        }
+        SymbolTable parent = function.getClosure() != null ? function.getClosure() : state.globalScope;
+        SymbolTable newScope = new SymbolTable(parent);
+        TypeCoercion.bindParameters(newScope, function.getParameters(), function.getParameterTypes(), args);
         SymbolTable oldScope = state.symbolTable;
         state.symbolTable = newScope;
         boolean framed = enterDebugFrame(function.getName(), newScope, null);
@@ -95,6 +91,42 @@ public class Interpreter extends NeoObjectPascalParserBaseVisitor<Object> {
             state.symbolTable = oldScope;
             if (framed) state.debugger.exitFrame();
         }
+    }
+
+    /**
+     * Calls whatever {@code name} refers to: a mocked function (test mode), a user function,
+     * a variable holding a function reference, or a native built-in, in that order.
+     *
+     * @throws NeoException if nothing callable has that name
+     */
+    Object invokeByName(String name, List<Object> args) {
+        if (state.mockManager.isFunctionMocked(name)) {
+            return state.mockManager.getMockedFunctionReturn(name, args);
+        }
+        Function function = state.functions.get(name);
+        if (function != null) {
+            state.mockManager.recordFunctionCallForVerify(name, args);
+            return callFunction(function, args);
+        }
+        Symbol symbol = state.symbolTable.get(name);
+        if (symbol != null && symbol.getValue() instanceof Function) {
+            return callFunction((Function) symbol.getValue(), args);
+        }
+        NativeFunction nativeFn = state.nativeFunctions.get(name);
+        if (nativeFn != null) {
+            return nativeFn.call(args, this);
+        }
+        throw new NeoException("Função '" + name + "' não encontrada");
+    }
+
+    /** True if {@link #invokeByName} would find something to call for {@code name}. */
+    boolean isCallableName(String name) {
+        if (state.mockManager.isFunctionMocked(name) || state.functions.containsKey(name)
+                || state.nativeFunctions.containsKey(name)) {
+            return true;
+        }
+        Symbol symbol = state.symbolTable.get(name);
+        return symbol != null && symbol.getValue() instanceof Function;
     }
 
     // ---- Debugger integration ----
@@ -151,19 +183,19 @@ public class Interpreter extends NeoObjectPascalParserBaseVisitor<Object> {
                 registerNativeModule("desktopink");
             } else if (path.equals("http") || path.equals("internal.http")) {
                 registerNativeModule("http");
+            } else if (path.equals("internal.collections")) {
+                registerNativeModule("collections");
             } else if (path.startsWith("internal.")) {
                 loadInternalLibrary(path);
             } else {
                 String fileName = modulePathToFilePath(path) + ".npas";
+                CharStream input;
                 try {
-                    CharStream input = CharStreams.fromFileName(fileName);
-                    NeoObjectPascalLexer lexer = new NeoObjectPascalLexer(input);
-                    CommonTokenStream tokens = new CommonTokenStream(lexer);
-                    NeoObjectPascalParser parser = new NeoObjectPascalParser(tokens);
-                    visit(parser.program());
+                    input = CharStreams.fromFileName(fileName);
                 } catch (IOException e) {
-                    System.err.println("Erro ao carregar módulo " + fileName + ": " + e.getMessage());
+                    throw new NeoException("Módulo '" + path + "' não encontrado: " + fileName);
                 }
+                visit(SourceParser.parse(input));
             }
         }
         return null;
@@ -373,6 +405,8 @@ public class Interpreter extends NeoObjectPascalParserBaseVisitor<Object> {
             com.neoobjectpascal.desktop.DesktopInk.register(this);
         } else if (name.equals("http")) {
             com.neoobjectpascal.http.HttpModule.register(this);
+        } else if (name.equals("collections")) {
+            CollectionsLibrary.register(this);
         }
     }
 
@@ -392,32 +426,14 @@ public class Interpreter extends NeoObjectPascalParserBaseVisitor<Object> {
     private void loadInternalLibrary(String modulePath) {
         String libraryName = modulePath.substring("internal.".length());
         String resourcePath = "/internal/" + libraryName + ".npas";
-        try {
-            InputStream stream = getClass().getResourceAsStream(resourcePath);
+        try (InputStream stream = getClass().getResourceAsStream(resourcePath)) {
             if (stream == null) {
-                if (!state.suppressWarnings) {
-                    System.err.println("Biblioteca interna não encontrada: " + modulePath);
-                }
-                return;
+                throw new NeoException("Biblioteca interna não encontrada: " + modulePath);
             }
-            CharStream input = CharStreams.fromStream(stream);
-            NeoObjectPascalLexer lexer = new NeoObjectPascalLexer(input);
-            CommonTokenStream tokens = new CommonTokenStream(lexer);
-            NeoObjectPascalParser parser = new NeoObjectPascalParser(tokens);
-
-            if (state.suppressWarnings) {
-                lexer.removeErrorListeners();
-                parser.removeErrorListeners();
-                lexer.addErrorListener(new org.antlr.v4.runtime.BaseErrorListener());
-                parser.addErrorListener(new org.antlr.v4.runtime.BaseErrorListener());
-            }
-
-            visit(parser.program());
-            stream.close();
+            String source = new String(stream.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+            visit(SourceParser.parse(CharStreams.fromString(source, "internal/" + libraryName + ".npas")));
         } catch (IOException e) {
-            if (!state.suppressWarnings) {
-                System.err.println("Erro ao carregar biblioteca interna " + modulePath + ": " + e.getMessage());
-            }
+            throw new NeoException("Erro ao carregar biblioteca interna " + modulePath + ": " + e.getMessage());
         }
     }
 }

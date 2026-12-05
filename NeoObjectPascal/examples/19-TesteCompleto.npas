@@ -10,7 +10,7 @@ begin
     WriteLn("=== Teste Completo das Bibliotecas Internas ===");
     WriteLn();
     
-    { Testando biblioteca matemática }
+    // Testando biblioteca matemática
     WriteLn("--- Biblioteca Matemática ---");
     numero := 15;
     WriteLn("Número: ", numero);
@@ -32,7 +32,7 @@ begin
     WriteLn("Clamp(25, 10, 20): ", clamp(25, 10, 20));
     WriteLn();
     
-    { Testando biblioteca de strings }
+    // Testando biblioteca de strings
     WriteLn("--- Biblioteca de Strings ---");
     texto := "NeoObjectPascal";
     WriteLn("Texto: ", texto);
@@ -49,7 +49,7 @@ begin
     WriteLn("Juntar 4 palavras: ", join4("-", "A", "B", "C", "D"));
     WriteLn();
     
-    { Testando biblioteca de data/hora }
+    // Testando biblioteca de data/hora
     WriteLn("--- Biblioteca de Data/Hora ---");
     WriteLn("Ano atual: ", getCurrentYear());
     WriteLn("Mês atual: ", getCurrentMonth());

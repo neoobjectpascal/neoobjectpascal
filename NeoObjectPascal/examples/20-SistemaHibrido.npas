@@ -33,25 +33,25 @@ begin
     WriteLn("=== Demonstração do Sistema Híbrido NeoObjectPascal-Java ===");
     WriteLn();
     
-    { Teste de função Java simples }
+    // Teste de função Java simples
     WriteLn("--- Função Java Simples ---");
     texto := exemploJavaSimples();
     WriteLn("Resultado: ", texto);
     WriteLn();
     
-    { Teste de cálculo com parâmetros }
+    // Teste de cálculo com parâmetros
     WriteLn("--- Cálculo com Java ---");
     resultado := calcularComJava(3, 4);
     WriteLn("3² + 4² = ", resultado);
     WriteLn();
     
-    { Teste de data/hora com Java }
+    // Teste de data/hora com Java
     WriteLn("--- Data/Hora com Java ---");
     data := obterDataAtualJava();
     WriteLn("Data/hora atual: ", data);
     WriteLn();
     
-    { Teste das bibliotecas internas híbridas }
+    // Teste das bibliotecas internas híbridas
     WriteLn("--- Bibliotecas Internas Híbridas ---");
     WriteLn("Ano atual: ", getCurrentYear());
     WriteLn("Mês atual: ", getCurrentMonth());

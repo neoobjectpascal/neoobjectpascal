@@ -1,4 +1,4 @@
-function somar(a, b): Integer;
+function somar(a, b): Integer
 begin
   return a + b;
 end;

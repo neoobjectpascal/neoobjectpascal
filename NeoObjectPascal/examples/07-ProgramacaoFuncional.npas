@@ -1,9 +1,9 @@
-function dobrar(x: Integer): Integer;
+function dobrar(x: Integer): Integer
 begin
   return x * 2;
 end;
 
-function adicionarUm(x: Integer): Integer;
+function adicionarUm(x: Integer): Integer
 begin
   return x + 1;
 end;

@@ -76,8 +76,8 @@ function normalizePath(path): String
 begin
     return java:(path) {
         String p = (String) param0;
+        java.io.File file = new java.io.File(p);
         try {
-            java.io.File file = new java.io.File(p);
             return file.getCanonicalPath();
         } catch (java.io.IOException e) {
             return file.getAbsolutePath();

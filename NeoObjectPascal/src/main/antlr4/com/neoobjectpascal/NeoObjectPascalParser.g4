@@ -98,7 +98,7 @@ expression:
     | arrayLiteral
     | primary
     | expression LBRACKET expression RBRACKET
-    | expression (MUL | DIV) expression
+    | expression (MUL | DIV | INTDIV | MOD) expression
     | expression (ADD | SUB) expression
     | expression (EQUAL | NOT_EQUAL | LT | GT | LTE | GTE) expression
     | expression AND expression
@@ -192,8 +192,10 @@ expectStatement:
 
 mockStatement:
     MOCK identifier identifier THEN_RETURN expression
-    | MOCK identifier DOT identifier THEN_RETURN expression;
+    | MOCK identifier DOT identifier THEN_RETURN expression
+    | MOCK identifier THEN_RETURN expression;
 
 verifyStatement:
     VERIFY identifier identifier
-    | VERIFY identifier DOT identifier;
+    | VERIFY identifier DOT identifier
+    | VERIFY identifier;

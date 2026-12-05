@@ -106,6 +106,11 @@ public class MockManager {
         methodCalls.get(key).add(new MethodCall(methodName, args));
     }
     
+    /** Records a call to a real (not mocked) function so {@code verify} can see it. */
+    public void recordFunctionCallForVerify(String functionName, List<Object> args) {
+        recordFunctionCall(functionName, args);
+    }
+
     /**
      * Public method to record method calls for verification (used by interpreter)
      */

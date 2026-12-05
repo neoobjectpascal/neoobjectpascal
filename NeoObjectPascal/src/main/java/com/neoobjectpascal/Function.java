@@ -1,16 +1,25 @@
 package com.neoobjectpascal;
 
+import java.util.Collections;
 import java.util.List;
 
 public class Function {
     private final String name;
     private final List<String> parameters;
+    // Declared type per parameter; an entry is null when the parameter has no type annotation.
+    private final List<Type> parameterTypes;
     private final NeoObjectPascalParser.BlockContext body;
+    // Scope the function was declared in. Calls run in a child of this scope (lexical scoping),
+    // never in a child of the caller's scope.
+    private final SymbolTable closure;
 
-    public Function(String name, List<String> parameters, NeoObjectPascalParser.BlockContext body) {
+    public Function(String name, List<String> parameters, List<Type> parameterTypes,
+                    NeoObjectPascalParser.BlockContext body, SymbolTable closure) {
         this.name = name;
-        this.parameters = parameters;
+        this.parameters = List.copyOf(parameters);
+        this.parameterTypes = Collections.unmodifiableList(parameterTypes);
         this.body = body;
+        this.closure = closure;
     }
 
     public String getName() {
@@ -21,8 +30,15 @@ public class Function {
         return parameters;
     }
 
+    public List<Type> getParameterTypes() {
+        return parameterTypes;
+    }
+
     public NeoObjectPascalParser.BlockContext getBody() {
         return body;
     }
-}
 
+    public SymbolTable getClosure() {
+        return closure;
+    }
+}

@@ -281,16 +281,8 @@ public class DAPServer {
             isRunning = true;
             
             // Parse
-            CharStream inputStream = CharStreams.fromFileName(filePath);
-            NeoObjectPascalLexer lexer = new NeoObjectPascalLexer(inputStream);
-            CommonTokenStream tokens = new CommonTokenStream(lexer);
-            NeoObjectPascalParser parser = new NeoObjectPascalParser(tokens);
-            
-            // Suppress errors
-            parser.removeErrorListeners();
-            lexer.removeErrorListeners();
-            
-            ParseTree tree = parser.program();
+            // Syntax errors abort the session; they reach the Debug Console as an execution error.
+            ParseTree tree = SourceParser.parse(CharStreams.fromFileName(filePath));
             
             // Create interpreter rooted at the program's directory so `uses folder.module`
             // resolves relative to the file (not the launcher's working directory).
