@@ -78,6 +78,10 @@ final class WebServer {
     private void handleAsset(HttpExchange ex) throws IOException {
         String path = ex.getRequestURI().getPath(); // /webink/<file>
         String file = path.substring("/webink/".length());
+        if (!isAssetName(file)) {
+            send(ex, 404, "text/plain; charset=utf-8", "not found".getBytes(java.nio.charset.StandardCharsets.UTF_8));
+            return;
+        }
         String ct = file.endsWith(".js") ? "application/javascript; charset=utf-8"
                 : file.endsWith(".css") ? "text/css; charset=utf-8"
                 : "application/octet-stream";
@@ -96,6 +100,7 @@ final class WebServer {
             ObjectNode resp = JSON.createObjectNode();
             resp.put("html", html);
             resp.put("theme", runtime.getTheme());
+            resp.put("version", runtime.getRenderVersion());
             sendJson(ex, resp);
         } catch (Exception e) {
             sendError(ex, e);
@@ -107,15 +112,23 @@ final class WebServer {
             JsonNode body = readJson(ex);
             String handlerId = body.has("handlerId") ? body.get("handlerId").asText() : null;
             Object value = jsonValue(body.get("value"));
-            WebRuntime.EventResult result = runtime.dispatch(handlerId, value);
+            Long version = body.hasNonNull("version") ? body.get("version").asLong() : null;
+            String route = body.hasNonNull("route") ? body.get("route").asText() : null;
+            WebRuntime.EventResult result = runtime.dispatch(handlerId, value, version, route);
             ObjectNode resp = JSON.createObjectNode();
             resp.put("html", result.html);
             if (result.navigate != null) resp.put("navigate", result.navigate);
             resp.put("theme", result.theme);
+            resp.put("version", runtime.getRenderVersion());
             sendJson(ex, resp);
         } catch (Exception e) {
             sendError(ex, e);
         }
+    }
+
+    /** Only flat .js/.css names are served: no folders, so no way out of the webink/ resources. */
+    static boolean isAssetName(String file) {
+        return file.matches("[A-Za-z0-9][A-Za-z0-9._-]*\\.(js|css)") && !file.contains("..");
     }
 
     // ---- io helpers ----
@@ -126,10 +139,11 @@ final class WebServer {
         return JSON.readTree(in);
     }
 
-    /** Coerce a JSON event value to a NeoObjectPascal-friendly scalar (String/Double/Boolean/null). */
-    private Object jsonValue(JsonNode v) {
+    /** Coerce a JSON event value to a NeoObjectPascal scalar (String/Integer/Double/Boolean/null). */
+    static Object jsonValue(JsonNode v) {
         if (v == null || v.isNull()) return null;
         if (v.isBoolean()) return v.asBoolean();
+        if (v.isIntegralNumber()) return v.canConvertToInt() ? (Object) v.asInt() : (Object) v.asLong();
         if (v.isNumber()) return v.asDouble();
         return v.asText();
     }

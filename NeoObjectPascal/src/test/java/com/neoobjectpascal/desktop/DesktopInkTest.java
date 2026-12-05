@@ -106,6 +106,55 @@ class DesktopInkTest {
         assertTrue(table.getColumnModel().getSelectionModel().isSelectionEmpty());
     }
 
+    private static final Object CALLBACK = new Object();
+
+    /** Interpreter double: CALLBACK is the only callable, and calling it is counted. */
+    private static final class CountingInterpreter extends com.neoobjectpascal.Interpreter {
+        int calls;
+        @Override public boolean isCallable(Object value) { return value == CALLBACK; }
+        @Override public Object callCallback(Object fn, java.util.List<Object> args) { calls++; return null; }
+    }
+
+    @Test
+    void autoThemeFollowsTheSystemPalette() {
+        assertEquals(Theme.system().color(Theme.Token.BACKGROUND),
+                Theme.resolve("auto").color(Theme.Token.BACKGROUND));
+    }
+
+    @Test
+    void checkboxChangeRunsTheCallbackAndRequestsARebuild() {
+        CountingInterpreter interp = new CountingInterpreter();
+        Map<String, Object> props = new LinkedHashMap<>();
+        props.put("onChange", CALLBACK);
+        javax.swing.JCheckBox box = (javax.swing.JCheckBox) DesktopRenderer.render(
+                DesktopNode.of("Checkbox", props, Arrays.asList(DesktopNode.text("Aceito"))), Theme.light(), interp);
+        int before = DesktopRuntime.REFRESH_REQUESTS.get();
+
+        box.doClick();
+
+        assertEquals(1, interp.calls);
+        assertEquals(before + 1, DesktopRuntime.REFRESH_REQUESTS.get());
+    }
+
+    @Test
+    void editedCellRunsTheCallbackAndRequestsARebuild() {
+        CountingInterpreter interp = new CountingInterpreter();
+        Map<String, Object> props = new LinkedHashMap<>();
+        props.put("columns", Arrays.asList("Name"));
+        props.put("rows", Arrays.asList(Arrays.asList("Ana")));
+        props.put("editable", true);
+        props.put("onChange", CALLBACK);
+        javax.swing.JScrollPane pane = (javax.swing.JScrollPane) DesktopRenderer.render(
+                DesktopNode.of("Table", props, Arrays.asList()), Theme.light(), interp);
+        javax.swing.JTable table = (javax.swing.JTable) pane.getViewport().getView();
+        int before = DesktopRuntime.REFRESH_REQUESTS.get();
+
+        table.getModel().setValueAt("Bia", 0, 0);
+
+        assertEquals(1, interp.calls);
+        assertEquals(before + 1, DesktopRuntime.REFRESH_REQUESTS.get());
+    }
+
     @Test
     void headlessRenderIsSkippedWithoutCreatingAWindow() {
         assumeTrue(GraphicsEnvironment.isHeadless());

@@ -62,14 +62,18 @@ public final class DesktopRuntime {
         return true;
     }
 
+    // Counts refresh requests; lets headless tests check that a callback asks for a rebuild.
+    static final java.util.concurrent.atomic.AtomicInteger REFRESH_REQUESTS = new java.util.concurrent.atomic.AtomicInteger();
+
     static void refreshActive() {
+        REFRESH_REQUESTS.incrementAndGet();
         DesktopRuntime runtime = active;
         if (runtime != null) SwingUtilities.invokeLater(runtime::rebuild);
     }
 
     private void show() {
         try {
-            Theme theme = Theme.resolve(Props.getString(options, "theme", "light"));
+            Theme theme = Theme.resolve(Props.getString(options, "theme", "auto"));
             frame = new JFrame(Props.getString(options, "title", "DesktopInk"));
             frame.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
             frame.addWindowListener(new java.awt.event.WindowAdapter() {
@@ -101,7 +105,7 @@ public final class DesktopRuntime {
         if (frame == null || !frame.isDisplayable()) return;
         DesktopNode root = buildRoot();
         if (root == null) return;
-        Theme theme = Theme.resolve(Props.getString(options, "theme", "light"));
+        Theme theme = Theme.resolve(Props.getString(options, "theme", "auto"));
         DesktopNode modal = openModal(root);
         JComponent content = DesktopRenderer.render(withoutModals(root), theme, interpreter);
         content.setOpaque(true);
@@ -134,6 +138,7 @@ public final class DesktopRuntime {
                 interpreter.callCallback(onClose, java.util.Collections.emptyList());
             }
             frame.getGlassPane().setVisible(false);
+            refreshActive(); // show the state onClose changed (e.g. modalAberto := false)
         };
         ModalOverlay overlay = new ModalOverlay(close, Props.getBool(modal.props, "closeOnEscape", true));
         JComponent dialog = DesktopRenderer.render(modal, theme, interpreter);

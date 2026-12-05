@@ -7,6 +7,7 @@
   var app = document.getElementById("app");
   var charts = new WeakMap(); // canvas -> Chart instance (to destroy on re-render)
   var modalRestoreId = null;
+  var renderVersion = null; // version of the render on screen, echoed with every event
 
   function post(url, body) {
     return fetch(url, {
@@ -17,6 +18,7 @@
   }
 
   function apply(data) {
+    if (data && typeof data.version === "number") renderVersion = data.version;
     if (data && typeof data.navigate === "string") {
       history.pushState(null, "", data.navigate);
     }
@@ -66,6 +68,7 @@
     return post("/webink/event", {
       route: location.pathname,
       handlerId: handlerId,
+      version: renderVersion,
       value: value === undefined ? null : value,
     }).then(apply);
   }

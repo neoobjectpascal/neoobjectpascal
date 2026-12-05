@@ -212,8 +212,10 @@ final class DesktopRenderer {
         checkbox.setForeground(theme.color(Theme.Token.FOREGROUND));
         Object callback = Props.get(node.props, "onChange");
         if (callback != null && interpreter != null && interpreter.isCallable(callback))
-            checkbox.addActionListener(event -> interpreter.callCallback(callback,
-                    java.util.Collections.singletonList(checkbox.isSelected())));
+            checkbox.addActionListener(event -> {
+                interpreter.callCallback(callback, java.util.Collections.singletonList(checkbox.isSelected()));
+                DesktopRuntime.refreshActive();
+            });
         return checkbox;
     }
 
@@ -287,6 +289,7 @@ final class DesktopRenderer {
                     args.add(old != null ? String.valueOf(old) : "");
                     args.add(String.valueOf(value));
                     interpreter.callCallback(onCellChange, args);
+                    DesktopRuntime.refreshActive();
                 }
             }
         };
@@ -441,6 +444,8 @@ final class DesktopRenderer {
             @Override public void removeUpdate(javax.swing.event.DocumentEvent event) { changed(); }
             @Override public void changedUpdate(javax.swing.event.DocumentEvent event) { changed(); }
 
+            // No refresh here on purpose: rebuilding the tree on every keystroke would replace the
+            // field and drop focus and caret. The new state shows on the next event that refreshes.
             private void changed() {
                 interpreter.callCallback(callback, java.util.Collections.singletonList(input.getText()));
             }

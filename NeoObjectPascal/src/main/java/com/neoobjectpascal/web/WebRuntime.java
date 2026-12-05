@@ -40,6 +40,10 @@ final class WebRuntime {
     private String currentRoute = "/";
     private final Map<String, Object> handlers = new HashMap<>();
     private int handlerSeq = 0;
+    // Incremented on every render. The client echoes the version it is showing with each event,
+    // so a click on an outdated page (another tab, or a response still in flight) cannot run
+    // whatever handler now owns that id.
+    private long renderVersion = 0;
     private String pendingNavigate = null;
 
     WebRuntime(Interpreter interp, Map<String, Object> routes, String title, String theme) {
@@ -51,6 +55,7 @@ final class WebRuntime {
 
     String getTitle() { return title; }
     String getTheme() { return theme; }
+    synchronized long getRenderVersion() { return renderVersion; }
 
     void setTheme(Object theme) { this.theme = WebTheme.normalize(theme); }
 
@@ -68,6 +73,7 @@ final class WebRuntime {
         currentRoute = normalize(route);
         handlers.clear();
         handlerSeq = 0;
+        renderVersion++;
 
         Object fn = routes.get(currentRoute);
         if (fn == null) fn = routes.get("*"); // optional catch-all
@@ -90,6 +96,18 @@ final class WebRuntime {
      * invoke it (state mutates; it may call {@code navigate}), then re-render the resulting route.
      */
     synchronized EventResult dispatch(String handlerId, Object value) {
+        return dispatch(handlerId, value, null, null);
+    }
+
+    /**
+     * Like {@link #dispatch(String, Object)}, but drops the event when {@code clientVersion} is not
+     * the latest render: the client then just receives a fresh render of {@code clientRoute}.
+     */
+    synchronized EventResult dispatch(String handlerId, Object value, Long clientVersion, String clientRoute) {
+        if (clientVersion != null && clientVersion != renderVersion) {
+            String route = clientRoute != null ? clientRoute : currentRoute;
+            return new EventResult(renderRoute(route), null, theme);
+        }
         Object fn = handlers.get(handlerId);
         pendingNavigate = null;
         if (fn != null && interp.isCallable(fn)) {

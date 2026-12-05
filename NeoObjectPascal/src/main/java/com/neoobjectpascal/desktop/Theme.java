@@ -22,7 +22,7 @@ public final class Theme {
 
     public static Theme resolve(String value) {
         if ("dark".equalsIgnoreCase(value)) return dark();
-        if ("system".equalsIgnoreCase(value)) return system();
+        if ("system".equalsIgnoreCase(value) || "auto".equalsIgnoreCase(value)) return system();
         return light();
     }
 
