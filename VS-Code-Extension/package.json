@@ -2,7 +2,7 @@
   "name": "neoobjectpascal",
   "displayName": "NeoObjectPascal",
   "description": "Complete IDE support for NeoObjectPascal: syntax highlighting, debugging, testing, native builds and the visual UI Builder",
-  "version": "2.17.7",
+  "version": "2.17.8",
   "publisher": "alvarobrito",
   "author": "Álvaro Brito",
   "license": "MIT",
